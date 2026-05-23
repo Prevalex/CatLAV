@@ -36,7 +36,7 @@ MTI_CATALOG_SCHEMA = {
         "single_item_is_allowed": True,
     },
 }
-
+    
 
 def get_by_path(data: Any, path: str, default: Any = None) -> Any:
     """Read nested dict values by a simple dotted path like 'response.status'."""
@@ -109,7 +109,7 @@ def extract_products(data: Any, schema: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def main() -> None:
-    input_path = Path("in.cat_mti.json")
+    input_path = Path("mti.cat.in.json")
     output_path = Path("mti_products.declarative.json")
 
     data = json.loads(input_path.read_text(encoding="utf-8"))

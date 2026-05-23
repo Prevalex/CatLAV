@@ -5,8 +5,10 @@ from typing import Any
 
 from alib import read_pydata_from_json_str, read_pydata_from_xml_str, read_text_file, save_pydata_to_json_file
 
-ERC_SAMPLE_CAT = "in.cat_erc.json"
-MTI_SAMPLE_CAT = "in.cat_mti.json"
+ERC_SAMPLE_CAT = "erc.cat.in.json"
+ERC_PARSED_CAT = "erc.cat.out.json"
+MTI_SAMPLE_CAT = "mti.cat.in.json"
+MTI_PARSED_CAT = "mti.cat.out.json"
 
 # ERC is a name of distributor
 erc_rq_err_IsError = "IsError"
@@ -210,11 +212,11 @@ def parse_mti_response(json_response:str) -> list[dict] | Any:  # метод п�
 if __name__ == "__main__":
     erc_response = read_text_file(ERC_SAMPLE_CAT)
     erc_products = parse_erc_response(erc_response)
-    save_pydata_to_json_file(erc_products, 'erc_products.json')
+    save_pydata_to_json_file(erc_products, 'ERC_PARSED_CAT')
 
     mti_response = read_text_file(MTI_SAMPLE_CAT)
     mti_products = parse_mti_response(mti_response)
-    save_pydata_to_json_file(mti_products, "mti_products.json")
+    save_pydata_to_json_file(mti_products, "MTI_PARSED_CAT")
 
 
 

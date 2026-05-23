@@ -8,6 +8,8 @@ The supplier-specific knowledge is stored in schemas:
 The public functions intentionally mirror parser.py:
 - parse_erc_response(json_response)
 - parse_mti_response(json_response)
+- parse_muk_response(json_response)
+- parse_asb_response(json_response)
 """
 
 from __future__ import annotations
@@ -47,6 +49,72 @@ MTI_SCHEMA = {
 }
 
 
+MUK_SCHEMA = {
+    "name": "MUK",
+    "error": {
+        "message_list_path": "$[*]",
+    },
+    "products_path": "$.TOVAR[*]",
+}
+
+
+ASB_SCHEMA = {
+    "name": "ASB",
+    # ASB request errors are handled at the requests layer, not inside catalog JSON.
+    "error": {},
+    "products_path": "$.CONTENT.PRICES.PRICE[*]",
+}
+
+
+def _remove_trailing_commas(text: str) -> str:
+    """Remove JSON trailing commas outside strings."""
+    result: list[str] = []
+    in_string = False
+    escaped = False
+    index = 0
+
+    while index < len(text):
+        char = text[index]
+
+        if in_string:
+            result.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            index += 1
+            continue
+
+        if char == '"':
+            in_string = True
+            result.append(char)
+            index += 1
+            continue
+
+        if char == ",":
+            lookahead = index + 1
+            while lookahead < len(text) and text[lookahead] in " \t\r\n":
+                lookahead += 1
+            if lookahead < len(text) and text[lookahead] in "]}":
+                index += 1
+                continue
+
+        result.append(char)
+        index += 1
+
+    return "".join(result)
+
+
+def _loads_json_response(json_response: str) -> Any:
+    """Load strict JSON, with a fallback for samples that contain trailing commas."""
+    try:
+        return json.loads(json_response)
+    except json.JSONDecodeError:
+        return json.loads(_remove_trailing_commas(json_response))
+
+
 def _first_match(data: Any, path: str, default: Any = None) -> Any:
     """Return the first JSONPath match, or default when there is no match."""
     matches = jsonpath.findall(path, data)
@@ -65,6 +133,11 @@ def _raise_supplier_error(schema: dict[str, Any], message: Any, code: Any = None
 def _ensure_success_response(data: Any, schema: dict[str, Any]) -> None:
     """Check supplier error response using the schema description."""
     error_schema = schema["error"]
+
+    if "message_list_path" in error_schema:
+        messages = jsonpath.findall(error_schema["message_list_path"], data)
+        if messages and all(isinstance(message, str) for message in messages):
+            _raise_supplier_error(schema, "; ".join(messages))
 
     if "flag_path" in error_schema:
         flag = _first_match(data, error_schema["flag_path"])
@@ -97,7 +170,7 @@ def _append_products(catalog: list[dict[str, Any]], value: Any) -> None:
 
 
 def _parse_catalog_response(json_response: str, schema: dict[str, Any]) -> list[dict[str, Any]]:
-    data = json.loads(json_response)
+    data = _loads_json_response(json_response)
     _ensure_success_response(data, schema)
 
     catalog: list[dict[str, Any]] = []
@@ -120,9 +193,21 @@ def parse_mti_response(json_response: str) -> list[dict[str, Any]]:
     return _parse_catalog_response(json_response, MTI_SCHEMA)
 
 
+def parse_muk_response(json_response: str) -> list[dict[str, Any]]:
+    """Parse MUK catalog response and return product dictionaries."""
+    return _parse_catalog_response(json_response, MUK_SCHEMA)
+
+
+def parse_asb_response(json_response: str) -> list[dict[str, Any]]:
+    """Parse ASB catalog response and return product dictionaries."""
+    return _parse_catalog_response(json_response, ASB_SCHEMA)
+
+
 if __name__ == "__main__":
     erc_products = parse_erc_response(Path("erc.cat.in.json").read_text(encoding="utf-8"))
     mti_products = parse_mti_response(Path("mti.cat.in.json").read_text(encoding="utf-8"))
+    muk_products = parse_muk_response(Path("muk.cat.in.json").read_text(encoding="utf-8"))
+    asb_products = parse_asb_response(Path("asb.cat.in.json").read_text(encoding="utf-8"))
 
     Path("ERC_PARSED_CAT.json").write_text(
         json.dumps(erc_products, ensure_ascii=False, indent=2),
@@ -132,6 +217,16 @@ if __name__ == "__main__":
         json.dumps(mti_products, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    Path("MUK_PARSED_CAT.json").write_text(
+        json.dumps(muk_products, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    Path("ASB_PARSED_CAT.json").write_text(
+        json.dumps(asb_products, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
 
     print(f"ERC products: {len(erc_products)}")
     print(f"MTI products: {len(mti_products)}")
+    print(f"MUK products: {len(muk_products)}")
+    print(f"ASB products: {len(asb_products)}")
