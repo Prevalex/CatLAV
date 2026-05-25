@@ -1,391 +1,3292 @@
-<?xml version="1.0" encoding="utf-8"?>
-<root>
-  <productsCount>0</productsCount>
-  <categorieslist>
-    <category id="1" parentID="0">Ноутбуки</category>
-    <category id="101" parentID="1">Ноутбуки</category>
-    <category id="1686" parentID="1">Комплектуючі і опціі ноутбуки</category>
-    <category id="99047" parentID="1">Додаткова гарантія і сервіси</category>
-    <category id="2" parentID="0">Комп'ютери</category>
-    <category id="110" parentID="2">Моноблоки</category>
-    <category id="800" parentID="2">Неттопи</category>
-    <category id="109" parentID="2">Персональні комп'ютери</category>
-    <category id="520" parentID="2">Робочі станції</category>
-    <category id="500" parentID="2">Тонкі клієнти</category>
-    <category id="1560" parentID="2">Додаткова гарантія і сервіси</category>
-    <category id="1694" parentID="2">Комплектуючі і опціі комп'ютери</category>
-    <category id="3" parentID="0">Комплектуючі для ПК</category>
-    <category id="114" parentID="3">Процесори</category>
-    <category id="112" parentID="3">Материнські плати</category>
-    <category id="1668" parentID="3">Модулі пам'яті</category>
-    <category id="111" parentID="3">Відеокарти</category>
-    <category id="116" parentID="3">SSD накопичувачі внутрішні</category>
-    <category id="115" parentID="3">Жорсткі диски</category>
-    <category id="119" parentID="3">Блоки живлення для ПК</category>
-    <category id="1754" parentID="3">Аксесуари для комп'ютерних корпусів</category>
-    <category id="123" parentID="3">Звукові карти</category>
-    <category id="118" parentID="3">Корпуси комп'ютерні</category>
-    <category id="120" parentID="3">Оптичні приводи</category>
-    <category id="122" parentID="3">Кулери для процесора</category>
-    <category id="121" parentID="3">Кулери для корпуса</category>
-    <category id="124" parentID="3">Контролери, адаптери</category>
-    <category id="125" parentID="3">Кабелі, перехідники, шлейфи</category>
-    <category id="580" parentID="0">Програмне забезпечення</category>
-    <category id="600" parentID="580">Операційні системи</category>
-    <category id="601" parentID="580">Серверні продукти</category>
-    <category id="720" parentID="580">Офісні програми</category>
-    <category id="1722" parentID="580">Програмна продукція ESD</category>
-    <category id="1705" parentID="580">Кібербезпека</category>
-    <category id="99051" parentID="580">Антивірусне ПЗ</category>
-    <category id="9" parentID="0">Дрібна комп'ютерна периферія</category>
-    <category id="164" parentID="9">Миші</category>
-    <category id="165" parentID="9">Клавіатури</category>
-    <category id="166" parentID="9">Набори клавіатура + миша</category>
-    <category id="171" parentID="9">Навушники і гарнітури</category>
-    <category id="167" parentID="9">Ігрові маніпулятори</category>
-    <category id="1731" parentID="9">Мікрофони</category>
-    <category id="163" parentID="9">Акустичні колонки</category>
-    <category id="1730" parentID="9">Ігрові поверхні та килимки</category>
-    <category id="168" parentID="9">WEB-камери</category>
-    <category id="169" parentID="9">Графічні планшети</category>
-    <category id="1687" parentID="9">Інша дрібна периферія</category>
-    <category id="1140" parentID="0">Накопичувачі FLASH, SD, HDD, SSD</category>
-    <category id="1160" parentID="1140">Флеш пам'ять USB</category>
-    <category id="1460" parentID="1140">SSD накопичувачі зовнішні</category>
-    <category id="1704" parentID="1140">HDD накопичувачі зовнішні</category>
-    <category id="1161" parentID="1140">Кард-рідери</category>
-    <category id="1141" parentID="1140">Карти пам'яті</category>
-    <category id="460" parentID="1140">Чохли для жорстких дисків</category>
-    <category id="340" parentID="0">Смартфони і мобільні телефони</category>
-    <category id="156" parentID="340">Смартфони</category>
-    <category id="99061" parentID="340">Мобільні телефони</category>
-    <category id="661" parentID="0">Монітори</category>
-    <category id="143" parentID="661">Монітори</category>
-    <category id="147" parentID="661">Інформаційні дисплеї</category>
-    <category id="99046" parentID="661">Аксесуари для моніторів і інформаційних дисплеїв</category>
-    <category id="660" parentID="0">Презентаційне обладнання</category>
-    <category id="149" parentID="660">Проектори</category>
-    <category id="150" parentID="660">Презентаційні дошки</category>
-    <category id="151" parentID="660">Проекційні екрани</category>
-    <category id="153" parentID="660">Витратні матеріали для проекторів</category>
-    <category id="1727" parentID="660">Дошки і фліпчарти</category>
-    <category id="1736" parentID="660">Лампи для проекторів</category>
-    <category id="1811" parentID="660">Модулі ОPS для презентаційних дошок</category>
-    <category id="5" parentID="0">Пристрої для друку</category>
-    <category id="131" parentID="5">Принтери</category>
-    <category id="133" parentID="5">Багатофункціональні пристрої</category>
-    <category id="99022" parentID="5">Розширена гарантія та сервіси</category>
-    <category id="134" parentID="5">Плотери та широкоформатні принтери</category>
-    <category id="137" parentID="5">Опції для друкуючих пристроїв</category>
-    <category id="11" parentID="0">Активне мережеве обладнання</category>
-    <category id="199" parentID="11">Бездротові маршрутизатори та точки доступу</category>
-    <category id="99033" parentID="11">Маршрутизатори</category>
-    <category id="99072" parentID="11">Комутатори</category>
-    <category id="193" parentID="11">Адаптери мережні</category>
-    <category id="99039" parentID="11">Ретранслятори</category>
-    <category id="192" parentID="11">Пристрої Powerline</category>
-    <category id="99035" parentID="11">Модеми</category>
-    <category id="191" parentID="11">Пристрої DSL</category>
-    <category id="1637" parentID="11">Принт-сервери</category>
-    <category id="194" parentID="11">Медіаконвертери</category>
-    <category id="99036" parentID="11">Модулі</category>
-    <category id="99031" parentID="11">PON</category>
-    <category id="99032" parentID="11">Антени та кабелі</category>
-    <category id="1670" parentID="11">Відеозв'язок</category>
-    <category id="560" parentID="11">Накопичувачі NAS</category>
-    <category id="99034" parentID="11">Мережева безпека</category>
-    <category id="1669" parentID="11">Опції</category>
-    <category id="99038" parentID="11">Програмне забезпечення</category>
-    <category id="99071" parentID="11">Сервіс</category>
-    <category id="966" parentID="963">Витратні матеріали</category>
-    <category id="138" parentID="966">Витратні матеріали для друкувальних пристроїв</category>
-    <category id="99014" parentID="966">Для лазерного друку</category>
-    <category id="99015" parentID="966">Для струменевого друку</category>
-    <category id="99018" parentID="966">Для матричних пристроїв</category>
-    <category id="160" parentID="966">Для факсів</category>
-    <category id="99016" parentID="966">Запасні частини</category>
-    <category id="99017" parentID="966">Папір</category>
-    <category id="1683" parentID="0">Кабельна продукція</category>
-    <category id="1677" parentID="1683">Вита (кручена пара)</category>
-    <category id="1678" parentID="1683">Кабелі живлення, шнури</category>
-    <category id="1679" parentID="1683">Кабель коаксиальний</category>
-    <category id="1680" parentID="1683">Кабель оптичний</category>
-    <category id="1681" parentID="1683">Кабель силовий</category>
-    <category id="1682" parentID="1683">Патчкорди</category>
-    <category id="1220" parentID="0">Квадрокоптери</category>
-    <category id="1221" parentID="1220">Квадрокоптери</category>
-    <category id="99030" parentID="1220">Аксесуари до квадрокоптера</category>
-    <category id="99082" parentID="1220">FPV</category>
-    <category id="99078" parentID="1220">Аксесуари для БПЛА</category>
-    <category id="1810" parentID="1220">Комплектуючі для БПЛА</category>
-    <category id="99100" parentID="1220">Пульти керування БПЛА</category>
-    <category id="1724" parentID="0">Міні АТС</category>
-    <category id="342" parentID="1724">Аналогові міні-АТС</category>
-    <category id="343" parentID="1724">Системні телефони</category>
-    <category id="161" parentID="1724">Цифрові міні-АТС</category>
-    <category id="344" parentID="1724">Консолі</category>
-    <category id="345" parentID="1724">Опції</category>
-    <category id="99073" parentID="1724">Програмне забезпечення</category>
-    <category id="1725" parentID="0">Обладнання для дезинфекції</category>
-    <category id="1726" parentID="1725">Дозуючі конструкції для дезінфекції</category>
-    <category id="12" parentID="0">Пасивне мережеве обладнання</category>
-    <category id="202" parentID="12">Аксесуари до монтажного обладнання</category>
-    <category id="99040" parentID="12">Блоки живлення (PDU)</category>
-    <category id="210" parentID="12">Інструменти і прилади</category>
-    <category id="99043" parentID="12">Конструктиви для підлоги, люки</category>
-    <category id="200" parentID="12">Монтажні шафи і стійки</category>
-    <category id="205" parentID="12">Патч-панелі телекомунікаційні</category>
-    <category id="1671" parentID="12">Роз'єми, з'єднувачі</category>
-    <category id="1672" parentID="12">Системи моніторингу</category>
-    <category id="99045" parentID="12">Стяжки і маркування</category>
-    <category id="1500" parentID="0">Персональна медична техніка</category>
-    <category id="1501" parentID="1500">Тонометри</category>
-    <category id="1502" parentID="1500">Термометри</category>
-    <category id="1503" parentID="1500">Інгалятори</category>
-    <category id="99049" parentID="1500">Аксесуари для тонометрів</category>
-    <category id="99048" parentID="1500">Аксесуари для інгалятора</category>
-    <category id="99067" parentID="0">Планшети</category>
-    <category id="216" parentID="99067">Планшети</category>
-    <category id="1280" parentID="0">Пристрої ''розумний будинок''</category>
-    <category id="1282" parentID="1280">Розумні Wi-Fi лампи</category>
-    <category id="1283" parentID="1280">Розумні Wi-Fi розетки</category>
-    <category id="1281" parentID="1280">Хмарні Wi-Fi камери</category>
-    <category id="1788" parentID="1280">Роботи-пилососи</category>
-    <category id="1795" parentID="1280">Розумні датчики</category>
-    <category id="1796" parentID="1280">Розумні перемикачі</category>
-    <category id="1797" parentID="1280">Розумні термостати</category>
-    <category id="1798" parentID="1280">Розумні хаби</category>
-    <category id="1673" parentID="0">Розетки, вимикачі</category>
-    <category id="1674" parentID="1673">Інформаційні</category>
-    <category id="1675" parentID="1673">Силові</category>
-    <category id="1676" parentID="1673">Фурнітура</category>
-    <category id="10" parentID="0">Серверне обладнання</category>
-    <category id="175" parentID="10">Сервери</category>
-    <category id="186" parentID="10">Процесори для серверів</category>
-    <category id="1706" parentID="10">Диски для серверів</category>
-    <category id="1709" parentID="10">Модулі пам'яті для сервера</category>
-    <category id="1667" parentID="10">Інтерфейсна карта</category>
-    <category id="181" parentID="10">Програмне забезпечення</category>
-    <category id="179" parentID="10">Контролери</category>
-    <category id="183" parentID="10">Опції</category>
-    <category id="1707" parentID="10">Сервіс для сервера</category>
-    <category id="380" parentID="0">Системи відеонагляду</category>
-    <category id="1684" parentID="380">Відеосервер</category>
-    <category id="743" parentID="380">Мережеві IP-відеореєстратори</category>
-    <category id="744" parentID="380">Комутатори</category>
-    <category id="761" parentID="380">Мережеві IP-відеокамери</category>
-    <category id="1120" parentID="380">Комплекти відеоспостереження</category>
-    <category id="741" parentID="380">Аналогові відеореєстратори</category>
-    <category id="760" parentID="380">Аналогові відеокамери</category>
-    <category id="762" parentID="380">Аксесуари</category>
-    <category id="99006" parentID="0">Системи зберігання даних</category>
-    <category id="99052" parentID="99006">Системи зберігання даних</category>
-    <category id="99054" parentID="99006">Бекап</category>
-    <category id="99055" parentID="99006">Диски</category>
-    <category id="99053" parentID="99006">Контролери</category>
-    <category id="99056" parentID="99006">Опції</category>
-    <category id="99057" parentID="99006">Програмне забезпечення</category>
-    <category id="99058" parentID="99006">Сервіс</category>
-    <category id="99068" parentID="0">Сканери</category>
-    <category id="135" parentID="99068">Сканери</category>
-    <category id="136" parentID="99068">Опції для сканерів</category>
-    <category id="7" parentID="0">Телевізори</category>
-    <category id="144" parentID="7">Телевізори</category>
-    <category id="1815" parentID="7">Аксесуари для телевізорів</category>
-    <category id="1816" parentID="7">Пульти дистанційного керування</category>
-    <category id="8" parentID="0">Телефони стаціонарного зв'язку</category>
-    <category id="99074" parentID="8">SIP-телефони</category>
-    <category id="158" parentID="8">Радіотелефони DECT</category>
-    <category id="157" parentID="8">Телефони дротові</category>
-    <category id="341" parentID="8">Аксесуари для телефонів стаціонарного зв'язку</category>
-    <category id="1708" parentID="0">Товари для офісу</category>
-    <category id="1697" parentID="1708">Шредери</category>
-    <category id="1723" parentID="1708">Ламінатори</category>
-    <category id="99009" parentID="0">Факси</category>
-    <category id="159" parentID="99009">Факси</category>
-    <category id="4" parentID="0">Фото-, відеотехніка</category>
-    <category id="127" parentID="4">Фотоапарати</category>
-    <category id="126" parentID="4">Відеокамери</category>
-    <category id="128" parentID="4">Об'єктиви</category>
-    <category id="129" parentID="4">Аксесуари для фото-, відеотехніки</category>
-    <category id="1792" parentID="4">Студійні стійки</category>
-    <category id="6" parentID="0">Джерела безперебійного живлення</category>
-    <category id="139" parentID="6">ДБЖ для комп'ютерів</category>
-    <category id="1260" parentID="6">ДБЖ серверні</category>
-    <category id="141" parentID="6">Мережеві фільтри</category>
-    <category id="142" parentID="6">Опції для ДБЖ</category>
-    <category id="140" parentID="6">Стабілізатори</category>
-    <category id="99019" parentID="6">ДБЖ батареї</category>
-    <category id="940" parentID="0">Освітлення</category>
-    <category id="941" parentID="940">Світлодіодні лампи</category>
-    <category id="99142" parentID="940">Лампи для РК екранів</category>
-    <category id="1752" parentID="940">Ліхтарі</category>
-    <category id="1753" parentID="940">Настільні лампи</category>
-    <category id="1440" parentID="0">Автоелектроніка</category>
-    <category id="1600" parentID="1440">Автомобільні мультимедійні системи</category>
-    <category id="680" parentID="1440">Автомобільні відеореєстратори</category>
-    <category id="1690" parentID="1440">Автомобільні паркувальні системи</category>
-    <category id="1728" parentID="1440">Електроприводи багажника</category>
-    <category id="1729" parentID="1440">Автомобільні навігатори</category>
-    <category id="1734" parentID="1440">Професійні GPS-трекери</category>
-    <category id="1691" parentID="1440">Автоелектроніка інше</category>
-    <category id="1812" parentID="1440">Автомобільні насоси</category>
-    <category id="99094" parentID="1440">Навігатори туристичні</category>
-    <category id="99140" parentID="1440">Пускозарядні пристрої</category>
-    <category id="99001" parentID="0">Аксесуари для смартфонів та планшетів</category>
-    <category id="1401" parentID="99001">Чохли для планшетів</category>
-    <category id="1341" parentID="99001">Чохли для смартфонів</category>
-    <category id="1400" parentID="99001">Скло для планшетів</category>
-    <category id="1340" parentID="99001">Скло для смартфонів</category>
-    <category id="1692" parentID="99001">Інші аксесуари для смартфонів планшетів</category>
-    <category id="99003" parentID="0">Аксесуари для ТВ, проекторів, Аудіо-, Відеотехніки</category>
-    <category id="99010" parentID="99003">Кабель</category>
-    <category id="152" parentID="99003">Кріплення для візуальних систем</category>
-    <category id="1300" parentID="99003">Кріплення для проекторів</category>
-    <category id="99013" parentID="99003">Кабель USB</category>
-    <category id="99012" parentID="99003">Сплітери</category>
-    <category id="99011" parentID="99003">Перехідники</category>
-    <category id="1789" parentID="99003">Столи для проекторів</category>
-    <category id="99002" parentID="0">Аксесуари до ноутбуків</category>
-    <category id="104" parentID="99002">Сумки і рюкзаки для ноутбуків</category>
-    <category id="105" parentID="99002">Док-станції</category>
-    <category id="1693" parentID="99002">Підставки для ноутбуків</category>
-    <category id="107" parentID="99002">Блоки живлення</category>
-    <category id="1700" parentID="99002">Концентратори, HUB</category>
-    <category id="1732" parentID="99002">Чистячі засоби для екранів та офісної техніки</category>
-    <category id="1699" parentID="99002">Аксесуари до ноутбуків інші</category>
-    <category id="1420" parentID="0">Компоненти VR, AR</category>
-    <category id="1421" parentID="1420">3D і VR окуляри</category>
-    <category id="880" parentID="0">Краса і здоров'я</category>
-    <category id="883" parentID="880">Фени</category>
-    <category id="882" parentID="880">Випрямлячі для волосся</category>
-    <category id="886" parentID="880">Прилади для манікюру</category>
-    <category id="1804" parentID="880">Прилади для педикюру</category>
-    <category id="1688" parentID="880">Масажери</category>
-    <category id="885" parentID="880">Епілятори</category>
-    <category id="888" parentID="880">Іонні вапоризатори для обличчя</category>
-    <category id="853" parentID="880">Електробритви</category>
-    <category id="854" parentID="880">Триммери</category>
-    <category id="881" parentID="880">Машинки для стрижки</category>
-    <category id="887" parentID="880">Жіночі станки для гоління</category>
-    <category id="884" parentID="880">Пристрої для підкрутки вій</category>
-    <category id="1805" parentID="880">Плойки і стайлери</category>
-    <category id="1240" parentID="0">Меблі</category>
-    <category id="1241" parentID="1240">Крісла геймерські</category>
-    <category id="1703" parentID="1240">Столи геймерскі</category>
-    <category id="1733" parentID="1240">Крісла офісні</category>
-    <category id="840" parentID="0">Техніка для кухні</category>
-    <category id="848" parentID="840">Блендери</category>
-    <category id="99021" parentID="840">Кавомолки</category>
-    <category id="842" parentID="840">Чайники</category>
-    <category id="1000" parentID="840">Ваги кухонні</category>
-    <category id="1100" parentID="840">Ваги підлогові</category>
-    <category id="1200" parentID="840">Настільні плити</category>
-    <category id="1582" parentID="840">Міні печі</category>
-    <category id="846" parentID="840">Міксери</category>
-    <category id="1020" parentID="840">Гриль</category>
-    <category id="1689" parentID="840">Яйцеварки</category>
-    <category id="1581" parentID="840">Скиборізки</category>
-    <category id="99020" parentID="840">Електромлини</category>
-    <category id="1040" parentID="840">Сушарки для овочів і фруктів</category>
-    <category id="845" parentID="840">Вафельниці, бутербродниці</category>
-    <category id="847" parentID="840">Соковижималки</category>
-    <category id="900" parentID="840">Кавоварки</category>
-    <category id="849" parentID="840">Термопоти</category>
-    <category id="844" parentID="840">Хлібопічки</category>
-    <category id="843" parentID="840">Мультиварки</category>
-    <category id="850" parentID="840">М'ясорубки</category>
-    <category id="841" parentID="840">Мікрохвильові печі</category>
-    <category id="852" parentID="840">Зубні щітки</category>
-    <category id="1814" parentID="840">Вакууматори</category>
-    <category id="1778" parentID="840">Кухонні комбайни</category>
-    <category id="1817" parentID="840">Мультипечі і аерогрилі</category>
-    <category id="1790" parentID="840">Побутові фільтри для води</category>
-    <category id="1806" parentID="840">Тостери</category>
-    <category id="1791" parentID="840">Фритюрниці</category>
-    <category id="99005" parentID="0">ЦОД інфраструктура </category>
-    <category id="99023" parentID="99005">ДБЖ 3х фазні ЦОД</category>
-    <category id="99024" parentID="99005">Устаткування для контейнеризації ЦОД</category>
-    <category id="99025" parentID="99005">Зап. частини ДБЖ і кондиціонерів</category>
-    <category id="99026" parentID="99005">Моніторинг і ПО для ЦОД</category>
-    <category id="99027" parentID="99005">Опції для систем охолодження ЦОД</category>
-    <category id="99028" parentID="99005">Сертифікати та послуги для ДБЖ і кондиціонерів</category>
-    <category id="99029" parentID="99005">Системи охолодження для ЦОД</category>
-    <category id="1765" parentID="0">Електрогенератори</category>
-    <category id="1766" parentID="1765">Генератори</category>
-    <category id="1741" parentID="0">Електротранспорт</category>
-    <category id="1799" parentID="1741">Електровелосипеди</category>
-    <category id="1742" parentID="1741">Електросамокати</category>
-    <category id="1794" parentID="1741">Зарядні станції для електромобілів</category>
-    <category id="1761" parentID="0">Інвертори</category>
-    <category id="1764" parentID="1761">Акумуляторні батареї</category>
-    <category id="1763" parentID="1761">Інвертори автомобільні</category>
-    <category id="1762" parentID="1761">Інвертори з зовнішнім зарядним пристроєм</category>
-    <category id="99076" parentID="0">Інтерактивні іграшки</category>
-    <category id="99075" parentID="99076">Робототехніка</category>
-    <category id="1756" parentID="0">Кліматична техніка</category>
-    <category id="1695" parentID="1756">Очищувачі повітря</category>
-    <category id="1755" parentID="1756">Вентилятори</category>
-    <category id="1807" parentID="1756">Зволожувачі повітря</category>
-    <category id="1808" parentID="1756">Конвекторні обігрівачі</category>
-    <category id="1757" parentID="1756">Тепловентилятори</category>
-    <category id="99008" parentID="0">Товари для дітей</category>
-    <category id="99066" parentID="99008">Радіо-, відеоняні</category>
-    <category id="1776" parentID="99008">Ваги для новонародженних</category>
-    <category id="1777" parentID="99008">Молоковідсмоктувачі</category>
-    <category id="1775" parentID="99008">Підігрівачі дитячих пляшечок</category>
-    <category id="1800" parentID="0">Товари для дому</category>
-    <category id="921" parentID="1800">Пилососи</category>
-    <category id="851" parentID="1800">Праски</category>
-    <category id="1696" parentID="1800">Парасольки</category>
-    <category id="1698" parentID="1800">Машинки для катишків</category>
-    <category id="1801" parentID="1800">Ваги для багажу</category>
-    <category id="1809" parentID="1800">Відпарювачі</category>
-    <category id="1758" parentID="1800">Електротекстиль</category>
-    <category id="1759" parentID="1800">Захист від комах</category>
-    <category id="1802" parentID="1800">Настінні годинники</category>
-    <category id="1813" parentID="1800">Портативні пилососи</category>
-    <category id="1818" parentID="1800">Ручні пилососи</category>
-    <category id="1803" parentID="1800">Швабри</category>
-    <category id="1819" parentID="0">Шкільне обладнання</category>
-    <category id="1820" parentID="1819">Комплекти парти і стільці</category>
-    <category id="1821" parentID="1819">Стільці для шкільних парт</category>
-    <category id="701" parentID="0">Елементи живлення</category>
-    <category id="1480" parentID="701">Універсальні мобільні батареї</category>
-    <category id="706" parentID="701">Зарядні пристрої</category>
-    <category id="705" parentID="701">Акумулятори</category>
-    <category id="703" parentID="701">Батарейки</category>
-    <category id="1760" parentID="701">Портативні зарядні станції</category>
-    <category id="963" parentID="0">3D принтери і сканери</category>
-    <category id="964" parentID="963">3D принтери</category>
-    <category id="965" parentID="963">3D сканери</category>
-    <category id="99004" parentID="0">Аудіо-, Відеотехніка</category>
-    <category id="320" parentID="99004">Домашні кінотеатри</category>
-    <category id="154" parentID="99004">Медіаплеєри HD</category>
-    <category id="360" parentID="99004">Музичні центри</category>
-    <category id="155" parentID="99004">Плеєри DVD, Blu-ray</category>
-    <category id="781" parentID="0">Велика побутова техніка</category>
-    <category id="920" parentID="781">Пральні машини</category>
-    <category id="782" parentID="781">Холодильники</category>
-    <category id="1360" parentID="0">Екшн-камери</category>
-    <category id="1361" parentID="1360">Екшн-камери</category>
-    <category id="1380" parentID="1360">Аксесуари до екшн-камер</category>
-    <category id="420" parentID="0">Маркетингові матеріали</category>
-    <category id="421" parentID="420">Каталоги і друкована продукція</category>
-    <category id="1701" parentID="420">Маркетингові матеріали</category>
-    <category id="422" parentID="420">Муляжі</category>
-    <category id="440" parentID="420">Рекламні матеріали</category>
-    <category id="423" parentID="420">Рекламні стенди</category>
-    <category id="980" parentID="0">Поновлювані джерела енергії</category>
-    <category id="1180" parentID="980">Інвертори</category>
-    <category id="981" parentID="980">Сонячні системи нагріву води</category>
-    <category id="1080" parentID="980">Фотоелектричні панелі</category>
-    <category id="99050" parentID="980">Монтаж і Кріплення</category>
-    <category id="99007" parentID="0">Смарт-пристрої</category>
-    <category id="99059" parentID="99007">Браслети</category>
-    <category id="99060" parentID="99007">Розумні годинники</category>
-  </categorieslist>
-  <paramslist/>
-  <productslist/>
-</root>
-
+{
+  "KOD1": {
+    "b7ebaa41-6a19-11e2-9b28-0019997dd5ed": {
+      "NAME": "Генераторы",
+      "KOD2": {
+        "727b5ea7-bed9-11de-8d8c-0018fe8ad168": {
+          "NAME": "Дизель-генератор",
+          "VENDOR": {
+            "02bd2d05-d8fa-11e8-8306-00155d9eb234": {
+              "NAME": "Tescom"
+            }
+          }
+        }
+      }
+    },
+    "e9a0986b-5b4e-11da-ab7a-505054503030": {
+      "NAME": "Графическая станция",
+      "KOD2": {
+        "540dd27b-2f1b-11f0-8a7c-00155d80b97b": {
+          "NAME": "Dell Pro Max",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        }
+      }
+    },
+    "d400aa94-72af-49ad-844e-962304900f79": {
+      "NAME": "ИБП",
+      "KOD2": {
+        "6c65ee33-8220-4b69-b0b5-2c781c49ffde": {
+          "NAME": "ИБП",
+          "VENDOR": {
+            "bae4dc8f-0480-11eb-862b-00155d027310": {
+              "NAME": "Legrand"
+            },
+            "9f1f5af3-eb5a-11ea-8615-00155d027310": {
+              "NAME": "TECNOWARE"
+            },
+            "02bd2d05-d8fa-11e8-8306-00155d9eb234": {
+              "NAME": "Tescom"
+            },
+            "2125565d-7a87-11de-8eff-0018fe8ad168": {
+              "NAME": "TRIPP LITE"
+            },
+            "24dac528-ecf3-11ea-8616-00155d027310": {
+              "NAME": "Vertiv"
+            }
+          }
+        },
+        "7d01826d-50e6-11ec-8731-00155d027310": {
+          "NAME": "Линейно-интерактивный ИБП",
+          "VENDOR": {
+            "40ec4e98-4fc5-42be-847a-998b0f84cb28": {
+              "NAME": "APC"
+            },
+            "bae4dc8f-0480-11eb-862b-00155d027310": {
+              "NAME": "Legrand"
+            }
+          }
+        },
+        "7d018273-50e6-11ec-8731-00155d027310": {
+          "NAME": "Он-лайн ИБП",
+          "VENDOR": {
+            "40ec4e98-4fc5-42be-847a-998b0f84cb28": {
+              "NAME": "APC"
+            }
+          }
+        },
+        "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+          "NAME": "Опция",
+          "VENDOR": {
+            "40ec4e98-4fc5-42be-847a-998b0f84cb28": {
+              "NAME": "APC"
+            },
+            "8cfcd4f8-61af-11e0-91c9-0018fe8ad168": {
+              "NAME": "ENOT"
+            },
+            "bae4dc8f-0480-11eb-862b-00155d027310": {
+              "NAME": "Legrand"
+            },
+            "9f1f5af3-eb5a-11ea-8615-00155d027310": {
+              "NAME": "TECNOWARE"
+            },
+            "2125565d-7a87-11de-8eff-0018fe8ad168": {
+              "NAME": "TRIPP LITE"
+            }
+          }
+        },
+        "6455d5e4-e27c-11ee-8969-00155d4b0b03": {
+          "NAME": "Платы сетевого управления",
+          "VENDOR": {
+            "24dac528-ecf3-11ea-8616-00155d027310": {
+              "NAME": "Vertiv"
+            }
+          }
+        }
+      }
+    },
+    "664e0404-ca12-11ed-886d-00155da1d80e": {
+      "NAME": "Медицина",
+      "KOD2": {
+        "7f1b447c-4e1c-11ee-88e9-00155d4b0b03": {
+          "NAME": "Криогенное оборудование",
+          "VENDOR": {
+            "d880c685-0924-11ef-898a-00155d4b0b03": {
+              "NAME": "AUGUSTE CRYOGENICS"
+            },
+            "6cb46d78-4ca9-11ee-88e7-00155d4b0b03": {
+              "NAME": "IC Biomedical"
+            },
+            "61ec598a-f18f-11ee-8973-00155d4b0b03": {
+              "NAME": "Tec-lab"
+            }
+          }
+        },
+        "664e0405-ca12-11ed-886d-00155da1d80e": {
+          "NAME": "Репродукция",
+          "VENDOR": {
+            "44e9e072-ee5c-11ed-888b-00155da1d80e": {
+              "NAME": "Biotech"
+            },
+            "3ff845b4-c968-11ed-886c-00155da1d80e": {
+              "NAME": "Birr"
+            },
+            "5f64cc75-e1f0-11ee-8968-00155d4b0b03": {
+              "NAME": "Laboratoire CCD"
+            },
+            "e5f9313a-2f7f-11ee-88c9-00155d4b0b03": {
+              "NAME": "Prodimed"
+            },
+            "8dcc2275-19d5-11f0-8a6c-00155d80b97b": {
+              "NAME": "Reproline"
+            }
+          }
+        }
+      }
+    },
+    "80c7d9c8-8656-463f-9399-cead25877dfc": {
+      "NAME": "Монитор",
+      "KOD2": {
+        "354ae85f-da1e-11ee-8960-00155d4b0b03": {
+          "NAME": "AW-series",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "194d6378-65f4-11eb-8676-00155d027310": {
+          "NAME": "E-series              ",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "194d637a-65f4-11eb-8676-00155d027310": {
+          "NAME": "P-series              ",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "194d6379-65f4-11eb-8676-00155d027310": {
+          "NAME": "S-series",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "194d637b-65f4-11eb-8676-00155d027310": {
+          "NAME": "U-series",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "6aedfc88-5644-4845-8b24-3f8d57871a9a": {
+          "NAME": "Монитор",
+          "VENDOR": {
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            }
+          }
+        },
+        "9bfcc757-d766-11e8-82ff-00155d9eb234": {
+          "NAME": "Монитор LED",
+          "VENDOR": {
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            }
+          }
+        },
+        "2a59cc3f-686c-49f0-a09d-8aa45f90a0e8": {
+          "NAME": "Монитор TFT",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+          "NAME": "Опция",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            },
+            "2125565d-7a87-11de-8eff-0018fe8ad168": {
+              "NAME": "TRIPP LITE"
+            }
+          }
+        }
+      }
+    },
+    "2d0a9ae7-b224-11eb-86ae-00155d027310": {
+      "NAME": "мощность",
+      "KOD2": {
+        "d244b783-b244-11eb-86ae-00155d027310": {
+          "NAME": "Circuit breakers",
+          "VENDOR": {
+            "bae4dc8f-0480-11eb-862b-00155d027310": {
+              "NAME": "Legrand"
+            }
+          }
+        },
+        "d244b785-b244-11eb-86ae-00155d027310": {
+          "NAME": "mosaic",
+          "VENDOR": {
+            "bae4dc8f-0480-11eb-862b-00155d027310": {
+              "NAME": "Legrand"
+            }
+          }
+        },
+        "e06971e0-198b-11ef-8999-00155d4b0b03": {
+          "NAME": "Portable Power Station",
+          "VENDOR": {
+            "e9418578-881b-11ed-8838-00155da1d80e": {
+              "NAME": "Bluetti"
+            }
+          }
+        },
+        "d244b784-b244-11eb-86ae-00155d027310": {
+          "NAME": "power sockets and switches",
+          "VENDOR": {
+            "a8f6aca3-786e-11ed-882b-00155da1d80e": {
+              "NAME": "Assmann"
+            },
+            "bae4dc8f-0480-11eb-862b-00155d027310": {
+              "NAME": "Legrand"
+            }
+          }
+        },
+        "88174394-a3b7-11e0-a0a0-0018fe8ad168": {
+          "NAME": "Аксессуары",
+          "VENDOR": {
+            "e9418578-881b-11ed-8838-00155da1d80e": {
+              "NAME": "Bluetti"
+            },
+            "e90dac29-9027-11ed-883d-00155da1d80e": {
+              "NAME": "CHOETECH"
+            },
+            "1af8807c-028c-11f1-8b27-00155d80b97b": {
+              "NAME": "DABBSSON"
+            },
+            "8cfcd4f8-61af-11e0-91c9-0018fe8ad168": {
+              "NAME": "ENOT"
+            },
+            "54425f68-f2be-11f0-8b1c-00155d80b97b": {
+              "NAME": "IEETek"
+            }
+          }
+        }
+      }
+    },
+    "d07dcedb-ac19-4426-99cb-0a7fa644e4e8": {
+      "NAME": "Ноутбук",
+      "KOD2": {
+        "73702796-63bc-11ef-89d6-00155d4b0b03": {
+          "NAME": "Chromebook",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "634e442d-cf6a-11da-b88b-000c76ad5b5f": {
+          "NAME": "DELL Latitude",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "f6b322dc-0582-11f0-8a5c-00155d80b97b": {
+          "NAME": "Dell Pro",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "540dd279-2f1b-11f0-8a7c-00155d80b97b": {
+          "NAME": "Dell Pro Plus",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "540dd27a-2f1b-11f0-8a7c-00155d80b97b": {
+          "NAME": "Dell Pro Premium",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "a6d882c5-3a0a-11f0-8a86-00155d80b97b": {
+          "NAME": "Dell Pro Rugged",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "13e67a8a-83bc-4471-a24f-770b4705d448": {
+          "NAME": "Lenovo ThinkPad",
+          "VENDOR": {
+            "1d5185d6-bcfe-11ea-85f2-00155d027310": {
+              "NAME": "Lenovo PCG"
+            }
+          }
+        },
+        "554b12a4-ee30-11df-97ee-0018fe8ad168": {
+          "NAME": "Ноутбуки DELL XPS",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "514fd71b-221f-4801-8983-3b94e68ee3dc": {
+          "NAME": "Ноутбуки FUJITSU Lifebook",
+          "VENDOR": {
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            }
+          }
+        },
+        "9f1b9109-17cf-11db-89fb-000c76ad5b5f": {
+          "NAME": "Ноутбуки FUJITSU Stylistic",
+          "VENDOR": {
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            }
+          }
+        },
+        "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+          "NAME": "Опция",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            },
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            },
+            "9f1f5af3-eb5a-11ea-8615-00155d027310": {
+              "NAME": "TECNOWARE"
+            }
+          }
+        }
+      }
+    },
+    "cbd57d45-2a6a-411a-863c-a0f14e3bcc40": {
+      "NAME": "Периферия",
+      "KOD2": {
+        "85cc3611-80cd-11dd-bac8-0018fe8ad168": {
+          "NAME": "Веб-камера",
+          "VENDOR": {
+            "ac29348e-b7b7-11eb-86b3-00155d027310": {
+              "NAME": "JABRA"
+            }
+          }
+        },
+        "971fbdb8-973c-11dc-a75d-0018fe8ad168": {
+          "NAME": "Кардридер",
+          "VENDOR": {
+            "b0c69baa-2fa0-11e1-a83e-0019997dd5ed": {
+              "NAME": "Ricoh"
+            },
+            "9f1f5af3-eb5a-11ea-8615-00155d027310": {
+              "NAME": "TECNOWARE"
+            }
+          }
+        },
+        "c2314cb5-b8c9-11e9-8490-00155d027310": {
+          "NAME": "Наушники",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            },
+            "ac29348e-b7b7-11eb-86b3-00155d027310": {
+              "NAME": "JABRA"
+            }
+          }
+        },
+        "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+          "NAME": "Опция",
+          "VENDOR": {
+            "bae4dc8f-0480-11eb-862b-00155d027310": {
+              "NAME": "Legrand"
+            },
+            "24192045-66f5-11e3-948a-0019997dd5ed": {
+              "NAME": "YSoft"
+            }
+          }
+        },
+        "919d3388-f361-11eb-86df-00155d027310": {
+          "NAME": "Спикерфон",
+          "VENDOR": {
+            "ac29348e-b7b7-11eb-86b3-00155d027310": {
+              "NAME": "JABRA"
+            }
+          }
+        }
+      }
+    },
+    "0d1cfe4d-c88c-4e81-9435-315aac45abc7": {
+      "NAME": "Персональный компьютер",
+      "KOD2": {
+        "f6b322dc-0582-11f0-8a5c-00155d80b97b": {
+          "NAME": "Dell Pro",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "bcdef1e0-3f97-11f0-8a8a-00155d80b97b": {
+          "NAME": "Dell Pro Tower",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+          "NAME": "Опция",
+          "VENDOR": {
+            "ebb30f79-f273-11ea-861c-00155d027310": {
+              "NAME": "3Dconnexion"
+            },
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            },
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            }
+          }
+        },
+        "91304394-98cd-11dc-a4f9-0018fe8ad168": {
+          "NAME": "ПК Lenovo Think Centre",
+          "VENDOR": {
+            "1d5185d6-bcfe-11ea-85f2-00155d027310": {
+              "NAME": "Lenovo PCG"
+            }
+          }
+        },
+        "3fa3f312-50fa-11da-ab7a-505054503030": {
+          "NAME": "Тонкий клиент",
+          "VENDOR": {
+            "20388c33-c5bb-11ea-85f9-00155d027310": {
+              "NAME": "Centerm"
+            },
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            }
+          }
+        }
+      }
+    },
+    "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+      "NAME": "Программное обеспечение",
+      "KOD2": {
+        "506c4ef8-53df-11eb-8667-00155d027310": {
+          "NAME": "VELOCLOUD",
+          "VENDOR": {
+            "204abd9a-a359-11de-9287-0018fe8ad168": {
+              "NAME": "VMware"
+            }
+          }
+        },
+        "68fc2f29-76b7-11da-ab7b-505054503030": {
+          "NAME": "Безопасность",
+          "VENDOR": {
+            "d3550ca2-708b-11e4-9ed9-0019997dd5ed": {
+              "NAME": "Avigilon"
+            },
+            "92c12dfa-503d-11de-b758-0018fe8ad168": {
+              "NAME": "CheckPoint"
+            },
+            "bb9d6a8c-9e84-11ea-85da-00155d027310": {
+              "NAME": "Palo Alto"
+            },
+            "54925e62-0f67-11e1-83ce-0019997dd5ed": {
+              "NAME": "Radware"
+            }
+          }
+        },
+        "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+          "NAME": "Опция",
+          "VENDOR": {
+            "a663bc2c-02b3-11e0-97ee-0018fe8ad168": {
+              "NAME": "Veeam"
+            }
+          }
+        },
+        "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+          "NAME": "Программное обеспечение",
+          "VENDOR": {
+            "352f20a1-630b-11f0-8aa9-00155d80b97b": {
+              "NAME": "Autodesk IRD"
+            },
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            },
+            "3211c28d-26de-4224-ac72-7cbd94e303d7": {
+              "NAME": "IBM"
+            },
+            "8198293c-201e-11e7-80c2-00155d0150b8": {
+              "NAME": "Microsoft CSP"
+            },
+            "f98e4325-3250-45ff-8fa3-7b684e566ae4": {
+              "NAME": "Oracle-SW"
+            }
+          }
+        }
+      }
+    },
+    "a8b9666e-ef72-11e2-a27a-0019997dd5ed": {
+      "NAME": "Расходные материалы",
+      "KOD2": {
+        "5221f138-ef7a-11e2-a27a-0019997dd5ed": {
+          "NAME": "Картриджи лазерные монохромные",
+          "VENDOR": {
+            "b0c69baa-2fa0-11e1-a83e-0019997dd5ed": {
+              "NAME": "Ricoh"
+            }
+          }
+        },
+        "5221f139-ef7a-11e2-a27a-0019997dd5ed": {
+          "NAME": "Картриджи лазерные цветные",
+          "VENDOR": {
+            "bb6b8038-5d1e-4508-969a-b478cb309729": {
+              "NAME": "Canon"
+            },
+            "b0c69baa-2fa0-11e1-a83e-0019997dd5ed": {
+              "NAME": "Ricoh"
+            }
+          }
+        },
+        "5221f13c-ef7a-11e2-a27a-0019997dd5ed": {
+          "NAME": "Расходные материалы для дупликаторов",
+          "VENDOR": {
+            "b0c69baa-2fa0-11e1-a83e-0019997dd5ed": {
+              "NAME": "Ricoh"
+            }
+          }
+        }
+      }
+    },
+    "824536bf-3fc9-4306-af3b-73096021f406": {
+      "NAME": "Сервер",
+      "KOD2": {
+        "0318c26b-5f55-11e0-91c9-0018fe8ad168": {
+          "NAME": "SSD",
+          "VENDOR": {
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            },
+            "15f0a19e-d460-11e9-84c1-00155d027310": {
+              "NAME": "H3C"
+            }
+          }
+        },
+        "0313becb-1b5e-44cd-8a72-d920381e9c0f": {
+          "NAME": "Адаптер сетевой",
+          "VENDOR": {
+            "15f0a19e-d460-11e9-84c1-00155d027310": {
+              "NAME": "H3C"
+            }
+          }
+        },
+        "995db4f1-a1d7-4578-92c5-c84d7196a010": {
+          "NAME": "Жесткий диск",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            },
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            }
+          }
+        },
+        "8bab78b3-af06-412d-8681-ad285de4575f": {
+          "NAME": "Запасная часть",
+          "VENDOR": {
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            },
+            "1d5185d7-bcfe-11ea-85f2-00155d027310": {
+              "NAME": "Lenovo DCG"
+            }
+          }
+        },
+        "a4a12aeb-b6fe-4f5e-8802-84553900c851": {
+          "NAME": "Контролер RAID",
+          "VENDOR": {
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "0732104e-b07b-11ea-85e8-00155d027310": {
+              "NAME": "Infortrend"
+            }
+          }
+        },
+        "322da797-53a5-450c-998c-7102ec7d7c56": {
+          "NAME": "Модуль памяти",
+          "VENDOR": {
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            },
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            },
+            "1d5185d7-bcfe-11ea-85f2-00155d027310": {
+              "NAME": "Lenovo DCG"
+            }
+          }
+        },
+        "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+          "NAME": "Опция",
+          "VENDOR": {
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            },
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            },
+            "15f0a19e-d460-11e9-84c1-00155d027310": {
+              "NAME": "H3C"
+            },
+            "09fadbe9-3f32-11e5-9e94-0019997dd5ed": {
+              "NAME": "HPE"
+            },
+            "3211c28d-26de-4224-ac72-7cbd94e303d7": {
+              "NAME": "IBM"
+            },
+            "1d5185d7-bcfe-11ea-85f2-00155d027310": {
+              "NAME": "Lenovo DCG"
+            }
+          }
+        },
+        "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+          "NAME": "Программное обеспечение",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            }
+          }
+        },
+        "6ad3be66-f373-41e4-9a4a-fa3f97224779": {
+          "NAME": "Процессор",
+          "VENDOR": {
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            },
+            "1d5185d7-bcfe-11ea-85f2-00155d027310": {
+              "NAME": "Lenovo DCG"
+            }
+          }
+        },
+        "7714ad97-dc72-4101-b6ed-aa8ad1db1dd7": {
+          "NAME": "Сервер",
+          "VENDOR": {
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            }
+          }
+        },
+        "873b4b8a-e0fe-11ee-8967-00155d4b0b03": {
+          "NAME": "Сетевая карта",
+          "VENDOR": {
+            "1d5185d7-bcfe-11ea-85f2-00155d027310": {
+              "NAME": "Lenovo DCG"
+            }
+          }
+        },
+        "cb9c372e-5cbd-4f34-9c5f-c67f302225c5": {
+          "NAME": "Системы хранения данных",
+          "VENDOR": {
+            "6fd8377b-17fb-11ea-853c-00155d027310": {
+              "NAME": "Identiv"
+            }
+          }
+        }
+      }
+    },
+    "6312a643-8397-4c0b-9609-bbe891267004": {
+      "NAME": "Сетевое оборудование",
+      "KOD2": {
+        "21c2a461-57c2-11e1-948c-0019997dd5ed": {
+          "NAME": "IP камера",
+          "VENDOR": {
+            "d3550ca2-708b-11e4-9ed9-0019997dd5ed": {
+              "NAME": "Avigilon"
+            },
+            "b9a3ec12-37cf-11e3-8022-0019997dd5ed": {
+              "NAME": "TP-Link"
+            }
+          }
+        },
+        "f6610bc7-dfc0-11ee-8965-00155d4b0b03": {
+          "NAME": "Аксессуары",
+          "VENDOR": {
+            "15f0a19e-d460-11e9-84c1-00155d027310": {
+              "NAME": "H3C"
+            },
+            "dddccf17-7072-11e8-8248-00155d027307": {
+              "NAME": "Keenetic Sp. z o.o"
+            },
+            "ec546648-539a-11ee-88ef-00155d4b0b03": {
+              "NAME": "Peplink"
+            },
+            "b9a3ec12-37cf-11e3-8022-0019997dd5ed": {
+              "NAME": "TP-Link"
+            }
+          }
+        },
+        "88174394-a3b7-11e0-a0a0-0018fe8ad168": {
+          "NAME": "Аксессуары",
+          "VENDOR": {
+            "f95e4baf-d7f7-11e2-9ab2-0019997dd5ed": {
+              "NAME": "Aruba Networks"
+            }
+          }
+        },
+        "80dddf20-0d1e-11dd-881f-0018fe8ad168": {
+          "NAME": "АТС",
+          "VENDOR": {
+            "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Grandstream"
+            }
+          }
+        },
+        "68fc2f29-76b7-11da-ab7b-505054503030": {
+          "NAME": "Безопасность",
+          "VENDOR": {
+            "87cbd554-2882-11ea-855a-00155d027310": {
+              "NAME": "A10 Networks"
+            },
+            "92c12dfa-503d-11de-b758-0018fe8ad168": {
+              "NAME": "CheckPoint"
+            },
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "bc7a70d1-3e5b-11e9-83b7-00155defa84a": {
+              "NAME": "EnGenius Networks"
+            },
+            "7c5d911c-0c6e-11dd-ac95-0018fe8ad168": {
+              "NAME": "Fortinet"
+            },
+            "7765f4f7-0412-11df-8f44-0018fe8ad168": {
+              "NAME": "Huawei"
+            },
+            "9872d46c-398e-11db-9dc8-000c76ad5b5f": {
+              "NAME": "Juniper"
+            },
+            "bb9d6a8c-9e84-11ea-85da-00155d027310": {
+              "NAME": "Palo Alto"
+            },
+            "faea1716-b011-11e8-82bc-00155d629c3b": {
+              "NAME": "Penta Security"
+            }
+          }
+        },
+        "834e9f8e-1a03-11da-ab79-505054503030": {
+          "NAME": "Беспроводное оборудование",
+          "VENDOR": {
+            "f95e4baf-d7f7-11e2-9ab2-0019997dd5ed": {
+              "NAME": "Aruba Networks"
+            },
+            "b5555c5a-69d0-11ef-89db-00155d4b0b03": {
+              "NAME": "Cambium Networks"
+            },
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "ec9ca43e-ac56-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Extreme"
+            },
+            "ec546648-539a-11ee-88ef-00155d4b0b03": {
+              "NAME": "Peplink"
+            }
+          }
+        },
+        "64cb730c-e74f-11ee-896c-00155d4b0b03": {
+          "NAME": "Блок питания",
+          "VENDOR": {
+            "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Grandstream"
+            }
+          }
+        },
+        "fd56922c-9301-11de-9226-0018fe8ad168": {
+          "NAME": "Ваучер",
+          "VENDOR": {
+            "7c5d911c-0c6e-11dd-ac95-0018fe8ad168": {
+              "NAME": "Fortinet"
+            }
+          }
+        },
+        "ad9077c3-e1d9-11da-b88b-000c76ad5b5f": {
+          "NAME": "Кабель сетевой",
+          "VENDOR": {
+            "ec9ca43e-ac56-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Extreme"
+            }
+          }
+        },
+        "ec2d2a84-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Кабельные каналы, короба",
+          "VENDOR": {
+            "bae4dc8f-0480-11eb-862b-00155d027310": {
+              "NAME": "Legrand"
+            }
+          }
+        },
+        "934808a0-f7e8-11ea-8620-00155d027310": {
+          "NAME": "Коммутатор",
+          "VENDOR": {
+            "92bc767c-7b47-11de-9a51-0018fe8ad168": {
+              "NAME": "CiscoSB"
+            }
+          }
+        },
+        "089ad2aa-f23a-47a5-abe5-aaaf7f192623": {
+          "NAME": "Коммутатор",
+          "VENDOR": {
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "bc7a70d1-3e5b-11e9-83b7-00155defa84a": {
+              "NAME": "EnGenius Networks"
+            },
+            "ec9ca43e-ac56-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Extreme"
+            },
+            "7c5d911c-0c6e-11dd-ac95-0018fe8ad168": {
+              "NAME": "Fortinet"
+            },
+            "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Grandstream"
+            },
+            "15f0a19e-d460-11e9-84c1-00155d027310": {
+              "NAME": "H3C"
+            },
+            "7765f4f7-0412-11df-8f44-0018fe8ad168": {
+              "NAME": "Huawei"
+            },
+            "ec546648-539a-11ee-88ef-00155d4b0b03": {
+              "NAME": "Peplink"
+            },
+            "7cd261be-6821-11ee-8901-00155d4b0b03": {
+              "NAME": "Ruckus"
+            },
+            "b9a3ec12-37cf-11e3-8022-0019997dd5ed": {
+              "NAME": "TP-Link"
+            }
+          }
+        },
+        "884d7b99-4e43-11ef-89c3-00155d4b0b03": {
+          "NAME": "Конвергентные коммуникационные устройства",
+          "VENDOR": {
+            "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Grandstream"
+            }
+          }
+        },
+        "c16b0d37-e416-11da-b88b-000c76ad5b5f": {
+          "NAME": "Контроллер",
+          "VENDOR": {
+            "15f0a19e-d460-11e9-84c1-00155d027310": {
+              "NAME": "H3C"
+            },
+            "6fd8377b-17fb-11ea-853c-00155d027310": {
+              "NAME": "Identiv"
+            }
+          }
+        },
+        "3ed401fe-8477-11ef-89f0-00155d4b0b03": {
+          "NAME": "Линейка Velocity",
+          "VENDOR": {
+            "ec546648-539a-11ee-88ef-00155d4b0b03": {
+              "NAME": "Peplink"
+            }
+          }
+        },
+        "287f4b6d-7d69-4d77-9748-443e95acd1b8": {
+          "NAME": "Маршрутизатор",
+          "VENDOR": {
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "bc7a70d1-3e5b-11e9-83b7-00155defa84a": {
+              "NAME": "EnGenius Networks"
+            },
+            "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Grandstream"
+            },
+            "7765f4f7-0412-11df-8f44-0018fe8ad168": {
+              "NAME": "Huawei"
+            },
+            "dddccf17-7072-11e8-8248-00155d027307": {
+              "NAME": "Keenetic Sp. z o.o"
+            },
+            "ec546648-539a-11ee-88ef-00155d4b0b03": {
+              "NAME": "Peplink"
+            },
+            "b9a3ec12-37cf-11e3-8022-0019997dd5ed": {
+              "NAME": "TP-Link"
+            },
+            "f74d65ca-71d7-11e7-80c6-00155dc43d34": {
+              "NAME": "Zyxel Communications"
+            }
+          }
+        },
+        "bb348643-ee06-45af-9b67-5790be4c99e7": {
+          "NAME": "Модуль телекоммуникационный",
+          "VENDOR": {
+            "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Grandstream"
+            },
+            "7cd261be-6821-11ee-8901-00155d4b0b03": {
+              "NAME": "Ruckus"
+            }
+          }
+        },
+        "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+          "NAME": "Опция",
+          "VENDOR": {
+            "a8f6aca3-786e-11ed-882b-00155da1d80e": {
+              "NAME": "Assmann"
+            },
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "bc7a70d1-3e5b-11e9-83b7-00155defa84a": {
+              "NAME": "EnGenius Networks"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            },
+            "ec9ca43e-ac56-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Extreme"
+            },
+            "7c5d911c-0c6e-11dd-ac95-0018fe8ad168": {
+              "NAME": "Fortinet"
+            },
+            "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Grandstream"
+            },
+            "15f0a19e-d460-11e9-84c1-00155d027310": {
+              "NAME": "H3C"
+            },
+            "09fadbe9-3f32-11e5-9e94-0019997dd5ed": {
+              "NAME": "HPE"
+            },
+            "7765f4f7-0412-11df-8f44-0018fe8ad168": {
+              "NAME": "Huawei"
+            },
+            "6fd8377b-17fb-11ea-853c-00155d027310": {
+              "NAME": "Identiv"
+            },
+            "0732104e-b07b-11ea-85e8-00155d027310": {
+              "NAME": "Infortrend"
+            },
+            "9872d46c-398e-11db-9dc8-000c76ad5b5f": {
+              "NAME": "Juniper"
+            },
+            "bb9d6a8c-9e84-11ea-85da-00155d027310": {
+              "NAME": "Palo Alto"
+            },
+            "7cd261be-6821-11ee-8901-00155d4b0b03": {
+              "NAME": "Ruckus"
+            }
+          }
+        },
+        "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+          "NAME": "Программное обеспечение",
+          "VENDOR": {
+            "ec9ca43e-ac56-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Extreme"
+            },
+            "15f0a19e-d460-11e9-84c1-00155d027310": {
+              "NAME": "H3C"
+            },
+            "7765f4f7-0412-11df-8f44-0018fe8ad168": {
+              "NAME": "Huawei"
+            },
+            "7cd261be-6821-11ee-8901-00155d4b0b03": {
+              "NAME": "Ruckus"
+            },
+            "c867f0f8-5bfb-11e3-948a-0019997dd5ed": {
+              "NAME": "Unify"
+            }
+          }
+        },
+        "81040679-086c-11e2-ad36-0019997dd5ed": {
+          "NAME": "Система видеонаблюдения",
+          "VENDOR": {
+            "0ce9fb14-1087-11ec-86f9-00155d027310": {
+              "NAME": "AETEK"
+            },
+            "b9a3ec12-37cf-11e3-8022-0019997dd5ed": {
+              "NAME": "TP-Link"
+            }
+          }
+        },
+        "7f048354-446f-11da-ab79-505054503030": {
+          "NAME": "Система хранения данных сетевая",
+          "VENDOR": {
+            "59fe2f19-c974-11e4-9e94-0019997dd5ed": {
+              "NAME": "QNAP"
+            }
+          }
+        },
+        "c45b0734-c43d-11ef-8a25-00155d4b0b03": {
+          "NAME": "СКС (19\" аксессуары)",
+          "VENDOR": {
+            "a8f6aca3-786e-11ed-882b-00155da1d80e": {
+              "NAME": "Assmann"
+            },
+            "1f2c2ea0-b189-11dd-8b4d-0018fe8ad168": {
+              "NAME": "Conteg"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            }
+          }
+        },
+        "c45b0733-c43d-11ef-8a25-00155d4b0b03": {
+          "NAME": "СКС (19\" шкафы)",
+          "VENDOR": {
+            "a8f6aca3-786e-11ed-882b-00155da1d80e": {
+              "NAME": "Assmann"
+            },
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "1f2c2ea0-b189-11dd-8b4d-0018fe8ad168": {
+              "NAME": "Conteg"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            }
+          }
+        },
+        "c45b0735-c43d-11ef-8a25-00155d4b0b03": {
+          "NAME": "СКС (инструмент)",
+          "VENDOR": {
+            "a8f6aca3-786e-11ed-882b-00155da1d80e": {
+              "NAME": "Assmann"
+            },
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            }
+          }
+        },
+        "c45b0730-c43d-11ef-8a25-00155d4b0b03": {
+          "NAME": "СКС (кабель. менеджмент) ",
+          "VENDOR": {
+            "a8f6aca3-786e-11ed-882b-00155da1d80e": {
+              "NAME": "Assmann"
+            },
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            }
+          }
+        },
+        "c45b0732-c43d-11ef-8a25-00155d4b0b03": {
+          "NAME": "СКС (наборная патч-панель)",
+          "VENDOR": {
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            },
+            "8da00769-4f3f-11e7-80c2-00155d0150b8": {
+              "NAME": "Systimax"
+            }
+          }
+        },
+        "cbe6d724-e5c2-11e0-9594-0018fe8ad168": {
+          "NAME": "СКС (оптич. ODF и аксессуары)",
+          "VENDOR": {
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            },
+            "8da00769-4f3f-11e7-80c2-00155d0150b8": {
+              "NAME": "Systimax"
+            }
+          }
+        },
+        "c45b072e-c43d-11ef-8a25-00155d4b0b03": {
+          "NAME": "СКС (оптич. кабель)",
+          "VENDOR": {
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            }
+          }
+        },
+        "c45b072f-c43d-11ef-8a25-00155d4b0b03": {
+          "NAME": "СКС (оптич. шнуры)",
+          "VENDOR": {
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            }
+          }
+        },
+        "c45b0731-c43d-11ef-8a25-00155d4b0b03": {
+          "NAME": "СКС (розетки)",
+          "VENDOR": {
+            "a8f6aca3-786e-11ed-882b-00155da1d80e": {
+              "NAME": "Assmann"
+            },
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            },
+            "8da00769-4f3f-11e7-80c2-00155d0150b8": {
+              "NAME": "Systimax"
+            }
+          }
+        },
+        "cbe6d723-e5c2-11e0-9594-0018fe8ad168": {
+          "NAME": "СКС cat.3",
+          "VENDOR": {
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            }
+          }
+        },
+        "cbe6d726-e5c2-11e0-9594-0018fe8ad168": {
+          "NAME": "СКС кат.5e FTP ",
+          "VENDOR": {
+            "a8f6aca3-786e-11ed-882b-00155da1d80e": {
+              "NAME": "Assmann"
+            },
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            },
+            "bae4dc8f-0480-11eb-862b-00155d027310": {
+              "NAME": "Legrand"
+            }
+          }
+        },
+        "07e8e0ef-e4e8-11e0-8d23-0018fe8ad168": {
+          "NAME": "СКС кат.5e UTP ",
+          "VENDOR": {
+            "a8f6aca3-786e-11ed-882b-00155da1d80e": {
+              "NAME": "Assmann"
+            },
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            }
+          }
+        },
+        "3f8c727f-e602-11e0-9594-0018fe8ad168": {
+          "NAME": "СКС кат.6 FTP ",
+          "VENDOR": {
+            "a8f6aca3-786e-11ed-882b-00155da1d80e": {
+              "NAME": "Assmann"
+            }
+          }
+        },
+        "3f8c7280-e602-11e0-9594-0018fe8ad168": {
+          "NAME": "СКС кат.6 UTP",
+          "VENDOR": {
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            },
+            "bae4dc8f-0480-11eb-862b-00155d027310": {
+              "NAME": "Legrand"
+            }
+          }
+        },
+        "3f8c7281-e602-11e0-9594-0018fe8ad168": {
+          "NAME": "СКС кат.6A FTP",
+          "VENDOR": {
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            },
+            "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+              "NAME": "Excel Net"
+            }
+          }
+        },
+        "9a2f5780-5b64-11e0-91c9-0018fe8ad168": {
+          "NAME": "Телеприсутствие",
+          "VENDOR": {
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Grandstream"
+            }
+          }
+        },
+        "1afd33e5-1e75-40da-8ea9-f10b33d62264": {
+          "NAME": "Телефон",
+          "VENDOR": {
+            "155ca3ab-53f9-11dd-bf78-0018fe8ad168": {
+              "NAME": "AudioCodes"
+            },
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            },
+            "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Grandstream"
+            },
+            "0726889c-968f-4526-a3e2-8541b59fdbbf": {
+              "NAME": "Siemens"
+            }
+          }
+        },
+        "05ede5fe-d767-4428-9bdb-59bdff7ad767": {
+          "NAME": "Телефония",
+          "VENDOR": {
+            "155ca3ab-53f9-11dd-bf78-0018fe8ad168": {
+              "NAME": "AudioCodes"
+            },
+            "30ba3750-256b-4993-b53f-78779ec4a73b": {
+              "NAME": "CISCO"
+            }
+          }
+        },
+        "e8b8379c-d167-11ea-8602-00155d027310": {
+          "NAME": "Точка доступа",
+          "VENDOR": {
+            "92bc767c-7b47-11de-9a51-0018fe8ad168": {
+              "NAME": "CiscoSB"
+            },
+            "7765f4f7-0412-11df-8f44-0018fe8ad168": {
+              "NAME": "Huawei"
+            }
+          }
+        },
+        "5fbbeb0c-304e-11dc-a702-000c76ad5b5f": {
+          "NAME": "Точка доступа",
+          "VENDOR": {
+            "b5555c5a-69d0-11ef-89db-00155d4b0b03": {
+              "NAME": "Cambium Networks"
+            },
+            "bc7a70d1-3e5b-11e9-83b7-00155defa84a": {
+              "NAME": "EnGenius Networks"
+            },
+            "ec9ca43e-ac56-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Extreme"
+            },
+            "7c5d911c-0c6e-11dd-ac95-0018fe8ad168": {
+              "NAME": "Fortinet"
+            },
+            "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Grandstream"
+            },
+            "15f0a19e-d460-11e9-84c1-00155d027310": {
+              "NAME": "H3C"
+            },
+            "7765f4f7-0412-11df-8f44-0018fe8ad168": {
+              "NAME": "Huawei"
+            },
+            "7cd261be-6821-11ee-8901-00155d4b0b03": {
+              "NAME": "Ruckus"
+            },
+            "b9a3ec12-37cf-11e3-8022-0019997dd5ed": {
+              "NAME": "TP-Link"
+            }
+          }
+        },
+        "368a4501-57d9-11e1-948c-0019997dd5ed": {
+          "NAME": "Трансивер",
+          "VENDOR": {
+            "0732104e-b07b-11ea-85e8-00155d027310": {
+              "NAME": "Infortrend"
+            },
+            "bb9d6a8c-9e84-11ea-85da-00155d027310": {
+              "NAME": "Palo Alto"
+            },
+            "b9a3ec12-37cf-11e3-8022-0019997dd5ed": {
+              "NAME": "TP-Link"
+            }
+          }
+        },
+        "cbe6d727-e5c2-11e0-9594-0018fe8ad168": {
+          "NAME": "Фурнитура/аксессуары",
+          "VENDOR": {
+            "d6522967-3825-4913-abda-60219615a973": {
+              "NAME": "Commscope"
+            }
+          }
+        },
+        "21c2a453-57c2-11e1-948c-0019997dd5ed": {
+          "NAME": "Шлюз",
+          "VENDOR": {
+            "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Grandstream"
+            }
+          }
+        }
+      }
+    },
+    "4f2a589a-4a62-4418-a6ac-58bab5530743": {
+      "NAME": "Системы хранения",
+      "KOD2": {
+        "0318c26b-5f55-11e0-91c9-0018fe8ad168": {
+          "NAME": "SSD",
+          "VENDOR": {
+            "0732104e-b07b-11ea-85e8-00155d027310": {
+              "NAME": "Infortrend"
+            }
+          }
+        },
+        "d057f49a-4ea0-47e0-b10a-94852aed8131": {
+          "NAME": "Дисковые массивы",
+          "VENDOR": {
+            "3211c28d-26de-4224-ac72-7cbd94e303d7": {
+              "NAME": "IBM"
+            },
+            "0732104e-b07b-11ea-85e8-00155d027310": {
+              "NAME": "Infortrend"
+            }
+          }
+        },
+        "995db4f1-a1d7-4578-92c5-c84d7196a010": {
+          "NAME": "Жесткий диск",
+          "VENDOR": {
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            },
+            "1d5185d7-bcfe-11ea-85f2-00155d027310": {
+              "NAME": "Lenovo DCG"
+            }
+          }
+        },
+        "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+          "NAME": "Опция",
+          "VENDOR": {
+            "3ca1e419-9146-11d9-ab64-505054503030": {
+              "NAME": "DELL"
+            },
+            "6fa16a21-233b-11dd-8cfa-0018fe8ad168": {
+              "NAME": "EMC"
+            },
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            },
+            "c594daf4-b7b9-11dd-9a96-0018fe8ad168": {
+              "NAME": "HDS"
+            },
+            "0732104e-b07b-11ea-85e8-00155d027310": {
+              "NAME": "Infortrend"
+            }
+          }
+        },
+        "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+          "NAME": "Программное обеспечение",
+          "VENDOR": {
+            "3211c28d-26de-4224-ac72-7cbd94e303d7": {
+              "NAME": "IBM"
+            }
+          }
+        },
+        "cb9c372e-5cbd-4f34-9c5f-c67f302225c5": {
+          "NAME": "Системы хранения данных",
+          "VENDOR": {
+            "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+              "NAME": "FUJITSU"
+            }
+          }
+        }
+      }
+    },
+    "d779a711-6b05-11e4-9ed9-0019997dd5ed": {
+      "NAME": "Телефон",
+      "KOD2": {
+        "88174394-a3b7-11e0-a0a0-0018fe8ad168": {
+          "NAME": "Аксессуары",
+          "VENDOR": {
+            "2125565d-7a87-11de-8eff-0018fe8ad168": {
+              "NAME": "TRIPP LITE"
+            }
+          }
+        }
+      }
+    },
+    "81963657-4be0-11e1-874f-0019997dd5ed": {
+      "NAME": "Устройства печати и сканирования",
+      "KOD2": {
+        "8bab78b3-af06-412d-8681-ad285de4575f": {
+          "NAME": "Запасная часть",
+          "VENDOR": {
+            "b0c69baa-2fa0-11e1-a83e-0019997dd5ed": {
+              "NAME": "Ricoh"
+            }
+          }
+        },
+        "5c4dd7af-ede1-11e2-a27a-0019997dd5ed": {
+          "NAME": "МФУ лазерные, LED монохромные",
+          "VENDOR": {
+            "b0c69baa-2fa0-11e1-a83e-0019997dd5ed": {
+              "NAME": "Ricoh"
+            }
+          }
+        },
+        "5c4dd7ae-ede1-11e2-a27a-0019997dd5ed": {
+          "NAME": "МФУ лазерные, LED цветные",
+          "VENDOR": {
+            "bb6b8038-5d1e-4508-969a-b478cb309729": {
+              "NAME": "Canon"
+            }
+          }
+        },
+        "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+          "NAME": "Опция",
+          "VENDOR": {
+            "bb6b8038-5d1e-4508-969a-b478cb309729": {
+              "NAME": "Canon"
+            },
+            "b0c69baa-2fa0-11e1-a83e-0019997dd5ed": {
+              "NAME": "Ricoh"
+            }
+          }
+        },
+        "5c4dd7b6-ede1-11e2-a27a-0019997dd5ed": {
+          "NAME": "Сканеры документные",
+          "VENDOR": {
+            "bb6b8038-5d1e-4508-969a-b478cb309729": {
+              "NAME": "Canon"
+            }
+          }
+        }
+      }
+    },
+    "feac8dc8-e965-11da-b31f-000c76ad5b5f": {
+      "NAME": "Шкафы и аксессуары",
+      "KOD2": {
+        "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+          "NAME": "Опция",
+          "VENDOR": {
+            "40ec4e98-4fc5-42be-847a-998b0f84cb28": {
+              "NAME": "APC"
+            },
+            "acaa50c8-cf32-11e1-b0ba-0019997dd5ed": {
+              "NAME": "KUB"
+            }
+          }
+        },
+        "7de8cb98-ad86-4ffc-aa87-eb75f7f9a1c0": {
+          "NAME": "Шкаф",
+          "VENDOR": {
+            "24dac528-ecf3-11ea-8616-00155d027310": {
+              "NAME": "Vertiv"
+            }
+          }
+        }
+      }
+    }
+  },
+  "VENDOR": {
+    "ebb30f79-f273-11ea-861c-00155d027310": {
+      "NAME": "3Dconnexion",
+      "KOD1": {
+        "0d1cfe4d-c88c-4e81-9435-315aac45abc7": {
+          "NAME": "Персональный компьютер",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "87cbd554-2882-11ea-855a-00155d027310": {
+      "NAME": "A10 Networks",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            }
+          }
+        }
+      }
+    },
+    "0ce9fb14-1087-11ec-86f9-00155d027310": {
+      "NAME": "AETEK",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "81040679-086c-11e2-ad36-0019997dd5ed": {
+              "NAME": "Система видеонаблюдения"
+            }
+          }
+        }
+      }
+    },
+    "40ec4e98-4fc5-42be-847a-998b0f84cb28": {
+      "NAME": "APC",
+      "KOD1": {
+        "d400aa94-72af-49ad-844e-962304900f79": {
+          "NAME": "ИБП",
+          "KOD2": {
+            "7d01826d-50e6-11ec-8731-00155d027310": {
+              "NAME": "Линейно-интерактивный ИБП"
+            },
+            "7d018273-50e6-11ec-8731-00155d027310": {
+              "NAME": "Он-лайн ИБП"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "feac8dc8-e965-11da-b31f-000c76ad5b5f": {
+          "NAME": "Шкафы и аксессуары",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "f95e4baf-d7f7-11e2-9ab2-0019997dd5ed": {
+      "NAME": "Aruba Networks",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "88174394-a3b7-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Аксессуары"
+            },
+            "834e9f8e-1a03-11da-ab79-505054503030": {
+              "NAME": "Беспроводное оборудование"
+            }
+          }
+        }
+      }
+    },
+    "a8f6aca3-786e-11ed-882b-00155da1d80e": {
+      "NAME": "Assmann",
+      "KOD1": {
+        "2d0a9ae7-b224-11eb-86ae-00155d027310": {
+          "NAME": "мощность",
+          "KOD2": {
+            "d244b784-b244-11eb-86ae-00155d027310": {
+              "NAME": "power sockets and switches"
+            }
+          }
+        },
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "c45b0734-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (19\" аксессуары)"
+            },
+            "c45b0733-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (19\" шкафы)"
+            },
+            "c45b0735-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (инструмент)"
+            },
+            "c45b0730-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (кабель. менеджмент) "
+            },
+            "c45b0731-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (розетки)"
+            },
+            "cbe6d726-e5c2-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС кат.5e FTP "
+            },
+            "07e8e0ef-e4e8-11e0-8d23-0018fe8ad168": {
+              "NAME": "СКС кат.5e UTP "
+            },
+            "3f8c727f-e602-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС кат.6 FTP "
+            }
+          }
+        }
+      }
+    },
+    "155ca3ab-53f9-11dd-bf78-0018fe8ad168": {
+      "NAME": "AudioCodes",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "1afd33e5-1e75-40da-8ea9-f10b33d62264": {
+              "NAME": "Телефон"
+            },
+            "05ede5fe-d767-4428-9bdb-59bdff7ad767": {
+              "NAME": "Телефония"
+            }
+          }
+        }
+      }
+    },
+    "d880c685-0924-11ef-898a-00155d4b0b03": {
+      "NAME": "AUGUSTE CRYOGENICS",
+      "KOD1": {
+        "664e0404-ca12-11ed-886d-00155da1d80e": {
+          "NAME": "Медицина",
+          "KOD2": {
+            "7f1b447c-4e1c-11ee-88e9-00155d4b0b03": {
+              "NAME": "Криогенное оборудование"
+            }
+          }
+        }
+      }
+    },
+    "352f20a1-630b-11f0-8aa9-00155d80b97b": {
+      "NAME": "Autodesk IRD",
+      "KOD1": {
+        "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Программное обеспечение",
+          "KOD2": {
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            }
+          }
+        }
+      }
+    },
+    "d3550ca2-708b-11e4-9ed9-0019997dd5ed": {
+      "NAME": "Avigilon",
+      "KOD1": {
+        "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Программное обеспечение",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            }
+          }
+        },
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "21c2a461-57c2-11e1-948c-0019997dd5ed": {
+              "NAME": "IP камера"
+            }
+          }
+        }
+      }
+    },
+    "44e9e072-ee5c-11ed-888b-00155da1d80e": {
+      "NAME": "Biotech",
+      "KOD1": {
+        "664e0404-ca12-11ed-886d-00155da1d80e": {
+          "NAME": "Медицина",
+          "KOD2": {
+            "664e0405-ca12-11ed-886d-00155da1d80e": {
+              "NAME": "Репродукция"
+            }
+          }
+        }
+      }
+    },
+    "3ff845b4-c968-11ed-886c-00155da1d80e": {
+      "NAME": "Birr",
+      "KOD1": {
+        "664e0404-ca12-11ed-886d-00155da1d80e": {
+          "NAME": "Медицина",
+          "KOD2": {
+            "664e0405-ca12-11ed-886d-00155da1d80e": {
+              "NAME": "Репродукция"
+            }
+          }
+        }
+      }
+    },
+    "e9418578-881b-11ed-8838-00155da1d80e": {
+      "NAME": "Bluetti",
+      "KOD1": {
+        "2d0a9ae7-b224-11eb-86ae-00155d027310": {
+          "NAME": "мощность",
+          "KOD2": {
+            "e06971e0-198b-11ef-8999-00155d4b0b03": {
+              "NAME": "Portable Power Station"
+            },
+            "88174394-a3b7-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Аксессуары"
+            }
+          }
+        }
+      }
+    },
+    "b5555c5a-69d0-11ef-89db-00155d4b0b03": {
+      "NAME": "Cambium Networks",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "834e9f8e-1a03-11da-ab79-505054503030": {
+              "NAME": "Беспроводное оборудование"
+            },
+            "5fbbeb0c-304e-11dc-a702-000c76ad5b5f": {
+              "NAME": "Точка доступа"
+            }
+          }
+        }
+      }
+    },
+    "bb6b8038-5d1e-4508-969a-b478cb309729": {
+      "NAME": "Canon",
+      "KOD1": {
+        "a8b9666e-ef72-11e2-a27a-0019997dd5ed": {
+          "NAME": "Расходные материалы",
+          "KOD2": {
+            "5221f139-ef7a-11e2-a27a-0019997dd5ed": {
+              "NAME": "Картриджи лазерные цветные"
+            }
+          }
+        },
+        "81963657-4be0-11e1-874f-0019997dd5ed": {
+          "NAME": "Устройства печати и сканирования",
+          "KOD2": {
+            "5c4dd7ae-ede1-11e2-a27a-0019997dd5ed": {
+              "NAME": "МФУ лазерные, LED цветные"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "5c4dd7b6-ede1-11e2-a27a-0019997dd5ed": {
+              "NAME": "Сканеры документные"
+            }
+          }
+        }
+      }
+    },
+    "20388c33-c5bb-11ea-85f9-00155d027310": {
+      "NAME": "Centerm",
+      "KOD1": {
+        "0d1cfe4d-c88c-4e81-9435-315aac45abc7": {
+          "NAME": "Персональный компьютер",
+          "KOD2": {
+            "3fa3f312-50fa-11da-ab7a-505054503030": {
+              "NAME": "Тонкий клиент"
+            }
+          }
+        }
+      }
+    },
+    "92c12dfa-503d-11de-b758-0018fe8ad168": {
+      "NAME": "CheckPoint",
+      "KOD1": {
+        "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Программное обеспечение",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            }
+          }
+        },
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            }
+          }
+        }
+      }
+    },
+    "e90dac29-9027-11ed-883d-00155da1d80e": {
+      "NAME": "CHOETECH",
+      "KOD1": {
+        "2d0a9ae7-b224-11eb-86ae-00155d027310": {
+          "NAME": "мощность",
+          "KOD2": {
+            "88174394-a3b7-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Аксессуары"
+            }
+          }
+        }
+      }
+    },
+    "30ba3750-256b-4993-b53f-78779ec4a73b": {
+      "NAME": "CISCO",
+      "KOD1": {
+        "824536bf-3fc9-4306-af3b-73096021f406": {
+          "NAME": "Сервер",
+          "KOD2": {
+            "0318c26b-5f55-11e0-91c9-0018fe8ad168": {
+              "NAME": "SSD"
+            },
+            "a4a12aeb-b6fe-4f5e-8802-84553900c851": {
+              "NAME": "Контролер RAID"
+            },
+            "322da797-53a5-450c-998c-7102ec7d7c56": {
+              "NAME": "Модуль памяти"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "6ad3be66-f373-41e4-9a4a-fa3f97224779": {
+              "NAME": "Процессор"
+            },
+            "7714ad97-dc72-4101-b6ed-aa8ad1db1dd7": {
+              "NAME": "Сервер"
+            }
+          }
+        },
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            },
+            "834e9f8e-1a03-11da-ab79-505054503030": {
+              "NAME": "Беспроводное оборудование"
+            },
+            "089ad2aa-f23a-47a5-abe5-aaaf7f192623": {
+              "NAME": "Коммутатор"
+            },
+            "287f4b6d-7d69-4d77-9748-443e95acd1b8": {
+              "NAME": "Маршрутизатор"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "9a2f5780-5b64-11e0-91c9-0018fe8ad168": {
+              "NAME": "Телеприсутствие"
+            },
+            "1afd33e5-1e75-40da-8ea9-f10b33d62264": {
+              "NAME": "Телефон"
+            },
+            "05ede5fe-d767-4428-9bdb-59bdff7ad767": {
+              "NAME": "Телефония"
+            }
+          }
+        }
+      }
+    },
+    "92bc767c-7b47-11de-9a51-0018fe8ad168": {
+      "NAME": "CiscoSB",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "934808a0-f7e8-11ea-8620-00155d027310": {
+              "NAME": "Коммутатор"
+            },
+            "e8b8379c-d167-11ea-8602-00155d027310": {
+              "NAME": "Точка доступа"
+            }
+          }
+        }
+      }
+    },
+    "d6522967-3825-4913-abda-60219615a973": {
+      "NAME": "Commscope",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "c45b0733-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (19\" шкафы)"
+            },
+            "c45b0735-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (инструмент)"
+            },
+            "c45b0730-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (кабель. менеджмент) "
+            },
+            "c45b0732-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (наборная патч-панель)"
+            },
+            "cbe6d724-e5c2-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС (оптич. ODF и аксессуары)"
+            },
+            "c45b072e-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (оптич. кабель)"
+            },
+            "c45b072f-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (оптич. шнуры)"
+            },
+            "c45b0731-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (розетки)"
+            },
+            "cbe6d723-e5c2-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС cat.3"
+            },
+            "cbe6d726-e5c2-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС кат.5e FTP "
+            },
+            "07e8e0ef-e4e8-11e0-8d23-0018fe8ad168": {
+              "NAME": "СКС кат.5e UTP "
+            },
+            "3f8c7280-e602-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС кат.6 UTP"
+            },
+            "3f8c7281-e602-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС кат.6A FTP"
+            },
+            "cbe6d727-e5c2-11e0-9594-0018fe8ad168": {
+              "NAME": "Фурнитура/аксессуары"
+            }
+          }
+        }
+      }
+    },
+    "1f2c2ea0-b189-11dd-8b4d-0018fe8ad168": {
+      "NAME": "Conteg",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "c45b0734-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (19\" аксессуары)"
+            },
+            "c45b0733-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (19\" шкафы)"
+            }
+          }
+        }
+      }
+    },
+    "1af8807c-028c-11f1-8b27-00155d80b97b": {
+      "NAME": "DABBSSON",
+      "KOD1": {
+        "2d0a9ae7-b224-11eb-86ae-00155d027310": {
+          "NAME": "мощность",
+          "KOD2": {
+            "88174394-a3b7-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Аксессуары"
+            }
+          }
+        }
+      }
+    },
+    "3ca1e419-9146-11d9-ab64-505054503030": {
+      "NAME": "DELL",
+      "KOD1": {
+        "e9a0986b-5b4e-11da-ab7a-505054503030": {
+          "NAME": "Графическая станция",
+          "KOD2": {
+            "540dd27b-2f1b-11f0-8a7c-00155d80b97b": {
+              "NAME": "Dell Pro Max"
+            }
+          }
+        },
+        "80c7d9c8-8656-463f-9399-cead25877dfc": {
+          "NAME": "Монитор",
+          "KOD2": {
+            "354ae85f-da1e-11ee-8960-00155d4b0b03": {
+              "NAME": "AW-series"
+            },
+            "194d6378-65f4-11eb-8676-00155d027310": {
+              "NAME": "E-series              "
+            },
+            "194d637a-65f4-11eb-8676-00155d027310": {
+              "NAME": "P-series              "
+            },
+            "194d6379-65f4-11eb-8676-00155d027310": {
+              "NAME": "S-series"
+            },
+            "194d637b-65f4-11eb-8676-00155d027310": {
+              "NAME": "U-series"
+            },
+            "2a59cc3f-686c-49f0-a09d-8aa45f90a0e8": {
+              "NAME": "Монитор TFT"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "d07dcedb-ac19-4426-99cb-0a7fa644e4e8": {
+          "NAME": "Ноутбук",
+          "KOD2": {
+            "73702796-63bc-11ef-89d6-00155d4b0b03": {
+              "NAME": "Chromebook"
+            },
+            "634e442d-cf6a-11da-b88b-000c76ad5b5f": {
+              "NAME": "DELL Latitude"
+            },
+            "f6b322dc-0582-11f0-8a5c-00155d80b97b": {
+              "NAME": "Dell Pro"
+            },
+            "540dd279-2f1b-11f0-8a7c-00155d80b97b": {
+              "NAME": "Dell Pro Plus"
+            },
+            "540dd27a-2f1b-11f0-8a7c-00155d80b97b": {
+              "NAME": "Dell Pro Premium"
+            },
+            "a6d882c5-3a0a-11f0-8a86-00155d80b97b": {
+              "NAME": "Dell Pro Rugged"
+            },
+            "554b12a4-ee30-11df-97ee-0018fe8ad168": {
+              "NAME": "Ноутбуки DELL XPS"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "cbd57d45-2a6a-411a-863c-a0f14e3bcc40": {
+          "NAME": "Периферия",
+          "KOD2": {
+            "c2314cb5-b8c9-11e9-8490-00155d027310": {
+              "NAME": "Наушники"
+            }
+          }
+        },
+        "0d1cfe4d-c88c-4e81-9435-315aac45abc7": {
+          "NAME": "Персональный компьютер",
+          "KOD2": {
+            "f6b322dc-0582-11f0-8a5c-00155d80b97b": {
+              "NAME": "Dell Pro"
+            },
+            "bcdef1e0-3f97-11f0-8a8a-00155d80b97b": {
+              "NAME": "Dell Pro Tower"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Программное обеспечение",
+          "KOD2": {
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            }
+          }
+        },
+        "824536bf-3fc9-4306-af3b-73096021f406": {
+          "NAME": "Сервер",
+          "KOD2": {
+            "0318c26b-5f55-11e0-91c9-0018fe8ad168": {
+              "NAME": "SSD"
+            },
+            "995db4f1-a1d7-4578-92c5-c84d7196a010": {
+              "NAME": "Жесткий диск"
+            },
+            "322da797-53a5-450c-998c-7102ec7d7c56": {
+              "NAME": "Модуль памяти"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            },
+            "6ad3be66-f373-41e4-9a4a-fa3f97224779": {
+              "NAME": "Процессор"
+            }
+          }
+        },
+        "4f2a589a-4a62-4418-a6ac-58bab5530743": {
+          "NAME": "Системы хранения",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "6fa16a21-233b-11dd-8cfa-0018fe8ad168": {
+      "NAME": "EMC",
+      "KOD1": {
+        "4f2a589a-4a62-4418-a6ac-58bab5530743": {
+          "NAME": "Системы хранения",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "bc7a70d1-3e5b-11e9-83b7-00155defa84a": {
+      "NAME": "EnGenius Networks",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            },
+            "089ad2aa-f23a-47a5-abe5-aaaf7f192623": {
+              "NAME": "Коммутатор"
+            },
+            "287f4b6d-7d69-4d77-9748-443e95acd1b8": {
+              "NAME": "Маршрутизатор"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "5fbbeb0c-304e-11dc-a702-000c76ad5b5f": {
+              "NAME": "Точка доступа"
+            }
+          }
+        }
+      }
+    },
+    "8cfcd4f8-61af-11e0-91c9-0018fe8ad168": {
+      "NAME": "ENOT",
+      "KOD1": {
+        "d400aa94-72af-49ad-844e-962304900f79": {
+          "NAME": "ИБП",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "2d0a9ae7-b224-11eb-86ae-00155d027310": {
+          "NAME": "мощность",
+          "KOD2": {
+            "88174394-a3b7-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Аксессуары"
+            }
+          }
+        }
+      }
+    },
+    "f8684c81-c4b6-11ed-8869-00155da1d80e": {
+      "NAME": "Excel Net",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "c45b0734-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (19\" аксессуары)"
+            },
+            "c45b0733-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (19\" шкафы)"
+            },
+            "c45b0735-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (инструмент)"
+            },
+            "c45b0730-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (кабель. менеджмент) "
+            },
+            "c45b0732-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (наборная патч-панель)"
+            },
+            "cbe6d724-e5c2-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС (оптич. ODF и аксессуары)"
+            },
+            "c45b072e-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (оптич. кабель)"
+            },
+            "c45b072f-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (оптич. шнуры)"
+            },
+            "c45b0731-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (розетки)"
+            },
+            "cbe6d726-e5c2-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС кат.5e FTP "
+            },
+            "07e8e0ef-e4e8-11e0-8d23-0018fe8ad168": {
+              "NAME": "СКС кат.5e UTP "
+            },
+            "3f8c7280-e602-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС кат.6 UTP"
+            },
+            "3f8c7281-e602-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС кат.6A FTP"
+            }
+          }
+        }
+      }
+    },
+    "ec9ca43e-ac56-11e0-a0a0-0018fe8ad168": {
+      "NAME": "Extreme",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "834e9f8e-1a03-11da-ab79-505054503030": {
+              "NAME": "Беспроводное оборудование"
+            },
+            "ad9077c3-e1d9-11da-b88b-000c76ad5b5f": {
+              "NAME": "Кабель сетевой"
+            },
+            "089ad2aa-f23a-47a5-abe5-aaaf7f192623": {
+              "NAME": "Коммутатор"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            },
+            "5fbbeb0c-304e-11dc-a702-000c76ad5b5f": {
+              "NAME": "Точка доступа"
+            }
+          }
+        }
+      }
+    },
+    "7c5d911c-0c6e-11dd-ac95-0018fe8ad168": {
+      "NAME": "Fortinet",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            },
+            "fd56922c-9301-11de-9226-0018fe8ad168": {
+              "NAME": "Ваучер"
+            },
+            "089ad2aa-f23a-47a5-abe5-aaaf7f192623": {
+              "NAME": "Коммутатор"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "5fbbeb0c-304e-11dc-a702-000c76ad5b5f": {
+              "NAME": "Точка доступа"
+            }
+          }
+        }
+      }
+    },
+    "eeb48e22-e9c4-11dc-b1da-0018fe8ad168": {
+      "NAME": "FUJITSU",
+      "KOD1": {
+        "80c7d9c8-8656-463f-9399-cead25877dfc": {
+          "NAME": "Монитор",
+          "KOD2": {
+            "6aedfc88-5644-4845-8b24-3f8d57871a9a": {
+              "NAME": "Монитор"
+            },
+            "9bfcc757-d766-11e8-82ff-00155d9eb234": {
+              "NAME": "Монитор LED"
+            }
+          }
+        },
+        "d07dcedb-ac19-4426-99cb-0a7fa644e4e8": {
+          "NAME": "Ноутбук",
+          "KOD2": {
+            "514fd71b-221f-4801-8983-3b94e68ee3dc": {
+              "NAME": "Ноутбуки FUJITSU Lifebook"
+            },
+            "9f1b9109-17cf-11db-89fb-000c76ad5b5f": {
+              "NAME": "Ноутбуки FUJITSU Stylistic"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "0d1cfe4d-c88c-4e81-9435-315aac45abc7": {
+          "NAME": "Персональный компьютер",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "3fa3f312-50fa-11da-ab7a-505054503030": {
+              "NAME": "Тонкий клиент"
+            }
+          }
+        },
+        "824536bf-3fc9-4306-af3b-73096021f406": {
+          "NAME": "Сервер",
+          "KOD2": {
+            "995db4f1-a1d7-4578-92c5-c84d7196a010": {
+              "NAME": "Жесткий диск"
+            },
+            "8bab78b3-af06-412d-8681-ad285de4575f": {
+              "NAME": "Запасная часть"
+            },
+            "322da797-53a5-450c-998c-7102ec7d7c56": {
+              "NAME": "Модуль памяти"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "4f2a589a-4a62-4418-a6ac-58bab5530743": {
+          "NAME": "Системы хранения",
+          "KOD2": {
+            "995db4f1-a1d7-4578-92c5-c84d7196a010": {
+              "NAME": "Жесткий диск"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "cb9c372e-5cbd-4f34-9c5f-c67f302225c5": {
+              "NAME": "Системы хранения данных"
+            }
+          }
+        }
+      }
+    },
+    "8a2646ab-967e-11e0-a0a0-0018fe8ad168": {
+      "NAME": "Grandstream",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "80dddf20-0d1e-11dd-881f-0018fe8ad168": {
+              "NAME": "АТС"
+            },
+            "64cb730c-e74f-11ee-896c-00155d4b0b03": {
+              "NAME": "Блок питания"
+            },
+            "089ad2aa-f23a-47a5-abe5-aaaf7f192623": {
+              "NAME": "Коммутатор"
+            },
+            "884d7b99-4e43-11ef-89c3-00155d4b0b03": {
+              "NAME": "Конвергентные коммуникационные устройства"
+            },
+            "287f4b6d-7d69-4d77-9748-443e95acd1b8": {
+              "NAME": "Маршрутизатор"
+            },
+            "bb348643-ee06-45af-9b67-5790be4c99e7": {
+              "NAME": "Модуль телекоммуникационный"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "9a2f5780-5b64-11e0-91c9-0018fe8ad168": {
+              "NAME": "Телеприсутствие"
+            },
+            "1afd33e5-1e75-40da-8ea9-f10b33d62264": {
+              "NAME": "Телефон"
+            },
+            "5fbbeb0c-304e-11dc-a702-000c76ad5b5f": {
+              "NAME": "Точка доступа"
+            },
+            "21c2a453-57c2-11e1-948c-0019997dd5ed": {
+              "NAME": "Шлюз"
+            }
+          }
+        }
+      }
+    },
+    "15f0a19e-d460-11e9-84c1-00155d027310": {
+      "NAME": "H3C",
+      "KOD1": {
+        "824536bf-3fc9-4306-af3b-73096021f406": {
+          "NAME": "Сервер",
+          "KOD2": {
+            "0318c26b-5f55-11e0-91c9-0018fe8ad168": {
+              "NAME": "SSD"
+            },
+            "0313becb-1b5e-44cd-8a72-d920381e9c0f": {
+              "NAME": "Адаптер сетевой"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "f6610bc7-dfc0-11ee-8965-00155d4b0b03": {
+              "NAME": "Аксессуары"
+            },
+            "089ad2aa-f23a-47a5-abe5-aaaf7f192623": {
+              "NAME": "Коммутатор"
+            },
+            "c16b0d37-e416-11da-b88b-000c76ad5b5f": {
+              "NAME": "Контроллер"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            },
+            "5fbbeb0c-304e-11dc-a702-000c76ad5b5f": {
+              "NAME": "Точка доступа"
+            }
+          }
+        }
+      }
+    },
+    "c594daf4-b7b9-11dd-9a96-0018fe8ad168": {
+      "NAME": "HDS",
+      "KOD1": {
+        "4f2a589a-4a62-4418-a6ac-58bab5530743": {
+          "NAME": "Системы хранения",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "09fadbe9-3f32-11e5-9e94-0019997dd5ed": {
+      "NAME": "HPE",
+      "KOD1": {
+        "824536bf-3fc9-4306-af3b-73096021f406": {
+          "NAME": "Сервер",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "7765f4f7-0412-11df-8f44-0018fe8ad168": {
+      "NAME": "Huawei",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            },
+            "089ad2aa-f23a-47a5-abe5-aaaf7f192623": {
+              "NAME": "Коммутатор"
+            },
+            "287f4b6d-7d69-4d77-9748-443e95acd1b8": {
+              "NAME": "Маршрутизатор"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            },
+            "e8b8379c-d167-11ea-8602-00155d027310": {
+              "NAME": "Точка доступа"
+            },
+            "5fbbeb0c-304e-11dc-a702-000c76ad5b5f": {
+              "NAME": "Точка доступа"
+            }
+          }
+        }
+      }
+    },
+    "3211c28d-26de-4224-ac72-7cbd94e303d7": {
+      "NAME": "IBM",
+      "KOD1": {
+        "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Программное обеспечение",
+          "KOD2": {
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            }
+          }
+        },
+        "824536bf-3fc9-4306-af3b-73096021f406": {
+          "NAME": "Сервер",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "4f2a589a-4a62-4418-a6ac-58bab5530743": {
+          "NAME": "Системы хранения",
+          "KOD2": {
+            "d057f49a-4ea0-47e0-b10a-94852aed8131": {
+              "NAME": "Дисковые массивы"
+            },
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            }
+          }
+        }
+      }
+    },
+    "6cb46d78-4ca9-11ee-88e7-00155d4b0b03": {
+      "NAME": "IC Biomedical",
+      "KOD1": {
+        "664e0404-ca12-11ed-886d-00155da1d80e": {
+          "NAME": "Медицина",
+          "KOD2": {
+            "7f1b447c-4e1c-11ee-88e9-00155d4b0b03": {
+              "NAME": "Криогенное оборудование"
+            }
+          }
+        }
+      }
+    },
+    "6fd8377b-17fb-11ea-853c-00155d027310": {
+      "NAME": "Identiv",
+      "KOD1": {
+        "824536bf-3fc9-4306-af3b-73096021f406": {
+          "NAME": "Сервер",
+          "KOD2": {
+            "cb9c372e-5cbd-4f34-9c5f-c67f302225c5": {
+              "NAME": "Системы хранения данных"
+            }
+          }
+        },
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "c16b0d37-e416-11da-b88b-000c76ad5b5f": {
+              "NAME": "Контроллер"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "54425f68-f2be-11f0-8b1c-00155d80b97b": {
+      "NAME": "IEETek",
+      "KOD1": {
+        "2d0a9ae7-b224-11eb-86ae-00155d027310": {
+          "NAME": "мощность",
+          "KOD2": {
+            "88174394-a3b7-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Аксессуары"
+            }
+          }
+        }
+      }
+    },
+    "0732104e-b07b-11ea-85e8-00155d027310": {
+      "NAME": "Infortrend",
+      "KOD1": {
+        "824536bf-3fc9-4306-af3b-73096021f406": {
+          "NAME": "Сервер",
+          "KOD2": {
+            "a4a12aeb-b6fe-4f5e-8802-84553900c851": {
+              "NAME": "Контролер RAID"
+            }
+          }
+        },
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "368a4501-57d9-11e1-948c-0019997dd5ed": {
+              "NAME": "Трансивер"
+            }
+          }
+        },
+        "4f2a589a-4a62-4418-a6ac-58bab5530743": {
+          "NAME": "Системы хранения",
+          "KOD2": {
+            "0318c26b-5f55-11e0-91c9-0018fe8ad168": {
+              "NAME": "SSD"
+            },
+            "d057f49a-4ea0-47e0-b10a-94852aed8131": {
+              "NAME": "Дисковые массивы"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "ac29348e-b7b7-11eb-86b3-00155d027310": {
+      "NAME": "JABRA",
+      "KOD1": {
+        "cbd57d45-2a6a-411a-863c-a0f14e3bcc40": {
+          "NAME": "Периферия",
+          "KOD2": {
+            "85cc3611-80cd-11dd-bac8-0018fe8ad168": {
+              "NAME": "Веб-камера"
+            },
+            "c2314cb5-b8c9-11e9-8490-00155d027310": {
+              "NAME": "Наушники"
+            },
+            "919d3388-f361-11eb-86df-00155d027310": {
+              "NAME": "Спикерфон"
+            }
+          }
+        }
+      }
+    },
+    "9872d46c-398e-11db-9dc8-000c76ad5b5f": {
+      "NAME": "Juniper",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "dddccf17-7072-11e8-8248-00155d027307": {
+      "NAME": "Keenetic Sp. z o.o",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "f6610bc7-dfc0-11ee-8965-00155d4b0b03": {
+              "NAME": "Аксессуары"
+            },
+            "287f4b6d-7d69-4d77-9748-443e95acd1b8": {
+              "NAME": "Маршрутизатор"
+            }
+          }
+        }
+      }
+    },
+    "acaa50c8-cf32-11e1-b0ba-0019997dd5ed": {
+      "NAME": "KUB",
+      "KOD1": {
+        "feac8dc8-e965-11da-b31f-000c76ad5b5f": {
+          "NAME": "Шкафы и аксессуары",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "5f64cc75-e1f0-11ee-8968-00155d4b0b03": {
+      "NAME": "Laboratoire CCD",
+      "KOD1": {
+        "664e0404-ca12-11ed-886d-00155da1d80e": {
+          "NAME": "Медицина",
+          "KOD2": {
+            "664e0405-ca12-11ed-886d-00155da1d80e": {
+              "NAME": "Репродукция"
+            }
+          }
+        }
+      }
+    },
+    "bae4dc8f-0480-11eb-862b-00155d027310": {
+      "NAME": "Legrand",
+      "KOD1": {
+        "d400aa94-72af-49ad-844e-962304900f79": {
+          "NAME": "ИБП",
+          "KOD2": {
+            "6c65ee33-8220-4b69-b0b5-2c781c49ffde": {
+              "NAME": "ИБП"
+            },
+            "7d01826d-50e6-11ec-8731-00155d027310": {
+              "NAME": "Линейно-интерактивный ИБП"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "2d0a9ae7-b224-11eb-86ae-00155d027310": {
+          "NAME": "мощность",
+          "KOD2": {
+            "d244b783-b244-11eb-86ae-00155d027310": {
+              "NAME": "Circuit breakers"
+            },
+            "d244b785-b244-11eb-86ae-00155d027310": {
+              "NAME": "mosaic"
+            },
+            "d244b784-b244-11eb-86ae-00155d027310": {
+              "NAME": "power sockets and switches"
+            }
+          }
+        },
+        "cbd57d45-2a6a-411a-863c-a0f14e3bcc40": {
+          "NAME": "Периферия",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "ec2d2a84-c6d0-11d9-ab6d-505054503030": {
+              "NAME": "Кабельные каналы, короба"
+            },
+            "cbe6d726-e5c2-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС кат.5e FTP "
+            },
+            "3f8c7280-e602-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС кат.6 UTP"
+            }
+          }
+        }
+      }
+    },
+    "1d5185d7-bcfe-11ea-85f2-00155d027310": {
+      "NAME": "Lenovo DCG",
+      "KOD1": {
+        "824536bf-3fc9-4306-af3b-73096021f406": {
+          "NAME": "Сервер",
+          "KOD2": {
+            "8bab78b3-af06-412d-8681-ad285de4575f": {
+              "NAME": "Запасная часть"
+            },
+            "322da797-53a5-450c-998c-7102ec7d7c56": {
+              "NAME": "Модуль памяти"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "6ad3be66-f373-41e4-9a4a-fa3f97224779": {
+              "NAME": "Процессор"
+            },
+            "873b4b8a-e0fe-11ee-8967-00155d4b0b03": {
+              "NAME": "Сетевая карта"
+            }
+          }
+        },
+        "4f2a589a-4a62-4418-a6ac-58bab5530743": {
+          "NAME": "Системы хранения",
+          "KOD2": {
+            "995db4f1-a1d7-4578-92c5-c84d7196a010": {
+              "NAME": "Жесткий диск"
+            }
+          }
+        }
+      }
+    },
+    "1d5185d6-bcfe-11ea-85f2-00155d027310": {
+      "NAME": "Lenovo PCG",
+      "KOD1": {
+        "d07dcedb-ac19-4426-99cb-0a7fa644e4e8": {
+          "NAME": "Ноутбук",
+          "KOD2": {
+            "13e67a8a-83bc-4471-a24f-770b4705d448": {
+              "NAME": "Lenovo ThinkPad"
+            }
+          }
+        },
+        "0d1cfe4d-c88c-4e81-9435-315aac45abc7": {
+          "NAME": "Персональный компьютер",
+          "KOD2": {
+            "91304394-98cd-11dc-a4f9-0018fe8ad168": {
+              "NAME": "ПК Lenovo Think Centre"
+            }
+          }
+        }
+      }
+    },
+    "8198293c-201e-11e7-80c2-00155d0150b8": {
+      "NAME": "Microsoft CSP",
+      "KOD1": {
+        "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Программное обеспечение",
+          "KOD2": {
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            }
+          }
+        }
+      }
+    },
+    "f98e4325-3250-45ff-8fa3-7b684e566ae4": {
+      "NAME": "Oracle-SW",
+      "KOD1": {
+        "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Программное обеспечение",
+          "KOD2": {
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            }
+          }
+        }
+      }
+    },
+    "bb9d6a8c-9e84-11ea-85da-00155d027310": {
+      "NAME": "Palo Alto",
+      "KOD1": {
+        "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Программное обеспечение",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            }
+          }
+        },
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "368a4501-57d9-11e1-948c-0019997dd5ed": {
+              "NAME": "Трансивер"
+            }
+          }
+        }
+      }
+    },
+    "faea1716-b011-11e8-82bc-00155d629c3b": {
+      "NAME": "Penta Security",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            }
+          }
+        }
+      }
+    },
+    "ec546648-539a-11ee-88ef-00155d4b0b03": {
+      "NAME": "Peplink",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "f6610bc7-dfc0-11ee-8965-00155d4b0b03": {
+              "NAME": "Аксессуары"
+            },
+            "834e9f8e-1a03-11da-ab79-505054503030": {
+              "NAME": "Беспроводное оборудование"
+            },
+            "089ad2aa-f23a-47a5-abe5-aaaf7f192623": {
+              "NAME": "Коммутатор"
+            },
+            "3ed401fe-8477-11ef-89f0-00155d4b0b03": {
+              "NAME": "Линейка Velocity"
+            },
+            "287f4b6d-7d69-4d77-9748-443e95acd1b8": {
+              "NAME": "Маршрутизатор"
+            }
+          }
+        }
+      }
+    },
+    "e5f9313a-2f7f-11ee-88c9-00155d4b0b03": {
+      "NAME": "Prodimed",
+      "KOD1": {
+        "664e0404-ca12-11ed-886d-00155da1d80e": {
+          "NAME": "Медицина",
+          "KOD2": {
+            "664e0405-ca12-11ed-886d-00155da1d80e": {
+              "NAME": "Репродукция"
+            }
+          }
+        }
+      }
+    },
+    "59fe2f19-c974-11e4-9e94-0019997dd5ed": {
+      "NAME": "QNAP",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "7f048354-446f-11da-ab79-505054503030": {
+              "NAME": "Система хранения данных сетевая"
+            }
+          }
+        }
+      }
+    },
+    "54925e62-0f67-11e1-83ce-0019997dd5ed": {
+      "NAME": "Radware",
+      "KOD1": {
+        "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Программное обеспечение",
+          "KOD2": {
+            "68fc2f29-76b7-11da-ab7b-505054503030": {
+              "NAME": "Безопасность"
+            }
+          }
+        }
+      }
+    },
+    "8dcc2275-19d5-11f0-8a6c-00155d80b97b": {
+      "NAME": "Reproline",
+      "KOD1": {
+        "664e0404-ca12-11ed-886d-00155da1d80e": {
+          "NAME": "Медицина",
+          "KOD2": {
+            "664e0405-ca12-11ed-886d-00155da1d80e": {
+              "NAME": "Репродукция"
+            }
+          }
+        }
+      }
+    },
+    "b0c69baa-2fa0-11e1-a83e-0019997dd5ed": {
+      "NAME": "Ricoh",
+      "KOD1": {
+        "cbd57d45-2a6a-411a-863c-a0f14e3bcc40": {
+          "NAME": "Периферия",
+          "KOD2": {
+            "971fbdb8-973c-11dc-a75d-0018fe8ad168": {
+              "NAME": "Кардридер"
+            }
+          }
+        },
+        "a8b9666e-ef72-11e2-a27a-0019997dd5ed": {
+          "NAME": "Расходные материалы",
+          "KOD2": {
+            "5221f138-ef7a-11e2-a27a-0019997dd5ed": {
+              "NAME": "Картриджи лазерные монохромные"
+            },
+            "5221f139-ef7a-11e2-a27a-0019997dd5ed": {
+              "NAME": "Картриджи лазерные цветные"
+            },
+            "5221f13c-ef7a-11e2-a27a-0019997dd5ed": {
+              "NAME": "Расходные материалы для дупликаторов"
+            }
+          }
+        },
+        "81963657-4be0-11e1-874f-0019997dd5ed": {
+          "NAME": "Устройства печати и сканирования",
+          "KOD2": {
+            "8bab78b3-af06-412d-8681-ad285de4575f": {
+              "NAME": "Запасная часть"
+            },
+            "5c4dd7af-ede1-11e2-a27a-0019997dd5ed": {
+              "NAME": "МФУ лазерные, LED монохромные"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "7cd261be-6821-11ee-8901-00155d4b0b03": {
+      "NAME": "Ruckus",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "089ad2aa-f23a-47a5-abe5-aaaf7f192623": {
+              "NAME": "Коммутатор"
+            },
+            "bb348643-ee06-45af-9b67-5790be4c99e7": {
+              "NAME": "Модуль телекоммуникационный"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            },
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            },
+            "5fbbeb0c-304e-11dc-a702-000c76ad5b5f": {
+              "NAME": "Точка доступа"
+            }
+          }
+        }
+      }
+    },
+    "0726889c-968f-4526-a3e2-8541b59fdbbf": {
+      "NAME": "Siemens",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "1afd33e5-1e75-40da-8ea9-f10b33d62264": {
+              "NAME": "Телефон"
+            }
+          }
+        }
+      }
+    },
+    "8da00769-4f3f-11e7-80c2-00155d0150b8": {
+      "NAME": "Systimax",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "c45b0732-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (наборная патч-панель)"
+            },
+            "cbe6d724-e5c2-11e0-9594-0018fe8ad168": {
+              "NAME": "СКС (оптич. ODF и аксессуары)"
+            },
+            "c45b0731-c43d-11ef-8a25-00155d4b0b03": {
+              "NAME": "СКС (розетки)"
+            }
+          }
+        }
+      }
+    },
+    "61ec598a-f18f-11ee-8973-00155d4b0b03": {
+      "NAME": "Tec-lab",
+      "KOD1": {
+        "664e0404-ca12-11ed-886d-00155da1d80e": {
+          "NAME": "Медицина",
+          "KOD2": {
+            "7f1b447c-4e1c-11ee-88e9-00155d4b0b03": {
+              "NAME": "Криогенное оборудование"
+            }
+          }
+        }
+      }
+    },
+    "9f1f5af3-eb5a-11ea-8615-00155d027310": {
+      "NAME": "TECNOWARE",
+      "KOD1": {
+        "d400aa94-72af-49ad-844e-962304900f79": {
+          "NAME": "ИБП",
+          "KOD2": {
+            "6c65ee33-8220-4b69-b0b5-2c781c49ffde": {
+              "NAME": "ИБП"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "d07dcedb-ac19-4426-99cb-0a7fa644e4e8": {
+          "NAME": "Ноутбук",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "cbd57d45-2a6a-411a-863c-a0f14e3bcc40": {
+          "NAME": "Периферия",
+          "KOD2": {
+            "971fbdb8-973c-11dc-a75d-0018fe8ad168": {
+              "NAME": "Кардридер"
+            }
+          }
+        }
+      }
+    },
+    "02bd2d05-d8fa-11e8-8306-00155d9eb234": {
+      "NAME": "Tescom",
+      "KOD1": {
+        "b7ebaa41-6a19-11e2-9b28-0019997dd5ed": {
+          "NAME": "Генераторы",
+          "KOD2": {
+            "727b5ea7-bed9-11de-8d8c-0018fe8ad168": {
+              "NAME": "Дизель-генератор"
+            }
+          }
+        },
+        "d400aa94-72af-49ad-844e-962304900f79": {
+          "NAME": "ИБП",
+          "KOD2": {
+            "6c65ee33-8220-4b69-b0b5-2c781c49ffde": {
+              "NAME": "ИБП"
+            }
+          }
+        }
+      }
+    },
+    "b9a3ec12-37cf-11e3-8022-0019997dd5ed": {
+      "NAME": "TP-Link",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "21c2a461-57c2-11e1-948c-0019997dd5ed": {
+              "NAME": "IP камера"
+            },
+            "f6610bc7-dfc0-11ee-8965-00155d4b0b03": {
+              "NAME": "Аксессуары"
+            },
+            "089ad2aa-f23a-47a5-abe5-aaaf7f192623": {
+              "NAME": "Коммутатор"
+            },
+            "287f4b6d-7d69-4d77-9748-443e95acd1b8": {
+              "NAME": "Маршрутизатор"
+            },
+            "81040679-086c-11e2-ad36-0019997dd5ed": {
+              "NAME": "Система видеонаблюдения"
+            },
+            "5fbbeb0c-304e-11dc-a702-000c76ad5b5f": {
+              "NAME": "Точка доступа"
+            },
+            "368a4501-57d9-11e1-948c-0019997dd5ed": {
+              "NAME": "Трансивер"
+            }
+          }
+        }
+      }
+    },
+    "2125565d-7a87-11de-8eff-0018fe8ad168": {
+      "NAME": "TRIPP LITE",
+      "KOD1": {
+        "d400aa94-72af-49ad-844e-962304900f79": {
+          "NAME": "ИБП",
+          "KOD2": {
+            "6c65ee33-8220-4b69-b0b5-2c781c49ffde": {
+              "NAME": "ИБП"
+            },
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "80c7d9c8-8656-463f-9399-cead25877dfc": {
+          "NAME": "Монитор",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        },
+        "d779a711-6b05-11e4-9ed9-0019997dd5ed": {
+          "NAME": "Телефон",
+          "KOD2": {
+            "88174394-a3b7-11e0-a0a0-0018fe8ad168": {
+              "NAME": "Аксессуары"
+            }
+          }
+        }
+      }
+    },
+    "c867f0f8-5bfb-11e3-948a-0019997dd5ed": {
+      "NAME": "Unify",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "fba45c2f-62b4-4605-b1cc-4d95d3e77702": {
+              "NAME": "Программное обеспечение"
+            }
+          }
+        }
+      }
+    },
+    "a663bc2c-02b3-11e0-97ee-0018fe8ad168": {
+      "NAME": "Veeam",
+      "KOD1": {
+        "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Программное обеспечение",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "24dac528-ecf3-11ea-8616-00155d027310": {
+      "NAME": "Vertiv",
+      "KOD1": {
+        "d400aa94-72af-49ad-844e-962304900f79": {
+          "NAME": "ИБП",
+          "KOD2": {
+            "6c65ee33-8220-4b69-b0b5-2c781c49ffde": {
+              "NAME": "ИБП"
+            },
+            "6455d5e4-e27c-11ee-8969-00155d4b0b03": {
+              "NAME": "Платы сетевого управления"
+            }
+          }
+        },
+        "feac8dc8-e965-11da-b31f-000c76ad5b5f": {
+          "NAME": "Шкафы и аксессуары",
+          "KOD2": {
+            "7de8cb98-ad86-4ffc-aa87-eb75f7f9a1c0": {
+              "NAME": "Шкаф"
+            }
+          }
+        }
+      }
+    },
+    "204abd9a-a359-11de-9287-0018fe8ad168": {
+      "NAME": "VMware",
+      "KOD1": {
+        "ec2d2a76-c6d0-11d9-ab6d-505054503030": {
+          "NAME": "Программное обеспечение",
+          "KOD2": {
+            "506c4ef8-53df-11eb-8667-00155d027310": {
+              "NAME": "VELOCLOUD"
+            }
+          }
+        }
+      }
+    },
+    "24192045-66f5-11e3-948a-0019997dd5ed": {
+      "NAME": "YSoft",
+      "KOD1": {
+        "cbd57d45-2a6a-411a-863c-a0f14e3bcc40": {
+          "NAME": "Периферия",
+          "KOD2": {
+            "3b3a3891-b956-11de-a21a-0018fe8ad168": {
+              "NAME": "Опция"
+            }
+          }
+        }
+      }
+    },
+    "f74d65ca-71d7-11e7-80c6-00155dc43d34": {
+      "NAME": "Zyxel Communications",
+      "KOD1": {
+        "6312a643-8397-4c0b-9609-bbe891267004": {
+          "NAME": "Сетевое оборудование",
+          "KOD2": {
+            "287f4b6d-7d69-4d77-9748-443e95acd1b8": {
+              "NAME": "Маршрутизатор"
+            }
+          }
+        }
+      }
+    }
+  },
+  "INFO": {
+    "TIME_COUNTER": "0.6 s"
+  }
+}
