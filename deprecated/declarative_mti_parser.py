@@ -109,7 +109,7 @@ def extract_products(data: Any, schema: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def main() -> None:
-    input_path = Path("mti.cat.in.json")
+    input_path = Path("../mti.cat.in.json")
     output_path = Path("mti_products.declarative.json")
 
     data = json.loads(input_path.read_text(encoding="utf-8"))

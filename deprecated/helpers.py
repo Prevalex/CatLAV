@@ -3,6 +3,8 @@ from alib import (read_llist_from_csv_file, save_llist_to_xlsx_file, read_pydata
                   save_pydata_to_json_file,save_text_to_file, read_pydata_from_json_file)
 from pprint import pprint, pformat
 
+from typing import Literal
+
 def add_symbol_to_lines(input_path, output_path, prefix='  [\"', suffix="\"],"):
     """
     Read input_path line-by-line, append 'symbol' to each line,
@@ -58,27 +60,5 @@ def read_csv(filename):
 
 # Example usage:
 if __name__ == "__main__":
-    python_data = read_pydata_from_json_file('muk.grp.in.json')
-    muk_grp_data = []
-    top_grp = "KOD1"
-    sub_grp = "KOD2"
-    if isinstance(python_data, dict):
-        if top_grp in python_data:
-            if isinstance(python_data[top_grp], dict):
-                for cat_grp_uid in python_data[top_grp]:
-                    for sub_grp_uid in python_data[top_grp][cat_grp_uid][sub_grp]:
-                        _chunk = [cat_grp_uid, python_data[top_grp][cat_grp_uid]["NAME"]]
-                        if _chunk not in muk_grp_data:
-                            muk_grp_data.append(_chunk)
-                        _chunk = [cat_grp_uid, sub_grp_uid,
-                                  python_data[top_grp][cat_grp_uid][sub_grp][sub_grp_uid]["NAME"]]
-                        if _chunk not in muk_grp_data:
-                            muk_grp_data.append(_chunk)
-                # возвращаем 0 и кортеж значений для import
-    save_pydata_to_json_file(muk_grp_data, "muk.grp.out.json")
 
-    
-
-
-    
-    
+    x: Literal["one", "two", "three", "four", "five"] = "two"
