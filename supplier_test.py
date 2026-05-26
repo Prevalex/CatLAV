@@ -9,6 +9,7 @@ from typing import Any
 from supplier import SupplierParseError, parse_response
 from supplier_config import supplier_configs
 
+SAMPLE_DIR = Path(r'samples')
 
 TEST_CASES = [
     ("erc", "cat"),
@@ -82,8 +83,8 @@ def run_parse_cases() -> int:
 
     for supplier_name, rq_typ in TEST_CASES:
         config = supplier_configs[supplier_name]
-        source_path = Path(f"{supplier_name}.{rq_typ}.in.json")
-        expected_path = Path(f"{supplier_name}.{rq_typ}.out.json")
+        source_path = SAMPLE_DIR / Path(f"{supplier_name}.{rq_typ}.in.json")
+        expected_path = SAMPLE_DIR / Path(f"{supplier_name}.{rq_typ}.out.json")
 
         data = load_json_file(source_path)
         parsed = parse_response(data, rq_typ, config)
@@ -107,7 +108,7 @@ def run_error_cases() -> int:
 
     for supplier_name, rq_typ, filename in ERROR_CASES:
         config = supplier_configs[supplier_name]
-        data = load_json_file(Path(filename))
+        data = load_json_file(SAMPLE_DIR / Path(filename))
 
         try:
             parse_response(data, rq_typ, config)
