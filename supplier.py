@@ -8,9 +8,12 @@ the requested view using a supplier config.
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from enum import StrEnum
+from typing import Any, Callable, Literal, Mapping
 
 import jsonpath
+
+from alib import apply_cvt_dict_to_dicts, map_dic_to_dic
 
 
 RequestType = Literal["grp", "cat"]
@@ -179,3 +182,41 @@ def parse_response(data: Any, rq_typ: RequestType, supplier_config: dict[str, An
         return _parse_groups(data, schema, supplier_config)
 
     raise SupplierParseError(f"{supplier_config['name']}: неизвестная схема {kind!r}.")
+
+
+def _key_to_str(key: Any) -> str:
+    if isinstance(key, StrEnum):
+        return key.value
+    return str(key)
+
+
+def _stringify_keys(dic: Mapping[Any, Any]) -> dict[str, Any]:
+    return {_key_to_str(key): value for key, value in dic.items()}
+
+
+def convert_products_to_own(
+    products: list[dict[str, Any]],
+    source_descriptor: Any,
+    mapping: Mapping[Any, Callable[[Mapping[str, Any]], Any]],
+) -> list[dict[str, Any]]:
+    typed_products = [product.copy() for product in products]
+    type_map = source_descriptor.dict_view(key="key", value="fun")
+    apply_cvt_dict_to_dicts(typed_products, type_map)
+
+    return [
+        _stringify_keys(map_dic_to_dic(product, mapping))
+        for product in typed_products
+    ]
+
+
+def parse_catalog_to_own(data: Any, supplier_config: dict[str, Any]) -> list[dict[str, Any]]:
+    source_descriptor = supplier_config.get("source_descriptor")
+    mapping = supplier_config.get("to_own")
+
+    if source_descriptor is None or mapping is None:
+        raise SupplierParseError(
+            f"{supplier_config['name']}: не настроено преобразование каталога в own."
+        )
+
+    products = parse_response(data, "cat", supplier_config)
+    return convert_products_to_own(products, source_descriptor, mapping)

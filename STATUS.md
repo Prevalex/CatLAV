@@ -1,76 +1,103 @@
 # Status
 
-Date: 2026-05-25
+Date: 2026-05-28
 
 ## Goal
 
-Rewrite external supplier response parsing with a data-first approach:
+Rewrite the old supplier-catalog parsing/conversion layer with a data-first,
+maintainable structure:
 
-- supplier-specific paths and transforms live in config data;
-- shared parsing logic lives in one generic module;
-- later this will become the input layer for LAV (Local as View) processing.
+- shared parsing/conversion engine in code;
+- supplier-specific paths, schemas, field descriptors, and mappings in config modules;
+- one supplier = one config module;
+- parsed supplier catalogs can be converted to our own catalog format.
 
-## Current State
+## Current Structure
 
-The new generic layer is implemented:
+Main engine:
 
-- `supplier.py` - generic parser with `parse_response(data, rq_typ, supplier_config)`.
-- `supplier_config.py` - supplier configs for ERC, MTI, MUK, ASB.
-- `supplier_test.py` - smoke checks against local `*.in.json`, `*.out.json`, and `*.err.in.json` fixtures.
+- `supplier.py`
+  - `parse_response(data, rq_typ, supplier_config)`
+  - `convert_products_to_own(products, source_descriptor, mapping)`
+  - `parse_catalog_to_own(data, supplier_config)`
 
-The older prototype modules are still present and useful as references:
+Supplier configs:
 
-- `jparser.py` - catalog-only parser prototype.
-- `gparser.py` - group/category-only parser prototype.
+- `supplier_config/common.py`
+  - own-catalog field keys and field descriptors:
+    - `OwnKey`
+    - `FieldSpec`
+    - `OWN_FIELDS`
+    - `own_descriptor`
+- `supplier_config/erc.py`
+  - ERC response parsing config
+  - ERC source field descriptor
+  - ERC -> own mapping
+- `supplier_config/mti.py`
+  - MTI response parsing config only
+- `supplier_config/muk.py`
+  - MUK response parsing config only
+- `supplier_config/asb.py`
+  - ASB response parsing config only
+- `supplier_config/__init__.py`
+  - registry: `supplier_configs`
 
-## Supported Request Types
+Compatibility wrappers:
 
-`parse_response()` currently supports:
+- `catalog.py` re-exports `supplier_config.common`.
+- `catalog_erc.py` re-exports `supplier_config.erc`.
 
-- `rq_typ="cat"` - product catalog extraction.
-- `rq_typ="grp"` - category/group extraction.
+Smoke/manual path:
 
-ASB currently supports only `cat`; its `grp` config is `None`.
+- `supplier_test.py` checks parsing fixtures in `samples/`.
+- `run_path_test.py` runs the full ERC path:
+  server response -> parsed supplier catalog -> own catalog -> `ERC_DST.json`.
 
-## Supported Suppliers
+Documentation:
 
-ERC:
+- `README.md` describes the full path and how to add a new supplier.
 
-- `cat`: root list of product dictionaries.
-- `grp`: categories from `$.Data[*]`; category IDs are split by `"."`.
-- error response is detected through `IsError`.
-- temporary `extra_rows` correction adds missing category:
-  `["102", "13", "01", "03", "Офісні програми для дому / малого офісу"]`.
+## Current Capabilities
 
-MTI:
+Parsing server responses:
 
-- `cat`: products from `$.response.result.productgroup[*].products.product`.
-- handles both product lists and single product dictionaries.
-- `grp`: categories from `$.root.categorieslist.category[*]`.
-- error response is detected through `$.response.status != "1"`.
+- ERC:
+  - `cat` supported.
+  - `grp` supported.
+  - error response supported.
+  - temporary `extra_rows` correction for the missing ERC group:
+    `["102", "13", "01", "03", "Офісні програми для дому / малого офісу"]`.
+- MTI:
+  - `cat` supported.
+  - `grp` supported.
+  - error response supported.
+- MUK:
+  - `cat` supported.
+  - `grp` supported.
+  - error response supported.
+- ASB:
+  - `cat` supported.
+  - `grp` not supported.
+  - request errors are expected to be handled at the requests layer, not in JSON.
 
-MUK:
+Conversion to own catalog:
 
-- `cat`: products from `$.TOVAR[*]`.
-- `grp`: two-level category tree from `$.KOD1`.
-- error response is a list of strings.
-
-ASB:
-
-- `cat`: products from `$.CONTENT.PRICES.PRICE[*]`.
-- no JSON-level error schema; ASB request errors are expected to be handled at the requests layer.
-- `grp`: not implemented.
+- ERC -> own is implemented in `supplier_config/erc.py`.
+- MTI -> own is not implemented yet.
+- MUK -> own is not implemented yet.
+- ASB -> own is not implemented yet.
 
 ## Verification
 
-Run:
+Last successful checks:
 
 ```powershell
 python supplier_test.py
-python -m py_compile supplier.py supplier_config.py supplier_test.py
+python run_path_test.py
+python -m py_compile supplier.py supplier_config\__init__.py supplier_config\common.py supplier_config\erc.py supplier_config\mti.py supplier_config\muk.py supplier_config\asb.py supplier_test.py catalog.py catalog_erc.py run_path_test.py
 ```
 
-Expected current result:
+Expected `supplier_test.py` result:
 
 ```text
 erc.cat: OK (10)
@@ -83,15 +110,30 @@ asb.cat: OK (10)
 All supplier parser checks passed.
 ```
 
-## Notes
+`run_path_test.py` successfully saved `41389` ERC products to `ERC_DST.json`.
+The output uses own-catalog keys such as `DistName`, `PartNum`, `PartURL`.
 
-- `mti.cat.out.json` was updated to match the shortened 10-product `mti.cat.in.json`.
-- The ERC missing-category correction is currently hardcoded in `supplier_config.py`, but the intended future source is an external CSV corrections file.
-- `supplier_test.py` includes a local JSON loader that tolerates trailing commas in sample files. The generic `supplier.py` expects already loaded Python data and does not read JSON text itself.
+## User TODO
+
+Create source field descriptors and own-catalog mapping tables for the three
+remaining suppliers:
+
+- MTI
+- MUK
+- ASB
+
+For each supplier, add to its config module:
+
+- supplier key enum, for example `MtiKey`;
+- source field descriptor, for example `MTI_FIELDS`;
+- descriptor instance, for example `mti_descriptor`;
+- mapping table, for example `mti_to_own`;
+- add `"source_descriptor"` and `"to_own"` to `<supplier>_config`.
 
 ## Likely Next Steps
 
-- Move correction rows such as ERC `extra_rows` from config constants to an external CSV loader.
-- Decide whether to keep `jparser.py` and `gparser.py` as examples or retire them after the generic layer stabilizes.
-- Add more supplier configs to `supplier_config.py`.
-- Start the next layer: converting parsed supplier catalogs/categories toward LAV.
+- Implement MTI -> own mapping.
+- Implement MUK -> own mapping.
+- Implement ASB -> own mapping.
+- Add full-path tests for each supplier once its mapping exists.
+- Later: move hardcoded correction rows such as ERC `extra_rows` to external CSV.
