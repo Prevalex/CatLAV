@@ -1,9 +1,8 @@
+from typing import Any
 from collections import namedtuple
-from collections.abc import Callable, Hashable
-from dataclasses import make_dataclass, dataclass
-from pprint import pprint
+from dataclasses import dataclass, fields
 
-from alib import add_str, to_any, to_bool, to_float, to_int, to_repr, to_str
+from alib import to_any, to_bool, to_float, to_int, to_str
 
 xl_cell_type_text = "General"
 xl_cell_type_int = "0"
@@ -25,83 +24,85 @@ field_list = [KEY, TYP, FUN, FMT, TXT, OPT]
 #Entry = namedtuple("Entry", field_list)
 Entry = namedtuple("Entry", ["key", "typ", "fun", "fmt", "txt", "opt"])
 
-# attributes validators
+@dataclass(frozen=True, slots=True)
+class ProductDescriptor:
+    def __post_init__(self):
+        self.validate()
 
-def valid_key(key: Hashable | str) -> Hashable | str:
-    if not isinstance(key, Hashable):
-        raise TypeError(f"entry key {repr(key)} must be hashable")
+    def entries(self):
+        for field in fields(self):
+            yield getattr(self, field.name)
 
-    if isinstance(key, str):
-        key = key.strip()
+    def dict_view(
+        self,
+        key: str = "key",
+        value: str | tuple[str, ...] = "fun",
+    ) -> dict[Any, Any]:
+        entry_fields = Entry._fields
 
-    if key == "":
-        raise ValueError(f"entry key {repr(key)} cannot be empty")
-    return key
+        if key not in entry_fields:
+            raise ValueError(
+                f"Unknown Entry field for key: {key!r}. "
+                f"Available fields: {entry_fields}"
+            )
 
+        if isinstance(value, str):
+            if value not in entry_fields:
+                raise ValueError(
+                    f"Unknown Entry field for value: {value!r}. "
+                    f"Available fields: {entry_fields}"
+                )
 
-def valid_txt(txt: str) -> str:
-    if not isinstance(txt, str):
-        raise TypeError(f"txt {repr(txt)} must be str")
-    return txt.strip()
+            return {
+                getattr(entry, key): getattr(entry, value)
+                for entry in self.entries()
+            }
 
+        for name in value:
+            if name not in entry_fields:
+                raise ValueError(
+                    f"Unknown Entry field in value tuple: {name!r}. "
+                    f"Available fields: {entry_fields}"
+                )
 
-def valid_typ(typ: type) -> type:
-    if not isinstance(typ, type):
-        raise TypeError(f"typ {typ.__class__.__name__} must be type")
-    return typ
+        return {
+            getattr(entry, key): {
+                name: getattr(entry, name)
+                for name in value
+            }
+            for entry in self.entries()
+        }
 
+    def validate(self):
+        for field in fields(self):
+            entry = getattr(self, field.name)
+            self.validate_entry(field.name, entry)
 
-def valid_fun(fun: Callable|None) -> Callable|None:
-    if fun is None:
-        return None
-    elif not isinstance(fun, Callable):
-        raise TypeError(f"fun {repr(fun)} must be callable")
-    return fun
+    @staticmethod
+    def validate_entry(field_name: str, entry: Entry):
+        if not isinstance(entry, Entry):
+            raise TypeError(f"{field_name}: must be Entry")
 
+        if entry.key != field_name:
+            raise ValueError(
+                f"{field_name}: Entry.key must match field name"
+            )
 
-def valid_fmt(fmt: str) -> str:
-    if not isinstance(fmt, str):
-        raise TypeError(f"fmt {repr(fmt)} must be str")
-    return fmt
+        if not isinstance(entry.typ, type):
+            raise TypeError(f"{field_name}: typ must be type")
 
+        if not (callable(entry.fun) or entry.fun is None):
+            raise TypeError(f"{field_name}: fun must be callable or None")
 
-def valid_opt(opt: bool) -> bool:
-    if not isinstance(opt, bool):
-        raise TypeError(f"opt {repr(opt)} must be bool")
-    return opt
+        if not isinstance(entry.txt, str):
+            raise TypeError(f"{field_name}: txt must be str")
 
-
-def valid_entry(entry: Entry) -> Entry:
-    if not isinstance(entry, Entry):
-        raise TypeError("entry must be an Entry")
-
-    entry_dict = entry._asdict()
-
-    entry_dict["key"] = valid_key(entry.key)
-    entry_dict["typ"] = valid_typ(entry.typ)
-    entry_dict["fun"] = valid_fun(entry.fun)
-    entry_dict["fmt"] = valid_fmt(entry.fmt)
-    entry_dict["txt"] = valid_txt(entry.txt)
-    entry_dict["opt"] = valid_opt(entry.opt)
-
-    return Entry(**entry_dict)
-
-
-def make_config(cfg_name:str, *entries: Entry):
-    dup_set = set()  # set of all keys
-    entries_dict = {}
-
-    for entry in entries:
-        key = entry.key
-        entries_dict[key] = valid_entry(entry)
-
-    cfg_class =  make_dataclass(cfg_name, [key for key in entries_dict], slots=True, frozen=True)
-    return cfg_class(**entries_dict)
+        if not isinstance(entry.opt, bool):
+            raise TypeError(f"{field_name}: opt must be bool")
 
 # Mapping dictionaries: from supplier catalog to own catalog
-
 @dataclass(frozen=True, slots=True)
-class OWN:
+class OWN(ProductDescriptor):
     SrcIndex:Entry = Entry("SrcIndex", str, to_str, xl_cell_type_text, "Text", False)
     Avail:Entry = Entry("Avail", str, to_str, xl_cell_type_text, "Y/N", False)
     UahPrice:Entry = Entry("UahPrice", float, to_float, xl_cell_type_float, "Float", False)
@@ -133,4 +134,4 @@ class OWN:
     GroupID:Entry = Entry("GroupID", str, to_any, xl_cell_type_text, "Text", False)  # str|list!!
     GroupNam:Entry = Entry("GroupNam", str, to_str, xl_cell_type_text, "Text", False)
 
-own = OWN()
+own=OWN()

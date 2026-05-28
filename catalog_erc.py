@@ -1,18 +1,17 @@
 from dataclasses import dataclass
 from pprint import pprint, pformat
 from typing import Any
-from map_main import (Entry, make_config, to_any, to_bool, to_float, to_int, to_str,
-                      xl_cell_type_text, xl_cell_type_int, xl_cell_type_float, xl_cell_type_gen,
-                      xl_cell_type_perc, xl_cell_type_url, own)
+from catalog import (Entry, to_bool, to_float, to_int, to_str, xl_cell_type_text, xl_cell_type_int,
+                     xl_cell_type_float, xl_cell_type_gen, ProductDescriptor, own)
+
 from alib import match_dict_by_key_value, safe_url
 from helpers import gen_part_uid, is_ean, is_upc, _str
-
 
 ERC_NO_MIN_ORDER_CATEGORY_LIST = ["103.05.05.01", "103.05.05.02", "103.05.04.03", ]
 ERC_INT_DESC_URL_PATTERN = r'https://connect.erc.ua/dsk.aspx?w={}'
 
 @dataclass(frozen=True, slots=True)
-class ERC:
+class ERC(ProductDescriptor):
   vendorId:Entry = Entry('vendorId', str, to_str, xl_cell_type_text, '', False)           #: str   =>  '1321'
   vendor:Entry = Entry('vendor', str, to_str, xl_cell_type_text, '', False)             #: str   =>  'TRANSCEND'
   categoryId:Entry = Entry('categoryId', str, to_str, xl_cell_type_text, '', False)         #: str   =>  '106'
@@ -63,7 +62,6 @@ class ERC:
   isMarked:Entry = Entry('isMarked', bool, to_bool, xl_cell_type_gen, '', False)              #: bool  =>  False
 
 erc = ERC()
-pprint(erc)
 
 def erc_whs5(dic):
     lst = dic[erc.whs.key]
@@ -81,46 +79,46 @@ def erc_avail_str(dic):
         if stock_dic["q"] != "0":
             _erc_avail_lst.append(f"{stock_dic['id']}:{stock_dic['q']}")
     if int(dic[erc.reserve.key]) > 0:
-        _erc_avail_lst.append(f"R:{dic[erc.reserve]}")
+        _erc_avail_lst.append(f"R:{dic[erc.reserve.key]}")
     return ", ".join(_erc_avail_lst)
 
 ERC_dis_mark = 'ERC"'
 
 erc_cvt = {
     own.DistName.key: lambda dic: ERC_dis_mark,
-    own.DistCode.key: lambda dic: dic[erc.code].strip().upper(),
-    own.ShortUID.key: lambda dic: gen_part_uid(dic[erc.code]),
-    own.EAN.key: lambda dic: dic[erc.ean] if is_ean(dic[erc.ean]) else "",
-    own.UPC.key: lambda dic: dic[erc.upc] if is_upc(dic[erc.upc]) else "",
+    own.DistCode.key: lambda dic: dic[erc.code.key].strip().upper(),
+    own.ShortUID.key: lambda dic: gen_part_uid(dic[erc.code.key]),
+    own.EAN.key: lambda dic: dic[erc.ean.key] if is_ean(dic[erc.ean.key]) else "",
+    own.UPC.key: lambda dic: dic[erc.upc.key] if is_upc(dic[erc.upc.key]) else "",
     own.OnStock.key: lambda dic: (
-        True if (dic[erc.stock] or (erc_whs5(dic) != "0")) else False
+        True if (dic[erc.stock.key] or (erc_whs5(dic) != "0")) else False
     ),
-    own.PartNum.key: lambda dic: dic[erc.code].strip().upper(),
+    own.PartNum.key: lambda dic: dic[erc.code.key].strip().upper(),
     # aca_part_pzm_id: lambda dic: '',
-    own.PartName.key: lambda dic: _str(dic[erc.gname]),
-    own.Vendor.key: lambda dic: dic[erc.vendor].strip(),  # .split(maxsplit=1)[0],
-    own.NetPrice.key: lambda dic: dic[erc.sprice],
+    own.PartName.key: lambda dic: _str(dic[erc.gname.key]),
+    own.Vendor.key: lambda dic: dic[erc.vendor.key].strip(),  # .split(maxsplit=1)[0],
+    own.NetPrice.key: lambda dic: dic[erc.sprice.key],
     own.UahPrice.key: lambda dic: None,  # заполняется позже
-    own.NetIsUAH.key: lambda dic: False if (dic[erc.ddp] == 0) else True,
-    own.RrpPrice.key: lambda dic: dic[erc.RRP_UAH],
+    own.NetIsUAH.key: lambda dic: False if (dic[erc.ddp.key] == 0) else True,
+    own.RrpPrice.key: lambda dic: dic[erc.RRP_UAH.key],
     own.RrpIsUAH.key: lambda dic: True,
-    own.RrpCtrl.key: lambda dic: dic[erc.monitor],
-    own.WarrTerm.key: lambda dic: dic[erc.warr],
+    own.RrpCtrl.key: lambda dic: dic[erc.monitor.key],
+    own.WarrTerm.key: lambda dic: dic[erc.warr.key],
     own.WarrUnit.key: lambda dic: (
         "D"
-        if dic[erc.warrunit] == "1"
+        if dic[erc.warrunit.key] == "1"
         else "M"
-        if dic[erc.warrunit] == "2"
+        if dic[erc.warrunit.key] == "2"
         else "Y"
-        if dic[erc.warrunit] == "3"
+        if dic[erc.warrunit.key] == "3"
         else ""
     ),
     own.OnTheWay.key: lambda dic: (
         True
         if (
-            dic[erc.isTransitU]
-            or dic[erc.isTransitW]
-            or dic[erc.isTransitY]
+            dic[erc.isTransitU.key]
+            or dic[erc.isTransitW.key]
+            or dic[erc.isTransitY.key]
         )
         else False
     ),
@@ -136,19 +134,18 @@ erc_cvt = {
     own.DistRate.key: lambda dic: 00.0000,
     own.NoMinOrd.key: lambda dic: (
         True
-        if (dic[erc.subCategoryId] in ERC_NO_MIN_ORDER_CATEGORY_LIST)
+        if (dic[erc.subCategoryId.key] in ERC_NO_MIN_ORDER_CATEGORY_LIST)
         else False
     ),
     # aca_part_stock_id: lambda dic: 1 if dic[erc.stock] else (5 if (erc_whs5(dic) != '0') else 0),
     own.Avail.key: lambda dic: erc_avail_str(dic),
     own.WrHouse.key: lambda dic: "",
     own.PartURL.key: lambda dic: ERC_INT_DESC_URL_PATTERN.format(
-        safe_url(dic[erc.code].strip())
+        safe_url(dic[erc.code.key].strip())
     ),
-    own.PictUrl.key: lambda dic: dic[erc.pic],
-    own.GroupID.key: lambda dic: dic[erc.subCategoryId].split("."),
-    own.GroupNam.key: lambda dic: dic[erc.subcategory],
+    own.PictUrl.key: lambda dic: dic[erc.pic.key],
+    own.GroupID.key: lambda dic: dic[erc.subCategoryId.key].split("."),
+    own.GroupNam.key: lambda dic: dic[erc.subcategory.key],
     own.SrcIndex.key: lambda dic: "",
 }
 
-pprint(erc_cvt,sort_dicts=False, width=180)
