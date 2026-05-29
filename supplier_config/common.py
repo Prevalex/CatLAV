@@ -52,12 +52,10 @@ class FieldSpec:
     typ: Any
     fun: Callable[[Any], Any] | None
     fmt: str
-    txt: str
-    opt: bool
-
+    txt: str = ""
+    opt: bool = False
 
 Entry = FieldSpec
-
 
 class ProductDescriptor:
     def __init__(self, fields: dict[StrEnum, FieldSpec]):
@@ -136,36 +134,35 @@ class ProductDescriptor:
 
 
 OWN_FIELDS = {
-    OwnKey.SrcIndex: FieldSpec(OwnKey.SrcIndex, str, to_str, xl_cell_type_text, "Text", False),
-    OwnKey.Avail: FieldSpec(OwnKey.Avail, str, to_str, xl_cell_type_text, "Y/N", False),
-    OwnKey.UahPrice: FieldSpec(OwnKey.UahPrice, float, to_float, xl_cell_type_float, "Float", False),
-    OwnKey.PartNum: FieldSpec(OwnKey.PartNum, str, to_str, xl_cell_type_text, "Text", False),
-    OwnKey.Vendor: FieldSpec(OwnKey.Vendor, str, to_str, xl_cell_type_text, "Text", False),
-    OwnKey.PartName: FieldSpec(OwnKey.PartName, str, to_str, xl_cell_type_text, "Text", False),
-    OwnKey.EAN: FieldSpec(OwnKey.EAN, str, to_str, xl_cell_type_text, "Text", False),
-    OwnKey.UPC: FieldSpec(OwnKey.UPC, str, to_str, xl_cell_type_text, "Text", False),
-    OwnKey.ShortUID: FieldSpec(OwnKey.ShortUID, str, to_str, xl_cell_type_text, "Text", False),
-    OwnKey.OnStock: FieldSpec(OwnKey.OnStock, bool, to_bool, xl_cell_type_gen, "Y/N", False),
-    OwnKey.OnTheWay: FieldSpec(OwnKey.OnTheWay, bool, to_bool, xl_cell_type_gen, "Y/N", False),
-    OwnKey.Discount: FieldSpec(OwnKey.Discount, bool, to_bool, xl_cell_type_gen, "Y/N", False),
-    OwnKey.NetPrice: FieldSpec(OwnKey.NetPrice, float, to_float, xl_cell_type_float, "Float", False),
-    OwnKey.NetIsUAH: FieldSpec(OwnKey.NetIsUAH, bool, to_bool, xl_cell_type_gen, "Y/N", False),
-    OwnKey.DistRate: FieldSpec(OwnKey.DistRate, float, to_float, xl_cell_type_float, "Float", False),
-    OwnKey.RrpPrice: FieldSpec(OwnKey.RrpPrice, float, to_float, xl_cell_type_float, "Float", False),
-    OwnKey.RrpIsUAH: FieldSpec(OwnKey.RrpIsUAH, bool, to_bool, xl_cell_type_gen, "Y/N", False),
-    OwnKey.RrpCtrl: FieldSpec(OwnKey.RrpCtrl, bool, to_bool, xl_cell_type_gen, "Y/N", False),
-    OwnKey.WarrTerm: FieldSpec(OwnKey.WarrTerm, int, to_int, xl_cell_type_int, "Float", False),
-    OwnKey.WarrUnit: FieldSpec(OwnKey.WarrUnit, str, to_str, xl_cell_type_text, "Y/M/D", False),
-    OwnKey.NoMinOrd: FieldSpec(OwnKey.NoMinOrd, bool, to_bool, xl_cell_type_gen, "Y/N", False),
-    OwnKey.DistName: FieldSpec(OwnKey.DistName, str, to_str, xl_cell_type_text, "Text", False),
-    OwnKey.DistCode: FieldSpec(OwnKey.DistCode, str, to_str, xl_cell_type_text, "Text", False),
-    OwnKey.WrHouse: FieldSpec(OwnKey.WrHouse, str, to_str, xl_cell_type_text, "Text", False),
-    OwnKey.PartURL: FieldSpec(OwnKey.PartURL, str, to_str, xl_cell_type_url, "url", False),
-    OwnKey.PictUrl: FieldSpec(OwnKey.PictUrl, str, to_str, xl_cell_type_url, "url", False),
-    OwnKey.GroupID: FieldSpec(OwnKey.GroupID, list, to_any, xl_cell_type_text, "list[str]", False),
-    OwnKey.GroupNam: FieldSpec(OwnKey.GroupNam, str, to_str, xl_cell_type_text, "Text", False),
+    OwnKey.SrcIndex: FieldSpec(OwnKey.SrcIndex, str, to_str, xl_cell_type_text, "Text"),
+    OwnKey.Avail: FieldSpec(OwnKey.Avail, str, to_str, xl_cell_type_text, "Y/N"),
+    OwnKey.UahPrice: FieldSpec(OwnKey.UahPrice, float, to_float, xl_cell_type_float, "Float"),
+    OwnKey.PartNum: FieldSpec(OwnKey.PartNum, str, to_str, xl_cell_type_text, "Text"),
+    OwnKey.Vendor: FieldSpec(OwnKey.Vendor, str, to_str, xl_cell_type_text, "Text"),
+    OwnKey.PartName: FieldSpec(OwnKey.PartName, str, to_str, xl_cell_type_text, "Text"),
+    OwnKey.EAN: FieldSpec(OwnKey.EAN, str, to_str, xl_cell_type_text, "Text"),
+    OwnKey.UPC: FieldSpec(OwnKey.UPC, str, to_str, xl_cell_type_text, "Text"),
+    OwnKey.ShortUID: FieldSpec(OwnKey.ShortUID, str, to_str, xl_cell_type_text, "Text"),
+    OwnKey.OnStock: FieldSpec(OwnKey.OnStock, bool, to_bool, xl_cell_type_gen, "Y/N"),
+    OwnKey.OnTheWay: FieldSpec(OwnKey.OnTheWay, bool, to_bool, xl_cell_type_gen, "Y/N"),
+    OwnKey.Discount: FieldSpec(OwnKey.Discount, bool, to_bool, xl_cell_type_gen, "Y/N"),
+    OwnKey.NetPrice: FieldSpec(OwnKey.NetPrice, float, to_float, xl_cell_type_float, "Float"),
+    OwnKey.NetIsUAH: FieldSpec(OwnKey.NetIsUAH, bool, to_bool, xl_cell_type_gen, "Y/N"),
+    OwnKey.DistRate: FieldSpec(OwnKey.DistRate, float, to_float, xl_cell_type_float, "Float"),
+    OwnKey.RrpPrice: FieldSpec(OwnKey.RrpPrice, float, to_float, xl_cell_type_float, "Float"),
+    OwnKey.RrpIsUAH: FieldSpec(OwnKey.RrpIsUAH, bool, to_bool, xl_cell_type_gen, "Y/N"),
+    OwnKey.RrpCtrl: FieldSpec(OwnKey.RrpCtrl, bool, to_bool, xl_cell_type_gen, "Y/N"),
+    OwnKey.WarrTerm: FieldSpec(OwnKey.WarrTerm, int, to_int, xl_cell_type_int, "Float"),
+    OwnKey.WarrUnit: FieldSpec(OwnKey.WarrUnit, str, to_str, xl_cell_type_text, "Y/M/D"),
+    OwnKey.NoMinOrd: FieldSpec(OwnKey.NoMinOrd, bool, to_bool, xl_cell_type_gen, "Y/N"),
+    OwnKey.DistName: FieldSpec(OwnKey.DistName, str, to_str, xl_cell_type_text, "Text"),
+    OwnKey.DistCode: FieldSpec(OwnKey.DistCode, str, to_str, xl_cell_type_text, "Text"),
+    OwnKey.WrHouse: FieldSpec(OwnKey.WrHouse, str, to_str, xl_cell_type_text, "Text"),
+    OwnKey.PartURL: FieldSpec(OwnKey.PartURL, str, to_str, xl_cell_type_url, "url"),
+    OwnKey.PictUrl: FieldSpec(OwnKey.PictUrl, str, to_str, xl_cell_type_url, "url"),
+    OwnKey.GroupID: FieldSpec(OwnKey.GroupID, list, to_any, xl_cell_type_text, "list[str]"),
+    OwnKey.GroupNam: FieldSpec(OwnKey.GroupNam, str, to_str, xl_cell_type_text, "Text"),
 }
-
 
 own_descriptor = ProductDescriptor(OWN_FIELDS)
 

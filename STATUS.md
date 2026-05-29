@@ -1,6 +1,6 @@
 # Status
 
-Date: 2026-05-28
+Date: 2026-05-29
 
 ## Goal
 
@@ -42,16 +42,9 @@ Supplier configs:
 - `supplier_config/__init__.py`
   - registry: `supplier_configs`
 
-Compatibility wrappers:
-
-- `catalog.py` re-exports `supplier_config.common`.
-- `catalog_erc.py` re-exports `supplier_config.erc`.
-
-Smoke/manual path:
+Smoke/manual checks:
 
 - `supplier_test.py` checks parsing fixtures in `samples/`.
-- `run_path_test.py` runs the full ERC path:
-  server response -> parsed supplier catalog -> own catalog -> `ERC_DST.json`.
 
 Documentation:
 
@@ -93,8 +86,7 @@ Last successful checks:
 
 ```powershell
 python supplier_test.py
-python run_path_test.py
-python -m py_compile supplier.py supplier_config\__init__.py supplier_config\common.py supplier_config\erc.py supplier_config\mti.py supplier_config\muk.py supplier_config\asb.py supplier_test.py catalog.py catalog_erc.py run_path_test.py
+python -m py_compile supplier.py helpers.py supplier_config\__init__.py supplier_config\common.py supplier_config\erc.py supplier_config\mti.py supplier_config\muk.py supplier_config\asb.py supplier_test.py
 ```
 
 Expected `supplier_test.py` result:
@@ -110,8 +102,37 @@ asb.cat: OK (10)
 All supplier parser checks passed.
 ```
 
-`run_path_test.py` successfully saved `41389` ERC products to `ERC_DST.json`.
+Full-path ERC conversion is now available through:
+
+```python
+from supplier import parse_catalog_to_own
+from supplier_config import erc_config
+
+own_products = parse_catalog_to_own(data, erc_config)
+```
+
 The output uses own-catalog keys such as `DistName`, `PartNum`, `PartURL`.
+
+## Cleanup
+
+Removed obsolete scaffolding:
+
+- `catalog.py`
+- `catalog_erc.py`
+- `QUESTION.md`
+- `run_path_test.py`
+- `deprecated/`
+
+Remaining package/runtime Python files:
+
+- `supplier.py`
+- `helpers.py`
+- `supplier_config/*.py`
+
+Remaining dev/check files:
+
+- `supplier_test.py`
+- `samples/`
 
 ## User TODO
 

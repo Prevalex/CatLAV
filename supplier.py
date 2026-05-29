@@ -1,9 +1,9 @@
 """
-Generic supplier response parser.
+Generic supplier response parsing and catalog conversion engine.
 
-The parser receives already loaded Python data. JSON/XML loading belongs to the
-request or file layer; this module only validates supplier errors and extracts
-the requested view using a supplier config.
+This module receives already loaded Python data. JSON/XML loading belongs to the
+request or file layer. Supplier-specific paths, error formats, field descriptors,
+and mapping rules live in supplier config modules.
 """
 
 from __future__ import annotations
@@ -161,11 +161,20 @@ def _parse_groups(data: Any, schema: dict[str, Any], config: dict[str, Any]) -> 
 
 def parse_response(data: Any, rq_typ: RequestType, supplier_config: dict[str, Any]) -> list[Any]:
     """
-    Parse an already loaded supplier response.
+    Parse an already loaded supplier response into a normalized intermediate view.
 
-    rq_typ:
-    - "cat": product catalog;
-    - "grp": category/group tree.
+    Args:
+        data: Server response already loaded as Python data.
+        rq_typ: Request type: "cat" for products, "grp" for category/group rows.
+        supplier_config: Supplier config with error schema and request-type schema.
+
+    Returns:
+        For "cat": a list of supplier product dictionaries.
+        For "grp": a list of category/group rows.
+
+    Raises:
+        SupplierParseError: If the supplier response is an error, the request type
+        is unsupported, or the response shape does not match the config.
     """
     _ensure_success_response(data, supplier_config)
 
@@ -199,6 +208,21 @@ def convert_products_to_own(
     source_descriptor: Any,
     mapping: Mapping[Any, Callable[[Mapping[str, Any]], Any]],
 ) -> list[dict[str, Any]]:
+    """
+    Convert parsed supplier product dictionaries to the own catalog format.
+
+    Args:
+        products: Parsed supplier products, usually returned by
+            `parse_response(data, "cat", supplier_config)`.
+        source_descriptor: ProductDescriptor-like object that provides source
+            field type conversion functions through `dict_view()`.
+        mapping: Mapping from own-catalog keys to callables that compute values
+            from one typed supplier product dictionary.
+
+    Returns:
+        A new list of own-catalog product dictionaries with plain string keys.
+        Input product dictionaries are copied before type conversion.
+    """
     typed_products = [product.copy() for product in products]
     type_map = source_descriptor.dict_view(key="key", value="fun")
     apply_cvt_dict_to_dicts(typed_products, type_map)
@@ -210,6 +234,21 @@ def convert_products_to_own(
 
 
 def parse_catalog_to_own(data: Any, supplier_config: dict[str, Any]) -> list[dict[str, Any]]:
+    """
+    Parse an already loaded supplier catalog response and convert it to own format.
+
+    Args:
+        data: Server catalog response already loaded as Python data.
+        supplier_config: Supplier config that includes `cat`, `source_descriptor`,
+            and `to_own` entries.
+
+    Returns:
+        A list of own-catalog product dictionaries.
+
+    Raises:
+        SupplierParseError: If catalog parsing fails or the supplier config does
+        not define conversion to own format.
+    """
     source_descriptor = supplier_config.get("source_descriptor")
     mapping = supplier_config.get("to_own")
 
