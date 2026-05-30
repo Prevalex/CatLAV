@@ -49,6 +49,7 @@ Smoke/manual checks:
 Documentation:
 
 - `README.md` describes the full path and how to add a new supplier.
+- `supplier.py` has current module/function docstrings for the public API.
 
 ## Current Capabilities
 
@@ -102,6 +103,12 @@ asb.cat: OK (10)
 All supplier parser checks passed.
 ```
 
+Also checked:
+
+```powershell
+python -m py_compile supplier.py
+```
+
 Full-path ERC conversion is now available through:
 
 ```python
@@ -133,6 +140,14 @@ Remaining dev/check files:
 
 - `supplier_test.py`
 - `samples/`
+
+## Public API
+
+Export/use these functions from `supplier.py`:
+
+- `parse_response(data, rq_typ, supplier_config)`
+- `convert_products_to_own(products, source_descriptor, mapping)`
+- `parse_catalog_to_own(data, supplier_config)`
 
 ## User TODO
 

@@ -4,10 +4,10 @@ from alib import read_pydata_from_json_file
 
 PREFIX = 'Erc'
 PREFIX = 'Mti'
-#KEY="addwarrN"
-KEY="price_usd"
-FILE=r'D:\aLX\CodeWorks\Pycharm\Wrk\PyCat\.PyCat.Cat\SRC_MTI_2026-05-29.json'
-#FILE=r'D:\aLX\CodeWorks\Pycharm\Wrk\PyCat\.PyCat.Cat\SRC_ERC_2026-05-29.json'
+KEY="addwarrN"
+#KEY="price_usd"
+#FILE=r'D:\aLX\CodeWorks\Pycharm\Wrk\ReCat\.PyCat.Cat\SRC_MTI_2026-05-30.json'
+FILE=r'D:\aLX\CodeWorks\Pycharm\Wrk\ReCat\.PyCat.Cat\SRC_ERC_2026-05-30.json'
 
 # ErcKey.vendorId: FieldSpec(ErcKey.vendorId, str, to_str, xl_cell_type_text, "", False),
 def spec(prefix:str, key:str, value:Any):
@@ -38,24 +38,60 @@ cat = read_pydata_from_json_file(FILE)
 datas = cat["prod_list"]
 data = datas[0]
 
-print()
-print(f"class {PREFIX}Key(StrEnum):")
-for key in data.keys():
-    print(f'    {key} = "{key}"')
-print()
+def gen_enum_fields(data):
+    print()
+    print(f"class {PREFIX}Key(StrEnum):")
+    for key in data.keys():
+        print(f'    {key} = "{key}"')
+    print()
 
-print(f'{PREFIX.upper()}_FIELDS = {{ ')
-for key, value in data.items():
-    print(spec(PREFIX, key, value))
-print('    }')
+    print(f'{PREFIX.upper()}_FIELDS = {{ ')
+    for key, value in data.items():
+        print(spec(PREFIX, key, value))
+    print('    }')
 
-total_count: int = len(datas)
-match_count: int = 0
-for dic in datas:
-    if dic.get(KEY,None):
-        match_count+=1
-        print(f'[{match_count}/{total_count}] {KEY} = "{dic[KEY]}"')
-print(f"Found: {match_count} not None values for key \"{KEY}\" in  total {total_count} products")
+def count_none(key:str, datas):
+
+    total_count: int = len(datas)
+    match_count: int = 0
+    for dic in datas:
+        if dic.get(key,None):
+            match_count+=1
+            print(f'[{match_count}/{total_count}] {key} = "{dic[key]}"')
+    print(f"Found: {match_count} not None values for key \"{key}\" in  total {total_count} products")
+    return match_count, total_count
+
+def find_none_keys(datas):
+    type_dict: dict[str, Any] ={}
+    none_keys:set = set()
+    #pprint(datas[0])
+
+    for dic in datas:
+        for key, value in dic.items():
+            typ=value.__class__.__name__
+            if key not in type_dict:
+                type_dict[key] = []
+            if typ not in type_dict[key]:
+                type_dict[key].append(typ)
+
+    for key, value in type_dict.items():
+
+        if len(value)>1:
+            if 'NoneType' not in value:
+                print(f'! ATTENTION: key "{key}" has {len(value)} types, but no NoneType!: {",".join(value)}')
+            if len(value)>2:
+                print(f'! ATTENTION: key "{key}" has {len(value)} types!: {",".join(value)}')
+            for typs in value:
+                if typs != 'NoneType':
+                    break
+            type_dict[key] = f"({','.join(value)})", f"to_{typs}_none"
+        else:
+            type_dict[key] = value[0], f"to_{value[0]}"
+    return type_dict
+
+pprint(find_none_keys(datas), sort_dicts=False)
+
+
 
 
 

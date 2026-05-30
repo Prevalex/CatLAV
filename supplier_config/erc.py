@@ -6,6 +6,8 @@ from typing import Any
 from alib import match_dict_by_key_value, safe_url
 from helpers import _str, gen_part_uid, is_ean, is_upc
 
+NoneType = type(None)
+
 from .common import (
     FieldSpec,
     OwnKey,
