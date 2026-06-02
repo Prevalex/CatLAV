@@ -2,26 +2,17 @@ from __future__ import annotations
 
 from enum import StrEnum
 from typing import Any
+from types import NoneType
+from alib import (to_str, to_float, to_int, to_bool, to_str_none, to_int_none,
+                  xl_cell_type_gen, xl_cell_type_int, xl_cell_type_float)
 
-from alib import match_dict_by_key_value, safe_url
 from helpers import _str, gen_part_uid, is_ean, is_upc
 
-NoneType = type(None)
+from .common import FieldSpec, OwnKey, ProductDescriptor
+from .erc_aux import ERC_NO_MIN_ORDER_CATEGORY_LIST, erc_avail_str, erc_on_stock, erc_warranty_unit, erc_on_the_way, \
+    erc_discount, erc_part_url
 
-from .common import (
-    FieldSpec,
-    OwnKey,
-    ProductDescriptor,
-    to_bool,
-    to_float,
-    to_int,
-    to_str,
-    xl_cell_type_float,
-    xl_cell_type_gen,
-    xl_cell_type_int,
-    xl_cell_type_text,
-)
-
+TAG = "ERC"
 
 class ErcKey(StrEnum):
     vendorId = "vendorId"
@@ -73,113 +64,61 @@ class ErcKey(StrEnum):
     actions = "actions"
     isMarked = "isMarked"
 
-
 ERC_FIELDS = {
-    ErcKey.vendorId: FieldSpec(ErcKey.vendorId, str, to_str, xl_cell_type_text),
-    ErcKey.vendor: FieldSpec(ErcKey.vendor, str, to_str, xl_cell_type_text),
-    ErcKey.categoryId: FieldSpec(ErcKey.categoryId, str, to_str, xl_cell_type_text),
-    ErcKey.category: FieldSpec(ErcKey.category, str, to_str, xl_cell_type_text),
-    ErcKey.subCategoryId: FieldSpec(ErcKey.subCategoryId, str, to_str, xl_cell_type_text),
-    ErcKey.subcategory: FieldSpec(ErcKey.subcategory, str, to_str, xl_cell_type_text),
-    ErcKey.code: FieldSpec(ErcKey.code, str, to_str, xl_cell_type_text),
-    ErcKey.gname: FieldSpec(ErcKey.gname, str, to_str, xl_cell_type_text),
-    ErcKey.sprice: FieldSpec(ErcKey.sprice, float, to_float, xl_cell_type_float),
-    ErcKey.promoRIC: FieldSpec(ErcKey.promoRIC, float, to_float, xl_cell_type_float),
-    ErcKey.datefrom: FieldSpec(ErcKey.datefrom, Any, to_str, xl_cell_type_gen),
-    ErcKey.dateto: FieldSpec(ErcKey.dateto, Any, to_str, xl_cell_type_gen),
-    ErcKey.ddp: FieldSpec(ErcKey.ddp, int, to_int, xl_cell_type_int),
-    ErcKey.vat: FieldSpec(ErcKey.vat, float, to_float, xl_cell_type_float),
-    ErcKey.pic: FieldSpec(ErcKey.pic, str, to_str, xl_cell_type_text),
-    ErcKey.ean: FieldSpec(ErcKey.ean, str, to_str, xl_cell_type_text),
-    ErcKey.bar: FieldSpec(ErcKey.bar, str, to_str, xl_cell_type_text),
-    ErcKey.upc: FieldSpec(ErcKey.upc, str, to_str, xl_cell_type_text),
-    ErcKey.declar: FieldSpec(ErcKey.declar, str, to_str, xl_cell_type_text),
-    ErcKey.tnvd: FieldSpec(ErcKey.tnvd, str, to_str, xl_cell_type_text),
-    ErcKey.cert: FieldSpec(ErcKey.cert, str, to_str, xl_cell_type_text),
-    ErcKey.warr: FieldSpec(ErcKey.warr, int, to_int, xl_cell_type_int),
-    ErcKey.warrunit: FieldSpec(ErcKey.warrunit, str, to_str, xl_cell_type_text),
-    ErcKey.addwarrN: FieldSpec(ErcKey.addwarrN, int, to_int, xl_cell_type_int),
-    ErcKey.addwarrU: FieldSpec(ErcKey.addwarrU, str, to_str, xl_cell_type_text),
-    ErcKey.addwarrT: FieldSpec(ErcKey.addwarrT, str, to_str, xl_cell_type_text),
-    ErcKey.width: FieldSpec(ErcKey.width, float, to_float, xl_cell_type_float),
-    ErcKey.height: FieldSpec(ErcKey.height, float, to_float, xl_cell_type_float),
-    ErcKey.depth: FieldSpec(ErcKey.depth, float, to_float, xl_cell_type_float),
-    ErcKey.weight: FieldSpec(ErcKey.weight, float, to_float, xl_cell_type_float),
-    ErcKey.volume: FieldSpec(ErcKey.volume, float, to_float, xl_cell_type_float),
-    ErcKey.RRP_UAH: FieldSpec(ErcKey.RRP_UAH, float, to_float, xl_cell_type_float),
-    ErcKey.monitor: FieldSpec(ErcKey.monitor, bool, to_bool, xl_cell_type_gen),
-    ErcKey.serialControl: FieldSpec(ErcKey.serialControl, bool, to_bool, xl_cell_type_gen),
-    ErcKey.isaction: FieldSpec(ErcKey.isaction, int, to_int, xl_cell_type_int),
-    ErcKey.country: FieldSpec(ErcKey.country, str, to_str, xl_cell_type_text),
-    ErcKey.whs: FieldSpec(ErcKey.whs, list, None, xl_cell_type_text),
-    ErcKey.stock: FieldSpec(ErcKey.stock, bool, to_bool, xl_cell_type_gen),
-    ErcKey.reserve: FieldSpec(ErcKey.reserve, int, to_int, xl_cell_type_int),
-    ErcKey.quantityinbox: FieldSpec(ErcKey.quantityinbox, int, to_int, xl_cell_type_int),
-    ErcKey.isNewWare: FieldSpec(ErcKey.isNewWare, bool, to_bool, xl_cell_type_gen),
-    ErcKey.isAllreadyExistWare: FieldSpec(ErcKey.isAllreadyExistWare, bool, to_bool, xl_cell_type_gen),
-    ErcKey.isNotmakingWare: FieldSpec(ErcKey.isNotmakingWare, bool, to_bool, xl_cell_type_gen),
-    ErcKey.isTransitU: FieldSpec(ErcKey.isTransitU, bool, to_bool, xl_cell_type_gen),
-    ErcKey.isTransitW: FieldSpec(ErcKey.isTransitW, bool, to_bool, xl_cell_type_gen),
-    ErcKey.isTransitY: FieldSpec(ErcKey.isTransitY, bool, to_bool, xl_cell_type_gen),
-    ErcKey.actions: FieldSpec(ErcKey.actions, str, to_str, xl_cell_type_text),
-    ErcKey.isMarked: FieldSpec(ErcKey.isMarked, bool, to_bool, xl_cell_type_gen),
-}
+    ErcKey.vendorId: FieldSpec(ErcKey.vendorId, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.vendor: FieldSpec(ErcKey.vendor, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.categoryId: FieldSpec(ErcKey.categoryId, int, to_int, xl_cell_type_int, "", False),
+    ErcKey.category: FieldSpec(ErcKey.category, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.subCategoryId: FieldSpec(ErcKey.subCategoryId, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.subcategory: FieldSpec(ErcKey.subcategory, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.code: FieldSpec(ErcKey.code, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.gname: FieldSpec(ErcKey.gname, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.sprice: FieldSpec(ErcKey.sprice, float, to_float, xl_cell_type_float, "", False),
+    ErcKey.promoRIC: FieldSpec(ErcKey.promoRIC, float, to_float, xl_cell_type_float, "", False),
+    ErcKey.datefrom: FieldSpec(ErcKey.datefrom, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    ErcKey.dateto: FieldSpec(ErcKey.dateto, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    ErcKey.ddp: FieldSpec(ErcKey.ddp, int, to_int, xl_cell_type_int, "", False),
+    ErcKey.vat: FieldSpec(ErcKey.vat, float, to_float, xl_cell_type_float, "", False),
+    ErcKey.pic: FieldSpec(ErcKey.pic, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.ean: FieldSpec(ErcKey.ean, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.bar: FieldSpec(ErcKey.bar, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.upc: FieldSpec(ErcKey.upc, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.declar: FieldSpec(ErcKey.declar, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    ErcKey.tnvd: FieldSpec(ErcKey.tnvd, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.cert: FieldSpec(ErcKey.cert, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    ErcKey.warr: FieldSpec(ErcKey.warr, int, to_int, xl_cell_type_int, "", False),
+    ErcKey.warrunit: FieldSpec(ErcKey.warrunit, int, to_int, xl_cell_type_int, "", False),
+    ErcKey.addwarrN: FieldSpec(ErcKey.addwarrN, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
+    ErcKey.addwarrU: FieldSpec(ErcKey.addwarrU, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.addwarrT: FieldSpec(ErcKey.addwarrT, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    ErcKey.width: FieldSpec(ErcKey.width, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
+    ErcKey.height: FieldSpec(ErcKey.height, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
+    ErcKey.depth: FieldSpec(ErcKey.depth, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
+    ErcKey.weight: FieldSpec(ErcKey.weight, float, to_float, xl_cell_type_float, "", False),
+    ErcKey.volume: FieldSpec(ErcKey.volume, float, to_float, xl_cell_type_float, "", False),
+    ErcKey.RRP_UAH: FieldSpec(ErcKey.RRP_UAH, float, to_float, xl_cell_type_float, "", False),
+    ErcKey.monitor: FieldSpec(ErcKey.monitor, bool, to_bool, xl_cell_type_gen, "", False),
+    ErcKey.serialControl: FieldSpec(ErcKey.serialControl, bool, to_bool, xl_cell_type_gen, "", False),
+    ErcKey.isaction: FieldSpec(ErcKey.isaction, int, to_int, xl_cell_type_int, "", False),
+    ErcKey.country: FieldSpec(ErcKey.country, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.whs: FieldSpec(ErcKey.whs, Any, None, xl_cell_type_gen, "", False),
+    ErcKey.stock: FieldSpec(ErcKey.stock, bool, to_bool, xl_cell_type_gen, "", False),
+    ErcKey.reserve: FieldSpec(ErcKey.reserve, int, to_int, xl_cell_type_int, "", False),
+    ErcKey.quantityinbox: FieldSpec(ErcKey.quantityinbox, int, to_int, xl_cell_type_int, "", False),
+    ErcKey.isNewWare: FieldSpec(ErcKey.isNewWare, bool, to_bool, xl_cell_type_gen, "", False),
+    ErcKey.isAllreadyExistWare: FieldSpec(ErcKey.isAllreadyExistWare, bool, to_bool, xl_cell_type_gen, "", False),
+    ErcKey.isNotmakingWare: FieldSpec(ErcKey.isNotmakingWare, bool, to_bool, xl_cell_type_gen, "", False),
+    ErcKey.isTransitU: FieldSpec(ErcKey.isTransitU, bool, to_bool, xl_cell_type_gen, "", False),
+    ErcKey.isTransitW: FieldSpec(ErcKey.isTransitW, bool, to_bool, xl_cell_type_gen, "", False),
+    ErcKey.isTransitY: FieldSpec(ErcKey.isTransitY, bool, to_bool, xl_cell_type_gen, "", False),
+    ErcKey.actions: FieldSpec(ErcKey.actions, str, to_str, xl_cell_type_gen, "", False),
+    ErcKey.isMarked: FieldSpec(ErcKey.isMarked, bool, to_bool, xl_cell_type_gen, "", False),
+    }
 
 erc_descriptor = ProductDescriptor(ERC_FIELDS)
 
-ERC_NO_MIN_ORDER_CATEGORY_LIST = ["103.05.05.01", "103.05.05.02", "103.05.04.03"]
-ERC_INT_DESC_URL_PATTERN = r"https://connect.erc.ua/dsk.aspx?w={}"
-ERC_DIST_MARK = "ERC"
-
-
-def erc_whs5(dic: dict[str, Any]) -> str:
-    warehouses = dic[ErcKey.whs]
-    index = match_dict_by_key_value(warehouses, "id", 5)
-    if index == -1:
-        raise ValueError(
-            f'! (ERC) Не найден ключ "5" в словарях "whs" продукта '
-            f"[{dic[ErcKey.code]}] {dic[ErcKey.gname]}"
-        )
-    return warehouses[index]["q"]
-
-
-def erc_avail_str(dic: dict[str, Any]) -> str:
-    availability = []
-    for stock_dic in dic[ErcKey.whs]:
-        if stock_dic["q"] != "0":
-            availability.append(f"{stock_dic['id']}:{stock_dic['q']}")
-    if int(dic[ErcKey.reserve]) > 0:
-        availability.append(f"R:{dic[ErcKey.reserve]}")
-    return ", ".join(availability)
-
-
-def erc_on_stock(dic: dict[str, Any]) -> bool:
-    return bool(dic[ErcKey.stock] or erc_whs5(dic) != "0")
-
-
-def erc_warranty_unit(dic: dict[str, Any]) -> str:
-    return {
-        "1": "D",
-        "2": "M",
-        "3": "Y",
-    }.get(dic[ErcKey.warrunit], "")
-
-
-def erc_on_the_way(dic: dict[str, Any]) -> bool:
-    return bool(dic[ErcKey.isTransitU] or dic[ErcKey.isTransitW] or dic[ErcKey.isTransitY])
-
-
-def erc_discount(dic: dict[str, Any]) -> bool:
-    availability = erc_avail_str(dic)
-    return "44:" in availability or "55:" in availability or dic[ErcKey.vendor] == "!Розпродаж"
-
-
-def erc_part_url(dic: dict[str, Any]) -> str:
-    return ERC_INT_DESC_URL_PATTERN.format(safe_url(dic[ErcKey.code].strip()))
-
-
 erc_to_own = {
-    OwnKey.DistName: lambda dic: ERC_DIST_MARK,
+    OwnKey.DistName: lambda dic: TAG,
     OwnKey.DistCode: lambda dic: dic[ErcKey.code].strip().upper(),
     OwnKey.ShortUID: lambda dic: gen_part_uid(dic[ErcKey.code]),
     OwnKey.EAN: lambda dic: dic[ErcKey.ean] if is_ean(dic[ErcKey.ean]) else "",
@@ -199,7 +138,9 @@ erc_to_own = {
     OwnKey.OnTheWay: erc_on_the_way,
     OwnKey.Discount: erc_discount,
     OwnKey.DistRate: lambda dic: 0.0,
-    OwnKey.NoMinOrd: lambda dic: dic[ErcKey.subCategoryId] in ERC_NO_MIN_ORDER_CATEGORY_LIST,
+    OwnKey.NoMinOrd: lambda dic: (
+            dic[ErcKey.subCategoryId] in ERC_NO_MIN_ORDER_CATEGORY_LIST
+    ),
     OwnKey.Avail: erc_avail_str,
     OwnKey.WrHouse: lambda dic: "",
     OwnKey.PartURL: erc_part_url,
@@ -241,7 +182,3 @@ erc_config = {
     "source_descriptor": erc_descriptor,
     "to_own": erc_to_own,
 }
-
-# Backward-compatible short names. Deprecated.
-erc = erc_descriptor
-erc_cvt = erc_to_own

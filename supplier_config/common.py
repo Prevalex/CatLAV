@@ -57,6 +57,16 @@ class FieldSpec:
 
 Entry = FieldSpec
 
+def is_valid_typ(typ: object) -> bool:
+    return (
+        typ is Any
+        or isinstance(typ, type)
+        or (
+            isinstance(typ, tuple)
+            and all(isinstance(t, type) for t in typ)
+        )
+    )
+
 class ProductDescriptor:
     def __init__(self, fields: dict[StrEnum, FieldSpec]):
         self.fields = fields
@@ -117,7 +127,7 @@ class ProductDescriptor:
         if entry.key != field_key:
             raise ValueError(f"{field_key}: FieldSpec.key must match descriptor key")
 
-        if not (isinstance(entry.typ, type) or entry.typ is Any):
+        if not is_valid_typ(entry.typ):
             raise TypeError(f"{field_key}: typ must be type or Any")
 
         if not (callable(entry.fun) or entry.fun is None):
