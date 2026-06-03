@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Callable
 
-from alib import to_any, to_bool, to_float, to_int, to_str
+from supplier_config.converters import to_any, to_bool, to_float, to_int, to_str
 
 
 xl_cell_type_text = "General"

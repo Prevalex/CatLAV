@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from alib import match_dict_by_key_value, safe_url
+from local_utils import match_dict_by_key_value, safe_url
 
 from .schema import ErcKey
 

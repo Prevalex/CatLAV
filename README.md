@@ -121,9 +121,26 @@ supplier_config = {
 6. Register it in `supplier_config/__init__.py`.
 7. Add samples and extend `supplier_test.py`.
 
+## Generating A Schema
+
+`tools/codegen.py` can generate the first version of `schema.py` from a JSON
+file that is already a product list, or from an object with a `prod_list` key:
+
+```powershell
+python tools\codegen.py --tag Mti --input path\to\products.json --output supplier_config\mti\schema.py
+```
+
+String values such as `0` / `1` are inferred as integers by default. If a field
+should be treated as boolean, pass its source key explicitly:
+
+```powershell
+python tools\codegen.py --tag Erc --input path\to\products.json --output supplier_config\erc\schema.py --bool-fields monitor,stock
+```
+
 ## Notes
 
 - Use `StrEnum` keys (`OwnKey.PartNum`, `ErcKey.code`) instead of raw strings or `.key` access.
+- Keep runtime code independent from private helper libraries such as `alib`; shared conversions live in `supplier_config/converters.py`.
 - Keep simple field mappings in `*_to_own` dictionaries.
 - Move non-trivial business rules into named functions, then reference those functions from the mapping.
 - Internal supplier modules should not import their package `__init__.py`; import from sibling modules such as `.schema` and `.helpers`.

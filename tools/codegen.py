@@ -1,18 +1,20 @@
-from typing import Any
-from pprint import pprint
-from alib import (
-    read_pydata_from_json_file,
-    is_int_string,
-    is_float_only_string,
-    save_lines_to_file,
-)
-from types import NoneType
+from __future__ import annotations
+
+import argparse
+import json
+import keyword
+import re
+from collections import OrderedDict
+from dataclasses import dataclass
 from pathlib import Path
-import os
+from typing import Any, Iterable
 
-from alx.base import tag_inf
 
-TYPE_REFS = {
+DEFAULT_PRODUCT_LIST_KEY = "prod_list"
+DEFAULT_ENCODING = "utf-8-sig"
+
+CONVERTER_REFS = {
+    "Any": "Any, None, xl_cell_type_gen",
     "str": "str, to_str, xl_cell_type_gen",
     "int": "int, to_int, xl_cell_type_int",
     "float": "float, to_float, xl_cell_type_float",
@@ -23,203 +25,294 @@ TYPE_REFS = {
     "bool_NoneType": "(bool, NoneType), to_bool_none, xl_cell_type_gen",
 }
 
-###
-
-BOOL_PAIRS = [
-    ("0", "1"),
-    ("Y", "N"),
-    ("YES", "NO"),
-]
+BOOL_TRUE_VALUES = frozenset({"1", "Y", "YES", "TRUE", "T"})
+BOOL_FALSE_VALUES = frozenset({"0", "N", "NO", "FALSE", "F"})
 
 
-def detect_column_types(rows: list[dict], bool_pairs=None) -> dict:
-    if bool_pairs is None:
-        bool_pairs = BOOL_PAIRS
+@dataclass(frozen=True)
+class FieldInfo:
+    source_key: str
+    enum_name: str
+    type_ref: str
 
-    bool_pair_sets = [frozenset(item.upper() for item in pair) for pair in bool_pairs]
 
-    all_keys = set()
+def load_products(path: Path, product_list_key: str = DEFAULT_PRODUCT_LIST_KEY) -> list[dict[str, Any]]:
+    data = json.loads(path.read_text(encoding=DEFAULT_ENCODING))
+
+    if isinstance(data, list):
+        products = data
+    elif isinstance(data, dict):
+        products = data.get(product_list_key)
+    else:
+        raise TypeError(f"{path}: expected JSON object or list, got {type(data).__name__}")
+
+    if not isinstance(products, list):
+        raise TypeError(f"{path}: expected list at key {product_list_key!r}")
+
+    if not all(isinstance(item, dict) for item in products):
+        raise TypeError(f"{path}: product list must contain dictionaries only")
+
+    return products
+
+
+def ordered_keys(rows: Iterable[dict[str, Any]]) -> list[str]:
+    keys: OrderedDict[str, None] = OrderedDict()
     for row in rows:
-        all_keys.update(row.keys())
+        for key in row:
+            keys.setdefault(key, None)
+    return list(keys)
 
-    result = {}
 
-    for key in all_keys:
-        values = []
-        has_none = False
-        invalid = False
+def normalize_enum_name(source_key: str) -> str:
+    name = re.sub(r"\W+", "_", source_key.strip(), flags=re.ASCII).strip("_")
+    if not name:
+        name = "field"
+    if name[0].isdigit():
+        name = f"field_{name}"
+    if keyword.iskeyword(name):
+        name = f"{name}_"
+    return name
 
-        for row in rows:
-            if key not in row:
-                continue
 
-            value = row[key]
+def unique_enum_names(source_keys: Iterable[str]) -> dict[str, str]:
+    result: dict[str, str] = {}
+    used: set[str] = set()
 
-            if value is None:
-                has_none = True
-                continue
-
-            if not isinstance(value, str):
-                invalid = True
-                break
-
-            value = value.strip()
-
-            if value == "":
-                invalid = True
-                break
-
-            values.append(value)
-
-        if invalid or not values:
-            result[key] = None
-            continue
-
-        upper_values_set = frozenset(v.upper() for v in values)
-
-        # 1. bool
-        is_bool_like = any(upper_values_set <= pair_set for pair_set in bool_pair_sets)
-
-        if is_bool_like:
-            result[key] = [bool, NoneType] if has_none else [bool]
-            continue
-
-        # 2. int
-        if all(is_int_string(v) for v in values):
-            result[key] = [int, NoneType] if has_none else [int]
-            continue
-
-        # 3. float only
-        if all(is_float_only_string(v) for v in values):
-            result[key] = [float, NoneType] if has_none else [float]
-            continue
-
-        result[key] = None
+    for source_key in source_keys:
+        base_name = normalize_enum_name(source_key)
+        enum_name = base_name
+        suffix = 2
+        while enum_name in used:
+            enum_name = f"{base_name}_{suffix}"
+            suffix += 1
+        used.add(enum_name)
+        result[source_key] = enum_name
 
     return result
 
 
-###
-def get_type_dict(dict_list: list[dict], guess_type: bool = True):
-    type_dict: dict[str, Any] = {}
+def normalize_tag(tag: str) -> str:
+    parts = [part for part in re.split(r"\W+|_", tag.strip()) if part]
+    normalized = "".join(part[:1].upper() + part[1:].lower() for part in parts)
 
-    # собираем типы значений
-    for dic in dict_list:
-        for key, typs in dic.items():
-            typ = type(typs)
-            if key not in type_dict:
-                type_dict[key] = []
-            if typ not in type_dict[key]:
-                type_dict[key].append(typ)
+    if not normalized:
+        raise ValueError("Supplier tag must not be empty")
 
-    if guess_type:
-        guess_dict = detect_column_types(dict_list, BOOL_PAIRS)
-        for key, value in guess_dict.items():
-            if value is not None:
-                type_dict[key] = value
+    if normalized[0].isdigit():
+        normalized = f"Supplier{normalized}"
 
-    # type_dict is ready
-    for key, typs in type_dict.items():
-        if len(typs) > 2:
-            raise TypeError(f"Found more than 2 types for key {key}: {typs}")
+    if keyword.iskeyword(normalized):
+        normalized = f"{normalized}_"
 
-        if len(typs) == 2:
-            if NoneType not in typs:
-                raise TypeError(f"Found no None type for key {key}: {typs}")
-            else:
-                has_none = True
-                typs.remove(NoneType)
-                typs = [typs[0], NoneType]
-        ref = "_".join(t.__name__ for t in typs)
-
-        type_dict[key] = ref
-
-    return type_dict
+    return normalized
 
 
-# ErcKey.vendorId: FieldSpec(ErcKey.vendorId, str, to_str, xl_cell_type_text, "", False),
+def is_int_literal(value: str) -> bool:
+    return bool(re.fullmatch(r"[+-]?\d+", value))
 
 
-def gen_code(tag, type_dict: dict, type_refs: dict):
+def is_float_literal(value: str) -> bool:
+    return bool(re.fullmatch(r"[+-]?(?:\d+\.\d*|\d*\.\d+)", value))
+
+
+def is_bool_literal(value: str) -> bool:
+    return value.upper() in BOOL_TRUE_VALUES | BOOL_FALSE_VALUES
+
+
+def infer_scalar_type(values: list[Any], source_key: str, bool_fields: set[str]) -> str:
+    if not values:
+        return "Any"
+
+    value_types = {type(value) for value in values}
+
+    if value_types <= {bool}:
+        return "bool"
+
+    # bool is a subclass of int, so mixed bool/numeric fields are intentionally left as Any.
+    if bool in value_types:
+        return "Any"
+
+    if value_types <= {int}:
+        return "int"
+
+    if value_types <= {int, float}:
+        return "float"
+
+    if value_types <= {str}:
+        strings = [value.strip() for value in values]
+
+        if source_key in bool_fields and all(is_bool_literal(value) for value in strings):
+            return "bool"
+
+        if all(is_int_literal(value) for value in strings):
+            return "int"
+
+        if all(is_int_literal(value) or is_float_literal(value) for value in strings):
+            return "float"
+
+        return "str"
+
+    return "Any"
+
+
+def infer_field_type(
+    rows: list[dict[str, Any]],
+    source_key: str,
+    bool_fields: set[str],
+) -> str:
+    values: list[Any] = []
+    has_none = False
+
+    for row in rows:
+        if source_key not in row:
+            has_none = True
+            continue
+
+        value = row[source_key]
+        if value is None:
+            has_none = True
+            continue
+
+        if isinstance(value, str) and value.strip() == "":
+            has_none = True
+            continue
+
+        values.append(value)
+
+    scalar_type = infer_scalar_type(values, source_key, bool_fields)
+
+    if has_none and scalar_type != "Any":
+        return f"{scalar_type}_NoneType"
+
+    return scalar_type
+
+
+def infer_fields(rows: list[dict[str, Any]], bool_fields: set[str] | None = None) -> list[FieldInfo]:
+    if not rows:
+        raise ValueError("Cannot infer schema from an empty product list")
+
+    bool_fields = bool_fields or set()
+    keys = ordered_keys(rows)
+    enum_names = unique_enum_names(keys)
+
+    return [
+        FieldInfo(
+            source_key=key,
+            enum_name=enum_names[key],
+            type_ref=infer_field_type(rows, key, bool_fields),
+        )
+        for key in keys
+    ]
+
+
+def render_schema(tag: str, fields: list[FieldInfo]) -> str:
+    tag = normalize_tag(tag)
     tag_upper = tag.upper()
     tag_lower = tag.lower()
-    code = [
-f"""#!
+    key_class = f"{tag}Key"
+    fields_name = f"{tag_upper}_FIELDS"
+    descriptor_name = f"{tag_lower}_descriptor"
 
-from enum import StrEnum
-from types import NoneType
-from typing import Any
+    lines = [
+        "from __future__ import annotations",
+        "",
+        "from enum import StrEnum",
+        "from types import NoneType",
+        "from typing import Any",
+        "",
+        "from supplier_config.converters import (",
+        "    to_bool,",
+        "    to_bool_none,",
+        "    to_float,",
+        "    to_float_none,",
+        "    to_int,",
+        "    to_int_none,",
+        "    to_str,",
+        "    to_str_none,",
+        ")",
+        "",
+        "from supplier_config.common import (",
+        "    FieldSpec,",
+        "    ProductDescriptor,",
+        "    xl_cell_type_float,",
+        "    xl_cell_type_gen,",
+        "    xl_cell_type_int,",
+        ")",
+        "",
+        "",
+        f'TAG = "{tag_upper}"',
+        "",
+        "",
+        f"class {key_class}(StrEnum):",
+    ]
 
-from supplier_config.common import FieldSpec, OwnKey, ProductDescriptor
-from alib import (to_str, to_float, to_int, to_bool, to_str_none, to_float_none, to_int_none,
-                  to_bool_none, xl_cell_type_gen, xl_cell_type_int, xl_cell_type_float,xl_cell_type_text)
-                  
-#from .{tag_lower}_aux import ...
+    for field in fields:
+        lines.append(f'    {field.enum_name} = "{field.source_key}"')
 
-TAG = "{tag_upper}"
+    lines.extend(["", "", f"{fields_name} = {{"])
 
-class {tag}Key(StrEnum):"""]
-    for key in type_dict:
-        code.append(f'    {key} = "{key}"')
-
-    code.append(f"\n{tag_upper}_FIELDS = {{ ")
-
-    for key, value in type_dict.items():
-        spec = type_refs.get(type_dict[key], "Any, None, xl_cell_type_gen")
-        code.append(
-            f'    {tag}Key.{key}: FieldSpec({tag}Key.{key}, {spec}, "", False),'
+    for field in fields:
+        spec = CONVERTER_REFS[field.type_ref]
+        lines.append(
+            f"    {key_class}.{field.enum_name}: "
+            f"FieldSpec({key_class}.{field.enum_name}, {spec}, \"\", False),"
         )
 
-    code.append("    }\n")
-    code.append(f"{tag_lower}_descriptor = ProductDescriptor({tag_upper}_FIELDS)\n")
-    code.append(f"{tag_lower}_to_own = {{}}")
-    code.append(f"""
-erc_config = {{
-    "name": "{tag_upper}",
-    "error": {{}},
-    "cat": {{
-        "kind": "",
-        "path": "",
-    }},
-    "grp": {{
-        "kind": "",
-        "path": "",
-        "transform": {{}},
-    }},
-    "source_descriptor": {tag_lower}_descriptor,
-    "to_own": {tag_lower}_to_own,
-}}
-""")
-    return code
+    lines.extend([
+        "}",
+        "",
+        f"{descriptor_name} = ProductDescriptor({fields_name})",
+        "",
+    ])
+
+    return "\n".join(lines)
+
+
+def parse_bool_fields(value: str | None) -> set[str]:
+    if not value:
+        return set()
+    return {item.strip() for item in value.split(",") if item.strip()}
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Generate supplier_config/<supplier>/schema.py from a product-list JSON file.",
+    )
+    parser.add_argument("--tag", required=True, help="Supplier class prefix, for example Erc or Mti.")
+    parser.add_argument("--input", required=True, type=Path, help="JSON file with a product list.")
+    parser.add_argument(
+        "--output",
+        required=True,
+        type=Path,
+        help="Target schema.py file.",
+    )
+    parser.add_argument(
+        "--product-list-key",
+        default=DEFAULT_PRODUCT_LIST_KEY,
+        help=f"Dictionary key containing products when input JSON is an object. Default: {DEFAULT_PRODUCT_LIST_KEY}.",
+    )
+    parser.add_argument(
+        "--bool-fields",
+        default="",
+        help="Comma-separated source keys that may be inferred as bool from string values like 0/1 or Y/N.",
+    )
+    return parser
+
+
+def main() -> None:
+    parser = build_arg_parser()
+    args = parser.parse_args()
+
+    products = load_products(args.input, args.product_list_key)
+    tag = normalize_tag(args.tag)
+    fields = infer_fields(products, parse_bool_fields(args.bool_fields))
+    code = render_schema(tag, fields)
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(code, encoding="utf-8", newline="\n")
+
+    print(f"Generated {args.output} ({len(fields)} fields).")
 
 
 if __name__ == "__main__":
-    DATE = "2026-06-02"
-
-    wrk_path = os.getenv(".WRK")
-    if wrk_path is None:
-        wrk_path = r"C:\aLX"
-
-    tag_files = {
-        "Asb": f"SRC_ASB_{DATE}.json",
-        "Erc": f"SRC_ERC_{DATE}.json",
-        "Mti": f"SRC_MTI_{DATE}.json",
-        "Muk": f"SRC_MUK_{DATE}.json",
-    }
-
-    for tag in tag_files:
-        cat_path = (
-            Path(wrk_path)
-            / Path(r"CodeWorks\Pycharm\Wrk\ReCat\.PyCat.Cat")
-            / Path(tag_files[tag])
-        )
-
-        catalog: dict = read_pydata_from_json_file(cat_path)
-        product_list: list[dict] = catalog["prod_list"]
-        product: dict = product_list[0]
-
-        stub = gen_code(tag, get_type_dict(product_list, guess_type=True), TYPE_REFS)
-
-        stub_file = f"{tag.lower()}_stub.py"
-        save_lines_to_file(stub, stub_file)
-        print(f"File {stub_file}: saved.")
+    main()

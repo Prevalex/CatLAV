@@ -13,7 +13,7 @@ from typing import Any, Callable, Literal, Mapping
 
 import jsonpath
 
-from alib import apply_cvt_dict_to_dicts, map_dic_to_dic
+from local_utils import apply_cvt_dict_to_dicts, map_dic_to_dic
 
 
 RequestType = Literal["grp", "cat"]

@@ -4,19 +4,22 @@ from enum import StrEnum
 from types import NoneType
 from typing import Any
 
-from alib import (
+from supplier_config.converters import (
     to_bool,
     to_float,
     to_int,
     to_int_none,
     to_str,
     to_str_none,
+)
+
+from supplier_config.common import (
+    FieldSpec,
+    ProductDescriptor,
     xl_cell_type_float,
     xl_cell_type_gen,
     xl_cell_type_int,
 )
-
-from supplier_config.common import FieldSpec, ProductDescriptor
 
 
 TAG = "MTI"

@@ -4,8 +4,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from alib import (prn, curr_date_stamp, short_uid, is_valid_short_uid, is_re_match_of_str, map_dic_to_list,
-                  map_dic_to_dic, UNICODE_MIDDLE_DOT)
+from local_utils import curr_date_stamp, short_uid
 
 UID_LEN = 10
 

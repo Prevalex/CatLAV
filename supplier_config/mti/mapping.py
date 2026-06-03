@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-from alib import to_bool
-
 from helpers import _str, gen_part_uid, is_ean, is_upc
 
 from supplier_config.common import OwnKey
+from supplier_config.converters import to_bool
 
 from .helpers import _mti_n, MTI_NO_MIN_ORDER_CATEGORY_LIST, MTI_NOTEBOOK_CAT
 from .schema import TAG, MtiKey
