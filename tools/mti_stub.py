@@ -8,7 +8,7 @@ from supplier_config.common import FieldSpec, OwnKey, ProductDescriptor
 from alib import (to_str, to_float, to_int, to_bool, to_str_none, to_float_none, to_int_none,
                   to_bool_none, xl_cell_type_gen, xl_cell_type_int, xl_cell_type_float,xl_cell_type_text)
                   
-#from .mti_aux import ...
+#from .helpers import ...
 
 TAG = "MTI"
 

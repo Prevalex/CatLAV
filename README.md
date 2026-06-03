@@ -42,13 +42,23 @@ Shared own-catalog definitions live in:
 supplier_config/common.py
 ```
 
-One supplier should normally have one config module:
+One supplier should normally have one public config package:
 
 ```text
-supplier_config/erc.py
-supplier_config/mti.py
+supplier_config/erc/
+supplier_config/mti/
 supplier_config/muk.py
 supplier_config/asb.py
+```
+
+Supplier packages use this layout:
+
+```text
+supplier_config/<supplier>/
+  __init__.py   # public config assembly and exports
+  schema.py     # supplier key enum, field specs, descriptor
+  helpers.py    # supplier-specific helper functions and constants
+  mapping.py    # supplier -> own-catalog mapping
 ```
 
 The package registry is in:
@@ -59,26 +69,8 @@ supplier_config/__init__.py
 
 ## Adding A Supplier
 
-1. Create `supplier_config/<supplier>.py`.
-2. Add the supplier response config:
-
-```python
-supplier_config = {
-    "name": "SUPPLIER",
-    "error": {...},
-    "cat": {
-        "kind": "items",
-        "path": "$.path.to.products[*]",
-    },
-    "grp": {
-        "kind": "groups",
-        "path": "$.path.to.groups[*]",
-        "transform": {...},
-    },
-}
-```
-
-3. If catalog conversion to own format is needed, add:
+1. Create `supplier_config/<supplier>/`.
+2. Add `schema.py` with the supplier key enum and source descriptor:
 
 ```python
 class SupplierKey(StrEnum):
@@ -91,22 +83,49 @@ SUPPLIER_FIELDS = {
 }
 
 supplier_descriptor = ProductDescriptor(SUPPLIER_FIELDS)
+```
 
+3. Add `mapping.py` with the own-catalog mapping:
+
+```python
 supplier_to_own = {
     OwnKey.PartNum: lambda dic: dic[SupplierKey.code],
     OwnKey.PartName: lambda dic: dic[SupplierKey.name],
 }
-
-supplier_config["source_descriptor"] = supplier_descriptor
-supplier_config["to_own"] = supplier_to_own
 ```
 
-4. Register it in `supplier_config/__init__.py`.
-5. Add samples and extend `supplier_test.py`.
+4. Add `helpers.py` if the mapping needs supplier-specific helper functions.
+5. Add the supplier response config in `__init__.py`:
+
+```python
+from .mapping import supplier_to_own
+from .schema import supplier_descriptor
+
+supplier_config = {
+    "name": "SUPPLIER",
+    "error": {...},
+    "cat": {
+        "kind": "items",
+        "path": "$.path.to.products[*]",
+    },
+    "grp": {
+        "kind": "groups",
+        "path": "$.path.to.groups[*]",
+        "transform": {...},
+    },
+    "source_descriptor": supplier_descriptor,
+    "to_own": supplier_to_own,
+}
+```
+
+6. Register it in `supplier_config/__init__.py`.
+7. Add samples and extend `supplier_test.py`.
 
 ## Notes
 
 - Use `StrEnum` keys (`OwnKey.PartNum`, `ErcKey.code`) instead of raw strings or `.key` access.
 - Keep simple field mappings in `*_to_own` dictionaries.
 - Move non-trivial business rules into named functions, then reference those functions from the mapping.
+- Internal supplier modules should not import their package `__init__.py`; import from sibling modules such as `.schema` and `.helpers`.
+- Use `helpers.py` rather than `aux.py`, because `AUX` is a reserved filename on Windows.
 - Keep request/network errors outside this layer unless the supplier encodes them inside the response body.

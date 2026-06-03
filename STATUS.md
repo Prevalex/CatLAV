@@ -1,6 +1,6 @@
 # Status
 
-Date: 2026-05-29
+Date: 2026-06-03
 
 ## Goal
 
@@ -8,8 +8,8 @@ Rewrite the old supplier-catalog parsing/conversion layer with a data-first,
 maintainable structure:
 
 - shared parsing/conversion engine in code;
-- supplier-specific paths, schemas, field descriptors, and mappings in config modules;
-- one supplier = one config module;
+- supplier-specific paths, schemas, field descriptors, and mappings in config packages;
+- one supplier = one public config package;
 - parsed supplier catalogs can be converted to our own catalog format.
 
 ## Current Structure
@@ -29,12 +29,14 @@ Supplier configs:
     - `FieldSpec`
     - `OWN_FIELDS`
     - `own_descriptor`
-- `supplier_config/erc.py`
+- `supplier_config/erc/`
   - ERC response parsing config
   - ERC source field descriptor
   - ERC -> own mapping
-- `supplier_config/mti.py`
-  - MTI response parsing config only
+- `supplier_config/mti/`
+  - MTI response parsing config
+  - MTI source field descriptor
+  - MTI -> own mapping
 - `supplier_config/muk.py`
   - MUK response parsing config only
 - `supplier_config/asb.py`
@@ -76,8 +78,8 @@ Parsing server responses:
 
 Conversion to own catalog:
 
-- ERC -> own is implemented in `supplier_config/erc.py`.
-- MTI -> own is not implemented yet.
+- ERC -> own is implemented in `supplier_config/erc/`.
+- MTI -> own is implemented in `supplier_config/mti/`.
 - MUK -> own is not implemented yet.
 - ASB -> own is not implemented yet.
 
@@ -87,7 +89,7 @@ Last successful checks:
 
 ```powershell
 python supplier_test.py
-python -m py_compile supplier.py helpers.py supplier_config\__init__.py supplier_config\common.py supplier_config\erc.py supplier_config\mti.py supplier_config\muk.py supplier_config\asb.py supplier_test.py
+python -m py_compile supplier.py helpers.py supplier_config\__init__.py supplier_config\common.py supplier_config\erc\__init__.py supplier_config\erc\schema.py supplier_config\erc\helpers.py supplier_config\erc\mapping.py supplier_config\mti\__init__.py supplier_config\mti\schema.py supplier_config\mti\helpers.py supplier_config\mti\mapping.py supplier_config\muk.py supplier_config\asb.py supplier_test.py
 ```
 
 Expected `supplier_test.py` result:
@@ -100,6 +102,11 @@ mti.grp: OK (382)
 muk.cat: OK (10)
 muk.grp: OK (138)
 asb.cat: OK (10)
+erc.err: OK (ERC: Ответ: "Користувача не знайдено, IP:176.241.129.19"
+  Код ответа: 104)
+mti.err: OK (MTI: Ответ: "Неверная цифровая подпись"
+  Код ответа: 3)
+muk.err: OK (MUK: Ответ: "В доступе отказано. Пользователь не найден или заблокирован.")
 All supplier parser checks passed.
 ```
 
@@ -135,6 +142,8 @@ Remaining package/runtime Python files:
 - `supplier.py`
 - `helpers.py`
 - `supplier_config/*.py`
+- `supplier_config/erc/*.py`
+- `supplier_config/mti/*.py`
 
 Remaining dev/check files:
 
@@ -151,14 +160,13 @@ Export/use these functions from `supplier.py`:
 
 ## User TODO
 
-Create source field descriptors and own-catalog mapping tables for the three
+Create source field descriptors and own-catalog mapping tables for the two
 remaining suppliers:
 
-- MTI
 - MUK
 - ASB
 
-For each supplier, add to its config module:
+For each supplier, add a config package like `supplier_config/erc/` and `supplier_config/mti/`:
 
 - supplier key enum, for example `MtiKey`;
 - source field descriptor, for example `MTI_FIELDS`;
@@ -168,7 +176,6 @@ For each supplier, add to its config module:
 
 ## Likely Next Steps
 
-- Implement MTI -> own mapping.
 - Implement MUK -> own mapping.
 - Implement ASB -> own mapping.
 - Add full-path tests for each supplier once its mapping exists.

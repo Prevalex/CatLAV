@@ -1,5 +1,9 @@
+from __future__ import annotations
+
 import re
+
 from alib import is_re_match_of_str
+
 
 MTI_NOTEBOOK_SCREEN_PATTERN = re.compile(r"[\w\s]*ноутбук ([\d.]+)")
 MTI_AMD_R_PATTERN = re.compile(r"(/R\d+ \d+)")

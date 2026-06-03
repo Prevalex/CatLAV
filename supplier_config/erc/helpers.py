@@ -4,7 +4,8 @@ from typing import Any
 
 from alib import match_dict_by_key_value, safe_url
 
-from supplier_config.erc import ErcKey
+from .schema import ErcKey
+
 
 ERC_NO_MIN_ORDER_CATEGORY_LIST = ["103.05.05.01", "103.05.05.02", "103.05.04.03"]
 ERC_INT_DESC_URL_PATTERN = r"https://connect.erc.ua/dsk.aspx?w={}"

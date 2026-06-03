@@ -1,18 +1,26 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Any
 from types import NoneType
-from alib import (to_str, to_float, to_int, to_bool, to_str_none, to_int_none,
-                  xl_cell_type_gen, xl_cell_type_int, xl_cell_type_float)
+from typing import Any
 
-from helpers import _str, gen_part_uid, is_ean, is_upc
+from alib import (
+    to_bool,
+    to_float,
+    to_int,
+    to_int_none,
+    to_str,
+    to_str_none,
+    xl_cell_type_float,
+    xl_cell_type_gen,
+    xl_cell_type_int,
+)
 
-from .common import FieldSpec, OwnKey, ProductDescriptor
-from .erc_aux import ERC_NO_MIN_ORDER_CATEGORY_LIST, erc_avail_str, erc_on_stock, erc_warranty_unit, erc_on_the_way, \
-    erc_discount, erc_part_url
+from supplier_config.common import FieldSpec, ProductDescriptor
+
 
 TAG = "ERC"
+
 
 class ErcKey(StrEnum):
     vendorId = "vendorId"
@@ -64,6 +72,7 @@ class ErcKey(StrEnum):
     actions = "actions"
     isMarked = "isMarked"
 
+
 ERC_FIELDS = {
     ErcKey.vendorId: FieldSpec(ErcKey.vendorId, str, to_str, xl_cell_type_gen, "", False),
     ErcKey.vendor: FieldSpec(ErcKey.vendor, str, to_str, xl_cell_type_gen, "", False),
@@ -113,72 +122,6 @@ ERC_FIELDS = {
     ErcKey.isTransitY: FieldSpec(ErcKey.isTransitY, bool, to_bool, xl_cell_type_gen, "", False),
     ErcKey.actions: FieldSpec(ErcKey.actions, str, to_str, xl_cell_type_gen, "", False),
     ErcKey.isMarked: FieldSpec(ErcKey.isMarked, bool, to_bool, xl_cell_type_gen, "", False),
-    }
+}
 
 erc_descriptor = ProductDescriptor(ERC_FIELDS)
-
-erc_to_own = {
-    OwnKey.DistName: lambda dic: TAG,
-    OwnKey.DistCode: lambda dic: dic[ErcKey.code].strip().upper(),
-    OwnKey.ShortUID: lambda dic: gen_part_uid(dic[ErcKey.code]),
-    OwnKey.EAN: lambda dic: dic[ErcKey.ean] if is_ean(dic[ErcKey.ean]) else "",
-    OwnKey.UPC: lambda dic: dic[ErcKey.upc] if is_upc(dic[ErcKey.upc]) else "",
-    OwnKey.OnStock: erc_on_stock,
-    OwnKey.PartNum: lambda dic: dic[ErcKey.code].strip().upper(),
-    OwnKey.PartName: lambda dic: _str(dic[ErcKey.gname]),
-    OwnKey.Vendor: lambda dic: dic[ErcKey.vendor].strip(),
-    OwnKey.NetPrice: lambda dic: dic[ErcKey.sprice],
-    OwnKey.UahPrice: lambda dic: None,
-    OwnKey.NetIsUAH: lambda dic: dic[ErcKey.ddp] != 0,
-    OwnKey.RrpPrice: lambda dic: dic[ErcKey.RRP_UAH],
-    OwnKey.RrpIsUAH: lambda dic: True,
-    OwnKey.RrpCtrl: lambda dic: dic[ErcKey.monitor],
-    OwnKey.WarrTerm: lambda dic: dic[ErcKey.warr],
-    OwnKey.WarrUnit: erc_warranty_unit,
-    OwnKey.OnTheWay: erc_on_the_way,
-    OwnKey.Discount: erc_discount,
-    OwnKey.DistRate: lambda dic: 0.0,
-    OwnKey.NoMinOrd: lambda dic: (
-            dic[ErcKey.subCategoryId] in ERC_NO_MIN_ORDER_CATEGORY_LIST
-    ),
-    OwnKey.Avail: erc_avail_str,
-    OwnKey.WrHouse: lambda dic: "",
-    OwnKey.PartURL: erc_part_url,
-    OwnKey.PictUrl: lambda dic: dic[ErcKey.pic],
-    OwnKey.GroupID: lambda dic: dic[ErcKey.subCategoryId].split("."),
-    OwnKey.GroupNam: lambda dic: dic[ErcKey.subcategory],
-    OwnKey.SrcIndex: lambda dic: "",
-}
-
-
-erc_config = {
-    "name": "ERC",
-    "error": {
-        "flag_path": "$.IsError",
-        "error_value": True,
-        "message_path": "$.ResultMessages",
-        "code_path": "$.ErrorCode",
-    },
-    "cat": {
-        "kind": "items",
-        "path": "$[*]",
-    },
-    "grp": {
-        "kind": "groups",
-        "path": "$.Data[*]",
-        "transform": {
-            "kind": "split_field",
-            "id_field": "ID",
-            "separator": ".",
-            "name_field": "Name",
-            "strip_name": True,
-        },
-        # Temporary data correction. Later this should come from an external CSV.
-        "extra_rows": [
-            ["102", "13", "01", "03", "Офісні програми для дому / малого офісу"],
-        ],
-        "sort_by_code": True,
-    },
-    "source_descriptor": erc_descriptor,
-    "to_own": erc_to_own,
-}
