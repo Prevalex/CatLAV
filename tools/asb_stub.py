@@ -1,15 +1,31 @@
-#!
+from __future__ import annotations
 
 from enum import StrEnum
 from types import NoneType
 from typing import Any
 
-from supplier_config.common import FieldSpec, OwnKey, ProductDescriptor, xl_cell_type_gen, xl_cell_type_int, xl_cell_type_float, xl_cell_type_text
-from supplier_config.converters import to_str, to_float, to_int, to_bool, to_str_none, to_float_none, to_int_none, to_bool_none
-                  
-#from .asb_aux import ...
+from supplier_config.converters import (
+    to_bool,
+    to_bool_none,
+    to_float,
+    to_float_none,
+    to_int,
+    to_int_none,
+    to_str,
+    to_str_none,
+)
+
+from supplier_config.common import (
+    FieldSpec,
+    ProductDescriptor,
+    xl_cell_type_float,
+    xl_cell_type_gen,
+    xl_cell_type_int,
+)
+
 
 TAG = "ASB"
+
 
 class AsbKey(StrEnum):
     WIC = "WIC"
@@ -28,7 +44,8 @@ class AsbKey(StrEnum):
     PRODUCT_CARD = "PRODUCT_CARD"
     EAN = "EAN"
 
-ASB_FIELDS = { 
+
+ASB_FIELDS = {
     AsbKey.WIC: FieldSpec(AsbKey.WIC, str, to_str, xl_cell_type_gen, "", False),
     AsbKey.DESCRIPTION: FieldSpec(AsbKey.DESCRIPTION, str, to_str, xl_cell_type_gen, "", False),
     AsbKey.VENDOR_NAME: FieldSpec(AsbKey.VENDOR_NAME, str, to_str, xl_cell_type_gen, "", False),
@@ -44,25 +61,6 @@ ASB_FIELDS = {
     AsbKey.SMALL_IMAGE: FieldSpec(AsbKey.SMALL_IMAGE, str, to_str, xl_cell_type_gen, "", False),
     AsbKey.PRODUCT_CARD: FieldSpec(AsbKey.PRODUCT_CARD, str, to_str, xl_cell_type_gen, "", False),
     AsbKey.EAN: FieldSpec(AsbKey.EAN, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
-    }
-
-asb_descriptor = ProductDescriptor(ASB_FIELDS)
-
-asb_to_own = {}
-
-erc_config = {
-    "name": "ASB",
-    "error": {},
-    "cat": {
-        "kind": "",
-        "path": "",
-    },
-    "grp": {
-        "kind": "",
-        "path": "",
-        "transform": {},
-    },
-    "source_descriptor": asb_descriptor,
-    "to_own": asb_to_own,
 }
 
+asb_descriptor = ProductDescriptor(ASB_FIELDS)

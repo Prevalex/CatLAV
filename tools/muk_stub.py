@@ -1,15 +1,31 @@
-#!
+from __future__ import annotations
 
 from enum import StrEnum
 from types import NoneType
 from typing import Any
 
-from supplier_config.common import FieldSpec, OwnKey, ProductDescriptor, xl_cell_type_gen, xl_cell_type_int, xl_cell_type_float, xl_cell_type_text
-from supplier_config.converters import to_str, to_float, to_int, to_bool, to_str_none, to_float_none, to_int_none, to_bool_none
-                  
-#from .muk_aux import ...
+from supplier_config.converters import (
+    to_bool,
+    to_bool_none,
+    to_float,
+    to_float_none,
+    to_int,
+    to_int_none,
+    to_str,
+    to_str_none,
+)
+
+from supplier_config.common import (
+    FieldSpec,
+    ProductDescriptor,
+    xl_cell_type_float,
+    xl_cell_type_gen,
+    xl_cell_type_int,
+)
+
 
 TAG = "MUK"
+
 
 class MukKey(StrEnum):
     NAME = "NAME"
@@ -52,11 +68,12 @@ class MukKey(StrEnum):
     IMAG = "IMAG"
     EAN = "EAN"
 
-MUK_FIELDS = { 
+
+MUK_FIELDS = {
     MukKey.NAME: FieldSpec(MukKey.NAME, str, to_str, xl_cell_type_gen, "", False),
-    MukKey.FULL_NAME: FieldSpec(MukKey.FULL_NAME, str, to_str, xl_cell_type_gen, "", False),
+    MukKey.FULL_NAME: FieldSpec(MukKey.FULL_NAME, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
     MukKey.PART_NUMBER: FieldSpec(MukKey.PART_NUMBER, str, to_str, xl_cell_type_gen, "", False),
-    MukKey.MODEL: FieldSpec(MukKey.MODEL, str, to_str, xl_cell_type_gen, "", False),
+    MukKey.MODEL: FieldSpec(MukKey.MODEL, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
     MukKey.GUID: FieldSpec(MukKey.GUID, str, to_str, xl_cell_type_gen, "", False),
     MukKey.VENDOR: FieldSpec(MukKey.VENDOR, str, to_str, xl_cell_type_gen, "", False),
     MukKey.VENDOR_GUID: FieldSpec(MukKey.VENDOR_GUID, str, to_str, xl_cell_type_gen, "", False),
@@ -66,17 +83,17 @@ MUK_FIELDS = {
     MukKey.KOD1_GUID: FieldSpec(MukKey.KOD1_GUID, str, to_str, xl_cell_type_gen, "", False),
     MukKey.KOD2_GUID: FieldSpec(MukKey.KOD2_GUID, str, to_str, xl_cell_type_gen, "", False),
     MukKey.KOD3_GUID: FieldSpec(MukKey.KOD3_GUID, str, to_str, xl_cell_type_gen, "", False),
-    MukKey.DESCRIPTION: FieldSpec(MukKey.DESCRIPTION, str, to_str, xl_cell_type_gen, "", False),
+    MukKey.DESCRIPTION: FieldSpec(MukKey.DESCRIPTION, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
     MukKey.NAME_PREFIX: FieldSpec(MukKey.NAME_PREFIX, str, to_str, xl_cell_type_gen, "", False),
     MukKey.FULL_NAME_BUH: FieldSpec(MukKey.FULL_NAME_BUH, str, to_str, xl_cell_type_gen, "", False),
-    MukKey.TNVED: FieldSpec(MukKey.TNVED, str, to_str, xl_cell_type_gen, "", False),
-    MukKey.WARRANTY: FieldSpec(MukKey.WARRANTY, str, to_str, xl_cell_type_gen, "", False),
-    MukKey.EXPECTED: FieldSpec(MukKey.EXPECTED, bool, to_bool, xl_cell_type_gen, "", False),
-    MukKey.EXPECTED_DATE: FieldSpec(MukKey.EXPECTED_DATE, str, to_str, xl_cell_type_gen, "", False),
-    MukKey.TRANSIT: FieldSpec(MukKey.TRANSIT, bool, to_bool, xl_cell_type_gen, "", False),
-    MukKey.PRICE_CHANGE: FieldSpec(MukKey.PRICE_CHANGE, bool, to_bool, xl_cell_type_gen, "", False),
-    MukKey.ACTION: FieldSpec(MukKey.ACTION, bool, to_bool, xl_cell_type_gen, "", False),
-    MukKey.DEFECTS: FieldSpec(MukKey.DEFECTS, bool, to_bool, xl_cell_type_gen, "", False),
+    MukKey.TNVED: FieldSpec(MukKey.TNVED, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    MukKey.WARRANTY: FieldSpec(MukKey.WARRANTY, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
+    MukKey.EXPECTED: FieldSpec(MukKey.EXPECTED, int, to_int, xl_cell_type_int, "", False),
+    MukKey.EXPECTED_DATE: FieldSpec(MukKey.EXPECTED_DATE, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    MukKey.TRANSIT: FieldSpec(MukKey.TRANSIT, int, to_int, xl_cell_type_int, "", False),
+    MukKey.PRICE_CHANGE: FieldSpec(MukKey.PRICE_CHANGE, int, to_int, xl_cell_type_int, "", False),
+    MukKey.ACTION: FieldSpec(MukKey.ACTION, int, to_int, xl_cell_type_int, "", False),
+    MukKey.DEFECTS: FieldSpec(MukKey.DEFECTS, int, to_int, xl_cell_type_int, "", False),
     MukKey.PRICE_UAH: FieldSpec(MukKey.PRICE_UAH, float, to_float, xl_cell_type_float, "", False),
     MukKey.AVAILABLITYRRC: FieldSpec(MukKey.AVAILABLITYRRC, int, to_int, xl_cell_type_int, "", False),
     MukKey.PRICE_RETAIL: FieldSpec(MukKey.PRICE_RETAIL, float, to_float, xl_cell_type_float, "", False),
@@ -86,31 +103,12 @@ MUK_FIELDS = {
     MukKey.COMMENT: FieldSpec(MukKey.COMMENT, Any, None, xl_cell_type_gen, "", False),
     MukKey.STATUS: FieldSpec(MukKey.STATUS, str, to_str, xl_cell_type_gen, "", False),
     MukKey.TYPE_PRICE: FieldSpec(MukKey.TYPE_PRICE, str, to_str, xl_cell_type_gen, "", False),
-    MukKey.AVAILABLE: FieldSpec(MukKey.AVAILABLE, bool, to_bool, xl_cell_type_gen, "", False),
+    MukKey.AVAILABLE: FieldSpec(MukKey.AVAILABLE, str, to_str, xl_cell_type_gen, "", False),
     MukKey.QUANTITY: FieldSpec(MukKey.QUANTITY, str, to_str, xl_cell_type_gen, "", False),
     MukKey.QUANTITY_M: FieldSpec(MukKey.QUANTITY_M, int, to_int, xl_cell_type_int, "", False),
     MukKey.QUANTITY_K: FieldSpec(MukKey.QUANTITY_K, int, to_int, xl_cell_type_int, "", False),
     MukKey.IMAG: FieldSpec(MukKey.IMAG, Any, None, xl_cell_type_gen, "", False),
-    MukKey.EAN: FieldSpec(MukKey.EAN, str, to_str, xl_cell_type_gen, "", False),
-    }
-
-muk_descriptor = ProductDescriptor(MUK_FIELDS)
-
-muk_to_own = {}
-
-erc_config = {
-    "name": "MUK",
-    "error": {},
-    "cat": {
-        "kind": "",
-        "path": "",
-    },
-    "grp": {
-        "kind": "",
-        "path": "",
-        "transform": {},
-    },
-    "source_descriptor": muk_descriptor,
-    "to_own": muk_to_own,
+    MukKey.EAN: FieldSpec(MukKey.EAN, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
 }
 
+muk_descriptor = ProductDescriptor(MUK_FIELDS)
