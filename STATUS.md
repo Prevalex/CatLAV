@@ -20,6 +20,15 @@ Main engine:
   - `parse_response(data, rq_typ, supplier_config)`
   - `convert_products_to_own(products, source_descriptor, mapping)`
   - `parse_catalog_to_own(data, supplier_config)`
+- `local_utils.py`
+  - small local helpers formerly imported from private `alib`:
+    - `short_uid`
+    - `curr_date_stamp`
+    - `safe_url`
+    - `is_re_match_of_str`
+    - `match_dict_by_key_value`
+    - `map_dic_to_dic`
+    - `apply_cvt_dict_to_dicts`
 
 Supplier configs:
 
@@ -29,6 +38,14 @@ Supplier configs:
     - `FieldSpec`
     - `OWN_FIELDS`
     - `own_descriptor`
+- `supplier_config/converters.py`
+  - local conversion helpers used by field descriptors:
+    - `to_str`
+    - `to_int`
+    - `to_float`
+    - `to_bool`
+    - `to_any`
+    - `*_none`
 - `supplier_config/erc/`
   - ERC response parsing config
   - ERC source field descriptor
@@ -47,6 +64,7 @@ Supplier configs:
 Smoke/manual checks:
 
 - `supplier_test.py` checks parsing fixtures in `samples/`.
+- `tools/codegen.py` generates an initial supplier `schema.py` from a product-list JSON file.
 
 Documentation:
 
@@ -83,13 +101,19 @@ Conversion to own catalog:
 - MUK -> own is not implemented yet.
 - ASB -> own is not implemented yet.
 
+Internal dependencies:
+
+- Runtime code no longer imports private `alib`.
+- New generated schemas import converters from `supplier_config.converters`.
+
 ## Verification
 
 Last successful checks:
 
 ```powershell
 python supplier_test.py
-python -m py_compile supplier.py helpers.py supplier_config\__init__.py supplier_config\common.py supplier_config\erc\__init__.py supplier_config\erc\schema.py supplier_config\erc\helpers.py supplier_config\erc\mapping.py supplier_config\mti\__init__.py supplier_config\mti\schema.py supplier_config\mti\helpers.py supplier_config\mti\mapping.py supplier_config\muk.py supplier_config\asb.py supplier_test.py
+python -m py_compile supplier.py helpers.py local_utils.py supplier_config\__init__.py supplier_config\common.py supplier_config\converters.py supplier_config\erc\__init__.py supplier_config\erc\schema.py supplier_config\erc\helpers.py supplier_config\erc\mapping.py supplier_config\mti\__init__.py supplier_config\mti\schema.py supplier_config\mti\helpers.py supplier_config\mti\mapping.py supplier_config\muk.py supplier_config\asb.py supplier_test.py tools\codegen.py
+rg "from alib|import alib" .
 ```
 
 Expected `supplier_test.py` result:
@@ -113,7 +137,8 @@ All supplier parser checks passed.
 Also checked:
 
 ```powershell
-python -m py_compile supplier.py
+python tools\codegen.py --tag erc --input samples\erc.cat.in.json --output tools\_tmp_erc_schema.py --bool-fields monitor,serialControl,stock,isNewWare,isAllreadyExistWare,isNotmakingWare,isTransitU,isTransitW,isTransitY,isMarked
+python -m py_compile tools\_tmp_erc_schema.py
 ```
 
 Full-path ERC conversion is now available through:
@@ -141,6 +166,7 @@ Remaining package/runtime Python files:
 
 - `supplier.py`
 - `helpers.py`
+- `local_utils.py`
 - `supplier_config/*.py`
 - `supplier_config/erc/*.py`
 - `supplier_config/mti/*.py`
@@ -149,6 +175,8 @@ Remaining dev/check files:
 
 - `supplier_test.py`
 - `samples/`
+- `tools/codegen.py`
+- `tools/*_stub.py`
 
 ## Public API
 
@@ -160,13 +188,15 @@ Export/use these functions from `supplier.py`:
 
 ## User TODO
 
-Create source field descriptors and own-catalog mapping tables for the two
-remaining suppliers:
+Create source field descriptors and own-catalog mapping tables for the two remaining suppliers:
 
 - MUK
 - ASB
 
-For each supplier, add a config package like `supplier_config/erc/` and `supplier_config/mti/`:
+For each supplier, add a config package like `supplier_config/erc/` and `supplier_config/mti/`.
+`tools/codegen.py` can generate the first `schema.py` from product-list JSON.
+
+Each supplier package should contain:
 
 - supplier key enum, for example `MtiKey`;
 - source field descriptor, for example `MTI_FIELDS`;
@@ -179,4 +209,6 @@ For each supplier, add a config package like `supplier_config/erc/` and `supplie
 - Implement MUK -> own mapping.
 - Implement ASB -> own mapping.
 - Add full-path tests for each supplier once its mapping exists.
+- Consider moving MUK and ASB from flat modules to package layout even before mappings, if consistency becomes more valuable than minimal file count.
+- Consider adding focused unit tests for `supplier_config/converters.py`, `local_utils.py`, and `tools/codegen.py`.
 - Later: move hardcoded correction rows such as ERC `extra_rows` to external CSV.
