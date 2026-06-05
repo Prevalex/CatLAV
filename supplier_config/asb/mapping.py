@@ -4,7 +4,7 @@ from helpers import _str, gen_part_uid, is_ean, is_upc
 
 from supplier_config.common import OwnKey
 
-from .helpers import ASB_NO_MIN_ORDER_CATEGORY_LIST, ASB_ON_STOCK
+from .helpers import ASB_NO_MIN_ORDER_CATEGORY_LIST, ASB_ON_STOCK, add_space_before_quote
 
 from .schema import TAG, AsbKey
 #
@@ -20,7 +20,7 @@ asb_to_own = {
     OwnKey.PartNum: lambda dic: dic[AsbKey.WIC],
 
     # Меняем записи вида 14.1"(1366*768) на 14.1" (1366*768)
-    OwnKey.PartName: lambda dic: re.sub(r'(\")\(', (lambda m: m.group(1) + ' ('), _str(dic[AsbKey.DESCRIPTION])),
+    OwnKey.PartName: add_space_before_quote,
 
     OwnKey.Vendor: lambda dic: dic[AsbKey.VENDOR_NAME].strip(), #.split(maxsplit=1)[0],
     OwnKey.NetPrice: lambda dic: float(dic[AsbKey.MY_PRICE]) if dic[AsbKey.MY_PRICE] else 0.0,
