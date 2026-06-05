@@ -1,4 +1,4 @@
-"""Small smoke test for supplier.parse_response()."""
+"""Small smoke tests for supplier parsing and own-catalog conversion."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from supplier import SupplierParseError, parse_response
+from supplier import SupplierParseError, parse_catalog_to_own, parse_response
 from supplier_config import supplier_configs
 
 SAMPLE_DIR = Path(r'samples')
@@ -27,6 +27,8 @@ ERROR_CASES = [
     ("mti", "cat", "mti.err.in.json"),
     ("muk", "cat", "muk.err.in.json"),
 ]
+
+CONVERSION_CASES = ["erc", "mti", "muk", "asb"]
 
 
 def _remove_trailing_commas(text: str) -> str:
@@ -121,9 +123,27 @@ def run_error_cases() -> int:
     return failures
 
 
+def run_conversion_cases() -> int:
+    failures = 0
+
+    for supplier_name in CONVERSION_CASES:
+        config = supplier_configs[supplier_name]
+        data = load_json_file(SAMPLE_DIR / Path(f"{supplier_name}.cat.in.json"))
+        products = parse_catalog_to_own(data, config)
+
+        if products:
+            print(f"{supplier_name}.own: OK ({len(products)})")
+        else:
+            failures += 1
+            print(f"{supplier_name}.own: FAIL no converted products")
+
+    return failures
+
+
 def main() -> int:
     failures = run_parse_cases()
     failures += run_error_cases()
+    failures += run_conversion_cases()
 
     if failures:
         print(f"Failures: {failures}")

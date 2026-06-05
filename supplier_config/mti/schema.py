@@ -89,7 +89,7 @@ MTI_FIELDS = {
     ),
     MtiKey.brand: FieldSpec(MtiKey.brand, str, to_str, xl_cell_type_gen, "", False),
     MtiKey.reserved: FieldSpec(
-        MtiKey.reserved, bool, to_bool, xl_cell_type_gen, "", False
+        MtiKey.reserved, int, to_int, xl_cell_type_int, "", False
     ),
     MtiKey.guarantee: FieldSpec(
         MtiKey.guarantee, int, to_int, xl_cell_type_int, "", False

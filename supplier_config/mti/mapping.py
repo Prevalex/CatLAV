@@ -5,19 +5,19 @@ from helpers import _str, gen_part_uid, is_ean, is_upc
 from supplier_config.common import OwnKey
 from supplier_config.converters import to_bool
 
-from .helpers import _mti_n, MTI_NO_MIN_ORDER_CATEGORY_LIST, MTI_NOTEBOOK_CAT
+from .helpers import _mti_n, mti_avail_str, MTI_NO_MIN_ORDER_CATEGORY_LIST, MTI_NOTEBOOK_CAT
 from .schema import TAG, MtiKey
 
 
 mti_to_own = {
     OwnKey.DistName: lambda dic: TAG,
-    OwnKey.DistCode: lambda dic: dic[MtiKey.mticode].strip(),
+    OwnKey.DistCode: lambda dic: str(dic[MtiKey.mticode]).strip(),
     OwnKey.ShortUID: lambda dic: gen_part_uid(
         dic[MtiKey.mticode], dic[MtiKey.variants]
     ),
     OwnKey.EAN: lambda dic: dic[MtiKey.barcode] if is_ean(dic[MtiKey.barcode]) else "",
     OwnKey.UPC: lambda dic: dic[MtiKey.barcode] if is_upc(dic[MtiKey.barcode]) else "",
-    OwnKey.OnStock: lambda dic: True if (dic[MtiKey.store] != "0") else False,
+    OwnKey.OnStock: lambda dic: dic[MtiKey.store] != "0",
     OwnKey.PartNum: lambda dic: (
         dic[MtiKey.partnum].strip().upper()
         if dic[MtiKey.partnum]
@@ -40,18 +40,10 @@ mti_to_own = {
     OwnKey.WarrTerm: lambda dic: dic[MtiKey.guarantee],
     OwnKey.WarrUnit: lambda dic: "M",
     OwnKey.OnTheWay: lambda dic: False,
-    OwnKey.Discount: lambda dic: True if MtiKey.variants else False,
-    OwnKey.DistRate: lambda dic: 00.0000,
-    OwnKey.NoMinOrd: lambda dic: (
-        True
-        if (dic[MtiKey.productgroup_id] in MTI_NO_MIN_ORDER_CATEGORY_LIST)
-        else False
-    ),
-    # OwnKey.stock_id: lambda dic: 0,
-    OwnKey.Avail: lambda dic: (
-        dic[MtiKey.store]
-        + (("; R:" + dic[MtiKey.reserved]) if dic[MtiKey.reserved] != "0" else "")
-    ),
+    OwnKey.Discount: lambda dic: bool(dic[MtiKey.variants]),
+    OwnKey.DistRate: lambda dic: 0.0,
+    OwnKey.NoMinOrd: lambda dic: dic[MtiKey.productgroup_id] in MTI_NO_MIN_ORDER_CATEGORY_LIST,
+    OwnKey.Avail: mti_avail_str,
     OwnKey.WrHouse: lambda dic: "",
     OwnKey.PartURL: lambda dic: "https://url",
     OwnKey.PictUrl: lambda dic: "https://url",

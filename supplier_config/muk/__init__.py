@@ -21,6 +21,8 @@ muk_config = {
             "children_field": "KOD2",
         },
     },
+    "source_descriptor": muk_descriptor,
+    "to_own": muk_to_own,
 }
 
 

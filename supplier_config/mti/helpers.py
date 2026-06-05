@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import re
+from typing import Any, Mapping
 
 from local_utils import is_re_match_of_str
+
+from .schema import MtiKey
 
 
 MTI_NOTEBOOK_SCREEN_PATTERN = re.compile(r"[\w\s]*ноутбук ([\d.]+)")
 MTI_AMD_R_PATTERN = re.compile(r"(/R\d+ \d+)")
-MTI_NOTEBOOK_CAT = "101"
-MTI_NO_MIN_ORDER_CATEGORY_LIST = []
+MTI_NOTEBOOK_CAT = 101
+MTI_NO_MIN_ORDER_CATEGORY_LIST: set[int] = set()
 
 
 def _mti_n(part_name: str):
@@ -30,3 +33,11 @@ def _mti_n(part_name: str):
         if "/R" in part_name:
             part_name = re.sub(MTI_AMD_R_PATTERN, _amdr, part_name)
     return part_name
+
+
+def mti_avail_str(dic: Mapping[Any, Any]) -> str:
+    availability = dic[MtiKey.store]
+    reserved = dic[MtiKey.reserved]
+    if reserved > 0:
+        availability += f"; R:{reserved}"
+    return availability

@@ -47,8 +47,8 @@ One supplier should normally have one public config package:
 ```text
 supplier_config/erc/
 supplier_config/mti/
-supplier_config/muk.py
-supplier_config/asb.py
+supplier_config/muk/
+supplier_config/asb/
 ```
 
 Supplier packages use this layout:

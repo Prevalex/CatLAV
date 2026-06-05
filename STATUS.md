@@ -1,6 +1,6 @@
 # Status
 
-Date: 2026-06-03
+Date: 2026-06-05
 
 ## Goal
 
@@ -54,10 +54,14 @@ Supplier configs:
   - MTI response parsing config
   - MTI source field descriptor
   - MTI -> own mapping
-- `supplier_config/muk.py`
-  - MUK response parsing config only
-- `supplier_config/asb.py`
-  - ASB response parsing config only
+- `supplier_config/muk/`
+  - MUK response parsing config
+  - MUK source field descriptor
+  - MUK -> own mapping
+- `supplier_config/asb/`
+  - ASB response parsing config
+  - ASB source field descriptor
+  - ASB -> own mapping
 - `supplier_config/__init__.py`
   - registry: `supplier_configs`
 
@@ -98,8 +102,8 @@ Conversion to own catalog:
 
 - ERC -> own is implemented in `supplier_config/erc/`.
 - MTI -> own is implemented in `supplier_config/mti/`.
-- MUK -> own is not implemented yet.
-- ASB -> own is not implemented yet.
+- MUK -> own is implemented in `supplier_config/muk/`.
+- ASB -> own is implemented in `supplier_config/asb/`.
 
 Internal dependencies:
 
@@ -112,7 +116,7 @@ Last successful checks:
 
 ```powershell
 python supplier_test.py
-python -m py_compile supplier.py helpers.py local_utils.py supplier_config\__init__.py supplier_config\common.py supplier_config\converters.py supplier_config\erc\__init__.py supplier_config\erc\schema.py supplier_config\erc\helpers.py supplier_config\erc\mapping.py supplier_config\mti\__init__.py supplier_config\mti\schema.py supplier_config\mti\helpers.py supplier_config\mti\mapping.py supplier_config\muk.py supplier_config\asb.py supplier_test.py tools\codegen.py
+python -m py_compile supplier.py helpers.py local_utils.py supplier_config\__init__.py supplier_config\common.py supplier_config\converters.py supplier_config\erc\__init__.py supplier_config\erc\schema.py supplier_config\erc\helpers.py supplier_config\erc\mapping.py supplier_config\mti\__init__.py supplier_config\mti\schema.py supplier_config\mti\helpers.py supplier_config\mti\mapping.py supplier_config\muk\__init__.py supplier_config\muk\schema.py supplier_config\muk\helpers.py supplier_config\muk\mapping.py supplier_config\asb\__init__.py supplier_config\asb\schema.py supplier_config\asb\helpers.py supplier_config\asb\mapping.py supplier_test.py tools\codegen.py
 rg "from alib|import alib" .
 ```
 
@@ -131,6 +135,10 @@ erc.err: OK (ERC: Ответ: "Користувача не знайдено, IP:
 mti.err: OK (MTI: Ответ: "Неверная цифровая подпись"
   Код ответа: 3)
 muk.err: OK (MUK: Ответ: "В доступе отказано. Пользователь не найден или заблокирован.")
+erc.own: OK (10)
+mti.own: OK (10)
+muk.own: OK (10)
+asb.own: OK (10)
 All supplier parser checks passed.
 ```
 
@@ -170,6 +178,8 @@ Remaining package/runtime Python files:
 - `supplier_config/*.py`
 - `supplier_config/erc/*.py`
 - `supplier_config/mti/*.py`
+- `supplier_config/muk/*.py`
+- `supplier_config/asb/*.py`
 
 Remaining dev/check files:
 
@@ -186,29 +196,8 @@ Export/use these functions from `supplier.py`:
 - `convert_products_to_own(products, source_descriptor, mapping)`
 - `parse_catalog_to_own(data, supplier_config)`
 
-## User TODO
-
-Create source field descriptors and own-catalog mapping tables for the two remaining suppliers:
-
-- MUK
-- ASB
-
-For each supplier, add a config package like `supplier_config/erc/` and `supplier_config/mti/`.
-`tools/codegen.py` can generate the first `schema.py` from product-list JSON.
-
-Each supplier package should contain:
-
-- supplier key enum, for example `MtiKey`;
-- source field descriptor, for example `MTI_FIELDS`;
-- descriptor instance, for example `mti_descriptor`;
-- mapping table, for example `mti_to_own`;
-- add `"source_descriptor"` and `"to_own"` to `<supplier>_config`.
-
 ## Likely Next Steps
 
-- Implement MUK -> own mapping.
-- Implement ASB -> own mapping.
-- Add full-path tests for each supplier once its mapping exists.
-- Consider moving MUK and ASB from flat modules to package layout even before mappings, if consistency becomes more valuable than minimal file count.
+- Add expected-output fixtures for own-catalog conversion if the mapping behavior stabilizes.
 - Consider adding focused unit tests for `supplier_config/converters.py`, `local_utils.py`, and `tools/codegen.py`.
 - Later: move hardcoded correction rows such as ERC `extra_rows` to external CSV.
