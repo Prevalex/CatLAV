@@ -1,7 +1,7 @@
-from .asb import asb_config
+from .muk import muk_config
 from .erc import erc_config
 from .mti import mti_config
-from .muk import muk_config
+from .asb import asb_config
 
 
 supplier_configs = {

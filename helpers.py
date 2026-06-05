@@ -7,7 +7,7 @@ from typing import Any
 from local_utils import curr_date_stamp, short_uid
 
 UID_LEN = 10
-
+GROUP_PATH_SEPARATOR = ' | '
 
 def sort_cat_pattern(filename: str|os.PathLike) -> str:
     """

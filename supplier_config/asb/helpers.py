@@ -1,0 +1,9 @@
+import re
+from helpers import _str
+from .schema import AsbKey
+
+ASB_NO_MIN_ORDER_CATEGORY_LIST = []
+ASB_ON_STOCK = ['достаточно', 'мало']
+
+def add_spaces(dic):
+    return  re.sub(r'(\")\(', (lambda m: m.group(1) + ' ('), _str(dic[AsbKey.DESCRIPTION]))
