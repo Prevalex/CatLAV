@@ -110,6 +110,8 @@ Internal dependencies:
 - Runtime code no longer imports private `alib`.
 - New generated schemas import converters from `supplier_config.converters`.
 - New generated supplier packages use lowercase tags and create `__init__.py`, `schema.py`, and `mapping.py`.
+- Supplier packages use the same internal public names:
+  `SupplierKey`, `SUPPLIER_FIELDS`, `supplier_descriptor`, `supplier_to_own`, and `supplier_config`.
 
 ## Verification
 
@@ -131,11 +133,11 @@ mti.grp: OK (382)
 muk.cat: OK (10)
 muk.grp: OK (138)
 asb.cat: OK (10)
-erc.err: OK (ERC: Ответ: "Користувача не знайдено, IP:176.241.129.19"
+erc.err: OK (erc: Ответ: "Користувача не знайдено, IP:176.241.129.19"
   Код ответа: 104)
-mti.err: OK (MTI: Ответ: "Неверная цифровая подпись"
+mti.err: OK (mti: Ответ: "Неверная цифровая подпись"
   Код ответа: 3)
-muk.err: OK (MUK: Ответ: "В доступе отказано. Пользователь не найден или заблокирован.")
+muk.err: OK (muk: Ответ: "В доступе отказано. Пользователь не найден или заблокирован.")
 erc.own: OK (10)
 mti.own: OK (10)
 muk.own: OK (10)
@@ -154,9 +156,9 @@ Full-path ERC conversion is now available through:
 
 ```python
 from supplier import parse_catalog_to_own
-from supplier_config import erc_config
+from supplier_config import erc
 
-own_products = parse_catalog_to_own(data, erc_config)
+own_products = parse_catalog_to_own(data, erc.supplier_config)
 ```
 
 The output uses own-catalog keys such as `DistName`, `PartNum`, `PartURL`.

@@ -22,10 +22,10 @@ from supplier_config.common import (
 )
 
 
-TAG = "ERC"
+TAG = "erc"
 
 
-class ErcKey(StrEnum):
+class SupplierKey(StrEnum):
     vendorId = "vendorId"
     vendor = "vendor"
     categoryId = "categoryId"
@@ -76,55 +76,55 @@ class ErcKey(StrEnum):
     isMarked = "isMarked"
 
 
-ERC_FIELDS = {
-    ErcKey.vendorId: FieldSpec(ErcKey.vendorId, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.vendor: FieldSpec(ErcKey.vendor, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.categoryId: FieldSpec(ErcKey.categoryId, int, to_int, xl_cell_type_int, "", False),
-    ErcKey.category: FieldSpec(ErcKey.category, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.subCategoryId: FieldSpec(ErcKey.subCategoryId, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.subcategory: FieldSpec(ErcKey.subcategory, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.code: FieldSpec(ErcKey.code, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.gname: FieldSpec(ErcKey.gname, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.sprice: FieldSpec(ErcKey.sprice, float, to_float, xl_cell_type_float, "", False),
-    ErcKey.promoRIC: FieldSpec(ErcKey.promoRIC, float, to_float, xl_cell_type_float, "", False),
-    ErcKey.datefrom: FieldSpec(ErcKey.datefrom, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
-    ErcKey.dateto: FieldSpec(ErcKey.dateto, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
-    ErcKey.ddp: FieldSpec(ErcKey.ddp, int, to_int, xl_cell_type_int, "", False),
-    ErcKey.vat: FieldSpec(ErcKey.vat, float, to_float, xl_cell_type_float, "", False),
-    ErcKey.pic: FieldSpec(ErcKey.pic, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.ean: FieldSpec(ErcKey.ean, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.bar: FieldSpec(ErcKey.bar, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.upc: FieldSpec(ErcKey.upc, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.declar: FieldSpec(ErcKey.declar, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
-    ErcKey.tnvd: FieldSpec(ErcKey.tnvd, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.cert: FieldSpec(ErcKey.cert, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
-    ErcKey.warr: FieldSpec(ErcKey.warr, int, to_int, xl_cell_type_int, "", False),
-    ErcKey.warrunit: FieldSpec(ErcKey.warrunit, int, to_int, xl_cell_type_int, "", False),
-    ErcKey.addwarrN: FieldSpec(ErcKey.addwarrN, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
-    ErcKey.addwarrU: FieldSpec(ErcKey.addwarrU, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.addwarrT: FieldSpec(ErcKey.addwarrT, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
-    ErcKey.width: FieldSpec(ErcKey.width, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
-    ErcKey.height: FieldSpec(ErcKey.height, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
-    ErcKey.depth: FieldSpec(ErcKey.depth, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
-    ErcKey.weight: FieldSpec(ErcKey.weight, float, to_float, xl_cell_type_float, "", False),
-    ErcKey.volume: FieldSpec(ErcKey.volume, float, to_float, xl_cell_type_float, "", False),
-    ErcKey.RRP_UAH: FieldSpec(ErcKey.RRP_UAH, float, to_float, xl_cell_type_float, "", False),
-    ErcKey.monitor: FieldSpec(ErcKey.monitor, bool, to_bool, xl_cell_type_gen, "", False),
-    ErcKey.serialControl: FieldSpec(ErcKey.serialControl, bool, to_bool, xl_cell_type_gen, "", False),
-    ErcKey.isaction: FieldSpec(ErcKey.isaction, int, to_int, xl_cell_type_int, "", False),
-    ErcKey.country: FieldSpec(ErcKey.country, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.whs: FieldSpec(ErcKey.whs, Any, None, xl_cell_type_gen, "", False),
-    ErcKey.stock: FieldSpec(ErcKey.stock, bool, to_bool, xl_cell_type_gen, "", False),
-    ErcKey.reserve: FieldSpec(ErcKey.reserve, int, to_int, xl_cell_type_int, "", False),
-    ErcKey.quantityinbox: FieldSpec(ErcKey.quantityinbox, int, to_int, xl_cell_type_int, "", False),
-    ErcKey.isNewWare: FieldSpec(ErcKey.isNewWare, bool, to_bool, xl_cell_type_gen, "", False),
-    ErcKey.isAllreadyExistWare: FieldSpec(ErcKey.isAllreadyExistWare, bool, to_bool, xl_cell_type_gen, "", False),
-    ErcKey.isNotmakingWare: FieldSpec(ErcKey.isNotmakingWare, bool, to_bool, xl_cell_type_gen, "", False),
-    ErcKey.isTransitU: FieldSpec(ErcKey.isTransitU, bool, to_bool, xl_cell_type_gen, "", False),
-    ErcKey.isTransitW: FieldSpec(ErcKey.isTransitW, bool, to_bool, xl_cell_type_gen, "", False),
-    ErcKey.isTransitY: FieldSpec(ErcKey.isTransitY, bool, to_bool, xl_cell_type_gen, "", False),
-    ErcKey.actions: FieldSpec(ErcKey.actions, str, to_str, xl_cell_type_gen, "", False),
-    ErcKey.isMarked: FieldSpec(ErcKey.isMarked, bool, to_bool, xl_cell_type_gen, "", False),
+SUPPLIER_FIELDS = {
+    SupplierKey.vendorId: FieldSpec(SupplierKey.vendorId, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.vendor: FieldSpec(SupplierKey.vendor, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.categoryId: FieldSpec(SupplierKey.categoryId, int, to_int, xl_cell_type_int, "", False),
+    SupplierKey.category: FieldSpec(SupplierKey.category, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.subCategoryId: FieldSpec(SupplierKey.subCategoryId, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.subcategory: FieldSpec(SupplierKey.subcategory, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.code: FieldSpec(SupplierKey.code, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.gname: FieldSpec(SupplierKey.gname, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.sprice: FieldSpec(SupplierKey.sprice, float, to_float, xl_cell_type_float, "", False),
+    SupplierKey.promoRIC: FieldSpec(SupplierKey.promoRIC, float, to_float, xl_cell_type_float, "", False),
+    SupplierKey.datefrom: FieldSpec(SupplierKey.datefrom, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    SupplierKey.dateto: FieldSpec(SupplierKey.dateto, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    SupplierKey.ddp: FieldSpec(SupplierKey.ddp, int, to_int, xl_cell_type_int, "", False),
+    SupplierKey.vat: FieldSpec(SupplierKey.vat, float, to_float, xl_cell_type_float, "", False),
+    SupplierKey.pic: FieldSpec(SupplierKey.pic, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.ean: FieldSpec(SupplierKey.ean, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.bar: FieldSpec(SupplierKey.bar, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.upc: FieldSpec(SupplierKey.upc, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.declar: FieldSpec(SupplierKey.declar, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    SupplierKey.tnvd: FieldSpec(SupplierKey.tnvd, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.cert: FieldSpec(SupplierKey.cert, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    SupplierKey.warr: FieldSpec(SupplierKey.warr, int, to_int, xl_cell_type_int, "", False),
+    SupplierKey.warrunit: FieldSpec(SupplierKey.warrunit, int, to_int, xl_cell_type_int, "", False),
+    SupplierKey.addwarrN: FieldSpec(SupplierKey.addwarrN, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
+    SupplierKey.addwarrU: FieldSpec(SupplierKey.addwarrU, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.addwarrT: FieldSpec(SupplierKey.addwarrT, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    SupplierKey.width: FieldSpec(SupplierKey.width, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
+    SupplierKey.height: FieldSpec(SupplierKey.height, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
+    SupplierKey.depth: FieldSpec(SupplierKey.depth, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
+    SupplierKey.weight: FieldSpec(SupplierKey.weight, float, to_float, xl_cell_type_float, "", False),
+    SupplierKey.volume: FieldSpec(SupplierKey.volume, float, to_float, xl_cell_type_float, "", False),
+    SupplierKey.RRP_UAH: FieldSpec(SupplierKey.RRP_UAH, float, to_float, xl_cell_type_float, "", False),
+    SupplierKey.monitor: FieldSpec(SupplierKey.monitor, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.serialControl: FieldSpec(SupplierKey.serialControl, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.isaction: FieldSpec(SupplierKey.isaction, int, to_int, xl_cell_type_int, "", False),
+    SupplierKey.country: FieldSpec(SupplierKey.country, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.whs: FieldSpec(SupplierKey.whs, Any, None, xl_cell_type_gen, "", False),
+    SupplierKey.stock: FieldSpec(SupplierKey.stock, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.reserve: FieldSpec(SupplierKey.reserve, int, to_int, xl_cell_type_int, "", False),
+    SupplierKey.quantityinbox: FieldSpec(SupplierKey.quantityinbox, int, to_int, xl_cell_type_int, "", False),
+    SupplierKey.isNewWare: FieldSpec(SupplierKey.isNewWare, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.isAllreadyExistWare: FieldSpec(SupplierKey.isAllreadyExistWare, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.isNotmakingWare: FieldSpec(SupplierKey.isNotmakingWare, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.isTransitU: FieldSpec(SupplierKey.isTransitU, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.isTransitW: FieldSpec(SupplierKey.isTransitW, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.isTransitY: FieldSpec(SupplierKey.isTransitY, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.actions: FieldSpec(SupplierKey.actions, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.isMarked: FieldSpec(SupplierKey.isMarked, bool, to_bool, xl_cell_type_gen, "", False),
 }
 
-erc_descriptor = ProductDescriptor(ERC_FIELDS)
+supplier_descriptor = ProductDescriptor(SUPPLIER_FIELDS)

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from .mapping import muk_to_own
-from .schema import MUK_FIELDS, TAG, MukKey, muk_descriptor
+from .mapping import supplier_to_own
+from .schema import SUPPLIER_FIELDS, TAG, SupplierKey, supplier_descriptor
 
-muk_config = {
-    "name": "MUK",
+
+supplier_config = {
+    "name": TAG,
     "error": {
         "message_list_path": "$[*]",
     },
@@ -21,20 +22,16 @@ muk_config = {
             "children_field": "KOD2",
         },
     },
-    "source_descriptor": muk_descriptor,
-    "to_own": muk_to_own,
+    "source_descriptor": supplier_descriptor,
+    "to_own": supplier_to_own,
 }
 
 
-supplier_config = muk_config
-
-
 __all__ = [
-    "MUK_FIELDS",
-    "MukKey",
+    "SUPPLIER_FIELDS",
+    "SupplierKey",
     "TAG",
-    "muk_config",
-    "muk_descriptor",
-    "muk_to_own",
+    "supplier_descriptor",
+    "supplier_to_own",
     "supplier_config",
 ]

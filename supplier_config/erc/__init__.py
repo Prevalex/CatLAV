@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from .mapping import erc_to_own
-from .schema import ERC_FIELDS, TAG, ErcKey, erc_descriptor
+from .mapping import supplier_to_own
+from .schema import SUPPLIER_FIELDS, TAG, SupplierKey, supplier_descriptor
 
 
-erc_config = {
-    "name": "ERC",
+supplier_config = {
+    "name": TAG,
     "error": {
         "flag_path": "$.IsError",
         "error_value": True,
@@ -32,20 +32,16 @@ erc_config = {
         ],
         "sort_by_code": True,
     },
-    "source_descriptor": erc_descriptor,
-    "to_own": erc_to_own,
+    "source_descriptor": supplier_descriptor,
+    "to_own": supplier_to_own,
 }
 
 
-supplier_config = erc_config
-
-
 __all__ = [
-    "ERC_FIELDS",
-    "ErcKey",
+    "SUPPLIER_FIELDS",
+    "SupplierKey",
     "TAG",
-    "erc_config",
-    "erc_descriptor",
-    "erc_to_own",
+    "supplier_descriptor",
+    "supplier_to_own",
     "supplier_config",
 ]

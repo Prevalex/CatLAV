@@ -13,38 +13,38 @@ from .helpers import (
     erc_part_url,
     erc_warranty_unit,
 )
-from .schema import TAG, ErcKey
+from .schema import TAG, SupplierKey
 
 
-erc_to_own = {
+supplier_to_own = {
     OwnKey.DistName: lambda dic: TAG,
-    OwnKey.DistCode: lambda dic: dic[ErcKey.code].strip().upper(),
-    OwnKey.ShortUID: lambda dic: gen_part_uid(dic[ErcKey.code]),
-    OwnKey.EAN: lambda dic: dic[ErcKey.ean] if is_ean(dic[ErcKey.ean]) else "",
-    OwnKey.UPC: lambda dic: dic[ErcKey.upc] if is_upc(dic[ErcKey.upc]) else "",
+    OwnKey.DistCode: lambda dic: dic[SupplierKey.code].strip().upper(),
+    OwnKey.ShortUID: lambda dic: gen_part_uid(dic[SupplierKey.code]),
+    OwnKey.EAN: lambda dic: dic[SupplierKey.ean] if is_ean(dic[SupplierKey.ean]) else "",
+    OwnKey.UPC: lambda dic: dic[SupplierKey.upc] if is_upc(dic[SupplierKey.upc]) else "",
     OwnKey.OnStock: erc_on_stock,
-    OwnKey.PartNum: lambda dic: dic[ErcKey.code].strip().upper(),
-    OwnKey.PartName: lambda dic: _str(dic[ErcKey.gname]),
-    OwnKey.Vendor: lambda dic: dic[ErcKey.vendor].strip(),
-    OwnKey.NetPrice: lambda dic: dic[ErcKey.sprice],
+    OwnKey.PartNum: lambda dic: dic[SupplierKey.code].strip().upper(),
+    OwnKey.PartName: lambda dic: _str(dic[SupplierKey.gname]),
+    OwnKey.Vendor: lambda dic: dic[SupplierKey.vendor].strip(),
+    OwnKey.NetPrice: lambda dic: dic[SupplierKey.sprice],
     OwnKey.UahPrice: lambda dic: None,
-    OwnKey.NetIsUAH: lambda dic: dic[ErcKey.ddp] != 0,
-    OwnKey.RrpPrice: lambda dic: dic[ErcKey.RRP_UAH],
+    OwnKey.NetIsUAH: lambda dic: dic[SupplierKey.ddp] != 0,
+    OwnKey.RrpPrice: lambda dic: dic[SupplierKey.RRP_UAH],
     OwnKey.RrpIsUAH: lambda dic: True,
-    OwnKey.RrpCtrl: lambda dic: dic[ErcKey.monitor],
-    OwnKey.WarrTerm: lambda dic: dic[ErcKey.warr],
+    OwnKey.RrpCtrl: lambda dic: dic[SupplierKey.monitor],
+    OwnKey.WarrTerm: lambda dic: dic[SupplierKey.warr],
     OwnKey.WarrUnit: erc_warranty_unit,
     OwnKey.OnTheWay: erc_on_the_way,
     OwnKey.Discount: erc_discount,
     OwnKey.DistRate: lambda dic: 0.0,
     OwnKey.NoMinOrd: lambda dic: (
-        dic[ErcKey.subCategoryId] in ERC_NO_MIN_ORDER_CATEGORY_LIST
+        dic[SupplierKey.subCategoryId] in ERC_NO_MIN_ORDER_CATEGORY_LIST
     ),
     OwnKey.Avail: erc_avail_str,
     OwnKey.WrHouse: lambda dic: "",
     OwnKey.PartURL: erc_part_url,
-    OwnKey.PictUrl: lambda dic: dic[ErcKey.pic],
-    OwnKey.GroupID: lambda dic: dic[ErcKey.subCategoryId].split("."),
-    OwnKey.GroupNam: lambda dic: dic[ErcKey.subcategory],
+    OwnKey.PictUrl: lambda dic: dic[SupplierKey.pic],
+    OwnKey.GroupID: lambda dic: dic[SupplierKey.subCategoryId].split("."),
+    OwnKey.GroupNam: lambda dic: dic[SupplierKey.subcategory],
     OwnKey.SrcIndex: lambda dic: "",
 }

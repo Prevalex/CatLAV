@@ -22,10 +22,10 @@ from supplier_config.common import (
 )
 
 
-TAG = "MTI"
+TAG = "mti"
 
 
-class MtiKey(StrEnum):
+class SupplierKey(StrEnum):
     esd_return_type = "esd_return_type"
     variants = "variants"
     productgroup_id = "productgroup_id"
@@ -58,77 +58,77 @@ class MtiKey(StrEnum):
     volume = "volume"
 
 
-MTI_FIELDS = {
-    MtiKey.esd_return_type: FieldSpec(
-        MtiKey.esd_return_type, Any, None, xl_cell_type_gen, "", False
+SUPPLIER_FIELDS = {
+    SupplierKey.esd_return_type: FieldSpec(
+        SupplierKey.esd_return_type, Any, None, xl_cell_type_gen, "", False
     ),
-    MtiKey.variants: FieldSpec(
-        MtiKey.variants, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
+    SupplierKey.variants: FieldSpec(
+        SupplierKey.variants, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
     ),
-    MtiKey.productgroup_id: FieldSpec(
-        MtiKey.productgroup_id, int, to_int, xl_cell_type_int, "", False
+    SupplierKey.productgroup_id: FieldSpec(
+        SupplierKey.productgroup_id, int, to_int, xl_cell_type_int, "", False
     ),
-    MtiKey.mticode: FieldSpec(MtiKey.mticode, int, to_int, xl_cell_type_int, "", False),
-    MtiKey.idsupplier: FieldSpec(
-        MtiKey.idsupplier, int, to_int, xl_cell_type_int, "", False
+    SupplierKey.mticode: FieldSpec(SupplierKey.mticode, int, to_int, xl_cell_type_int, "", False),
+    SupplierKey.idsupplier: FieldSpec(
+        SupplierKey.idsupplier, int, to_int, xl_cell_type_int, "", False
     ),
-    MtiKey.model: FieldSpec(
-        MtiKey.model, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
+    SupplierKey.model: FieldSpec(
+        SupplierKey.model, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
     ),
-    MtiKey.prodname: FieldSpec(
-        MtiKey.prodname, str, to_str, xl_cell_type_gen, "", False
+    SupplierKey.prodname: FieldSpec(
+        SupplierKey.prodname, str, to_str, xl_cell_type_gen, "", False
     ),
-    MtiKey.prodname_invoice: FieldSpec(
-        MtiKey.prodname_invoice, str, to_str, xl_cell_type_gen, "", False
+    SupplierKey.prodname_invoice: FieldSpec(
+        SupplierKey.prodname_invoice, str, to_str, xl_cell_type_gen, "", False
     ),
-    MtiKey.partnum: FieldSpec(
-        MtiKey.partnum, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
+    SupplierKey.partnum: FieldSpec(
+        SupplierKey.partnum, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
     ),
-    MtiKey.partno: FieldSpec(
-        MtiKey.partno, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
+    SupplierKey.partno: FieldSpec(
+        SupplierKey.partno, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
     ),
-    MtiKey.brand: FieldSpec(MtiKey.brand, str, to_str, xl_cell_type_gen, "", False),
-    MtiKey.reserved: FieldSpec(
-        MtiKey.reserved, int, to_int, xl_cell_type_int, "", False
+    SupplierKey.brand: FieldSpec(SupplierKey.brand, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.reserved: FieldSpec(
+        SupplierKey.reserved, int, to_int, xl_cell_type_int, "", False
     ),
-    MtiKey.guarantee: FieldSpec(
-        MtiKey.guarantee, int, to_int, xl_cell_type_int, "", False
+    SupplierKey.guarantee: FieldSpec(
+        SupplierKey.guarantee, int, to_int, xl_cell_type_int, "", False
     ),
-    MtiKey.price_usd: FieldSpec(
-        MtiKey.price_usd, Any, None, xl_cell_type_gen, "", False
+    SupplierKey.price_usd: FieldSpec(
+        SupplierKey.price_usd, Any, None, xl_cell_type_gen, "", False
     ),
-    MtiKey.price_uah: FieldSpec(
-        MtiKey.price_uah, float, to_float, xl_cell_type_float, "", False
+    SupplierKey.price_uah: FieldSpec(
+        SupplierKey.price_uah, float, to_float, xl_cell_type_float, "", False
     ),
-    MtiKey.price_uah_fdp: FieldSpec(
-        MtiKey.price_uah_fdp, float, to_float, xl_cell_type_float, "", False
+    SupplierKey.price_uah_fdp: FieldSpec(
+        SupplierKey.price_uah_fdp, float, to_float, xl_cell_type_float, "", False
     ),
-    MtiKey.price_uah_order: FieldSpec(
-        MtiKey.price_uah_order, float, to_float, xl_cell_type_float, "", False
+    SupplierKey.price_uah_order: FieldSpec(
+        SupplierKey.price_uah_order, float, to_float, xl_cell_type_float, "", False
     ),
-    MtiKey.purchase: FieldSpec(
-        MtiKey.purchase, str, to_str, xl_cell_type_gen, "", False
+    SupplierKey.purchase: FieldSpec(
+        SupplierKey.purchase, str, to_str, xl_cell_type_gen, "", False
     ),
-    MtiKey.rrp: FieldSpec(MtiKey.rrp, float, to_float, xl_cell_type_float, "", False),
-    MtiKey.rrp_control: FieldSpec(
-        MtiKey.rrp_control, bool, to_bool, xl_cell_type_gen, "", False
+    SupplierKey.rrp: FieldSpec(SupplierKey.rrp, float, to_float, xl_cell_type_float, "", False),
+    SupplierKey.rrp_control: FieldSpec(
+        SupplierKey.rrp_control, bool, to_bool, xl_cell_type_gen, "", False
     ),
-    MtiKey.tnved: FieldSpec(
-        MtiKey.tnved, (int, NoneType), to_int_none, xl_cell_type_gen, "", False
+    SupplierKey.tnved: FieldSpec(
+        SupplierKey.tnved, (int, NoneType), to_int_none, xl_cell_type_gen, "", False
     ),
-    MtiKey.barcode: FieldSpec(
-        MtiKey.barcode, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
+    SupplierKey.barcode: FieldSpec(
+        SupplierKey.barcode, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
     ),
-    MtiKey.country: FieldSpec(
-        MtiKey.country, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
+    SupplierKey.country: FieldSpec(
+        SupplierKey.country, (str, NoneType), to_str_none, xl_cell_type_gen, "", False
     ),
-    MtiKey.store: FieldSpec(MtiKey.store, str, to_str, xl_cell_type_gen, "", False),
-    MtiKey.nds: FieldSpec(MtiKey.nds, int, to_int, xl_cell_type_int, "", False),
-    MtiKey.length: FieldSpec(MtiKey.length, bool, to_bool, xl_cell_type_gen, "", False),
-    MtiKey.width: FieldSpec(MtiKey.width, bool, to_bool, xl_cell_type_gen, "", False),
-    MtiKey.height: FieldSpec(MtiKey.height, bool, to_bool, xl_cell_type_gen, "", False),
-    MtiKey.weight: FieldSpec(MtiKey.weight, bool, to_bool, xl_cell_type_gen, "", False),
-    MtiKey.volume: FieldSpec(MtiKey.volume, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.store: FieldSpec(SupplierKey.store, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.nds: FieldSpec(SupplierKey.nds, int, to_int, xl_cell_type_int, "", False),
+    SupplierKey.length: FieldSpec(SupplierKey.length, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.width: FieldSpec(SupplierKey.width, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.height: FieldSpec(SupplierKey.height, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.weight: FieldSpec(SupplierKey.weight, bool, to_bool, xl_cell_type_gen, "", False),
+    SupplierKey.volume: FieldSpec(SupplierKey.volume, bool, to_bool, xl_cell_type_gen, "", False),
 }
 
-mti_descriptor = ProductDescriptor(MTI_FIELDS)
+supplier_descriptor = ProductDescriptor(SUPPLIER_FIELDS)

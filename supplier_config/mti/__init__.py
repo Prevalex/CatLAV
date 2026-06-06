@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from .mapping import mti_to_own
-from .schema import MTI_FIELDS, TAG, MtiKey, mti_descriptor
+from .mapping import supplier_to_own
+from .schema import SUPPLIER_FIELDS, TAG, SupplierKey, supplier_descriptor
 
 
-mti_config = {
-    "name": "MTI",
+supplier_config = {
+    "name": TAG,
     "error": {
         "status_path": "$.response.status",
         "ok_value": "1",
@@ -23,20 +23,16 @@ mti_config = {
             "fields": ["@parentID", "@id", "#text"],
         },
     },
-    "source_descriptor": mti_descriptor,
-    "to_own": mti_to_own,
+    "source_descriptor": supplier_descriptor,
+    "to_own": supplier_to_own,
 }
 
 
-supplier_config = mti_config
-
-
 __all__ = [
-    "MTI_FIELDS",
-    "MtiKey",
+    "SUPPLIER_FIELDS",
+    "SupplierKey",
     "TAG",
-    "mti_config",
-    "mti_descriptor",
-    "mti_to_own",
+    "supplier_descriptor",
+    "supplier_to_own",
     "supplier_config",
 ]

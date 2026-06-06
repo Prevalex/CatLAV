@@ -20,14 +20,11 @@ supplier_config = {
     "to_own": supplier_to_own,
 }
 
-mti_config = supplier_config
-
 
 __all__ = [
     "SUPPLIER_FIELDS",
     "SupplierKey",
     "TAG",
-    "mti_config",
     "supplier_config",
     "supplier_descriptor",
     "supplier_to_own",

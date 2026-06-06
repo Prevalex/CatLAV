@@ -20,14 +20,11 @@ supplier_config = {
     "to_own": supplier_to_own,
 }
 
-erc_config = supplier_config
-
 
 __all__ = [
     "SUPPLIER_FIELDS",
     "SupplierKey",
     "TAG",
-    "erc_config",
     "supplier_config",
     "supplier_descriptor",
     "supplier_to_own",

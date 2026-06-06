@@ -5,7 +5,7 @@ from typing import Any, Mapping
 
 from local_utils import is_re_match_of_str
 
-from .schema import MtiKey
+from .schema import SupplierKey
 
 
 MTI_NOTEBOOK_SCREEN_PATTERN = re.compile(r"[\w\s]*ноутбук ([\d.]+)")
@@ -36,8 +36,8 @@ def _mti_n(part_name: str):
 
 
 def mti_avail_str(dic: Mapping[Any, Any]) -> str:
-    availability = dic[MtiKey.store]
-    reserved = dic[MtiKey.reserved]
+    availability = dic[SupplierKey.store]
+    reserved = dic[SupplierKey.reserved]
     if reserved > 0:
         availability += f"; R:{reserved}"
     return availability

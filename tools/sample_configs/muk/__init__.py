@@ -20,14 +20,11 @@ supplier_config = {
     "to_own": supplier_to_own,
 }
 
-muk_config = supplier_config
-
 
 __all__ = [
     "SUPPLIER_FIELDS",
     "SupplierKey",
     "TAG",
-    "muk_config",
     "supplier_config",
     "supplier_descriptor",
     "supplier_to_own",

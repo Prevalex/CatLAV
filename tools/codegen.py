@@ -314,7 +314,6 @@ def render_mapping() -> str:
 
 def render_init(tag: str) -> str:
     tag = normalize_tag(tag)
-    config_name = f"{tag}_config"
 
     lines = [
         "from __future__ import annotations",
@@ -339,14 +338,10 @@ def render_init(tag: str) -> str:
         "    \"to_own\": supplier_to_own,",
         "}",
         "",
-        f"{config_name} = supplier_config",
-        "",
-        "",
         "__all__ = [",
         "    \"SUPPLIER_FIELDS\",",
         "    \"SupplierKey\",",
         "    \"TAG\",",
-        f"    \"{config_name}\",",
         "    \"supplier_config\",",
         "    \"supplier_descriptor\",",
         "    \"supplier_to_own\",",

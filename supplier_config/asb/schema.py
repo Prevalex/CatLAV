@@ -22,10 +22,10 @@ from supplier_config.common import (
 )
 
 
-TAG = "ASB"
+TAG = "asb"
 
 
-class AsbKey(StrEnum):
+class SupplierKey(StrEnum):
     WIC = "WIC"
     DESCRIPTION = "DESCRIPTION"
     VENDOR_NAME = "VENDOR_NAME"
@@ -43,22 +43,22 @@ class AsbKey(StrEnum):
     EAN = "EAN"
 
 
-ASB_FIELDS = {
-    AsbKey.WIC: FieldSpec(AsbKey.WIC, str, to_str, xl_cell_type_gen, "", False),
-    AsbKey.DESCRIPTION: FieldSpec(AsbKey.DESCRIPTION, str, to_str, xl_cell_type_gen, "", False),
-    AsbKey.VENDOR_NAME: FieldSpec(AsbKey.VENDOR_NAME, str, to_str, xl_cell_type_gen, "", False),
-    AsbKey.GROUP_NAME: FieldSpec(AsbKey.GROUP_NAME, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
-    AsbKey.VPF_NAME: FieldSpec(AsbKey.VPF_NAME, Any, None, xl_cell_type_gen, "", False),
-    AsbKey.CURRENCY_CODE: FieldSpec(AsbKey.CURRENCY_CODE, str, to_str, xl_cell_type_gen, "", False),
-    AsbKey.AVAIL: FieldSpec(AsbKey.AVAIL, str, to_str, xl_cell_type_gen, "", False),
-    AsbKey.RETAIL_PRICE: FieldSpec(AsbKey.RETAIL_PRICE, (float, NoneType), to_float_none, xl_cell_type_gen, "", False),
-    AsbKey.MY_PRICE: FieldSpec(AsbKey.MY_PRICE, float, to_float, xl_cell_type_float, "", False),
-    AsbKey.WARRANTYTERM: FieldSpec(AsbKey.WARRANTYTERM, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
-    AsbKey.GROUP_ID: FieldSpec(AsbKey.GROUP_ID, int, to_int, xl_cell_type_int, "", False),
-    AsbKey.VENDOR_ID: FieldSpec(AsbKey.VENDOR_ID, int, to_int, xl_cell_type_int, "", False),
-    AsbKey.SMALL_IMAGE: FieldSpec(AsbKey.SMALL_IMAGE, str, to_str, xl_cell_type_gen, "", False),
-    AsbKey.PRODUCT_CARD: FieldSpec(AsbKey.PRODUCT_CARD, str, to_str, xl_cell_type_gen, "", False),
-    AsbKey.EAN: FieldSpec(AsbKey.EAN, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+SUPPLIER_FIELDS = {
+    SupplierKey.WIC: FieldSpec(SupplierKey.WIC, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.DESCRIPTION: FieldSpec(SupplierKey.DESCRIPTION, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.VENDOR_NAME: FieldSpec(SupplierKey.VENDOR_NAME, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.GROUP_NAME: FieldSpec(SupplierKey.GROUP_NAME, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
+    SupplierKey.VPF_NAME: FieldSpec(SupplierKey.VPF_NAME, Any, None, xl_cell_type_gen, "", False),
+    SupplierKey.CURRENCY_CODE: FieldSpec(SupplierKey.CURRENCY_CODE, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.AVAIL: FieldSpec(SupplierKey.AVAIL, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.RETAIL_PRICE: FieldSpec(SupplierKey.RETAIL_PRICE, (float, NoneType), to_float_none, xl_cell_type_gen, "", False),
+    SupplierKey.MY_PRICE: FieldSpec(SupplierKey.MY_PRICE, float, to_float, xl_cell_type_float, "", False),
+    SupplierKey.WARRANTYTERM: FieldSpec(SupplierKey.WARRANTYTERM, (int, NoneType), to_int_none, xl_cell_type_gen, "", False),
+    SupplierKey.GROUP_ID: FieldSpec(SupplierKey.GROUP_ID, int, to_int, xl_cell_type_int, "", False),
+    SupplierKey.VENDOR_ID: FieldSpec(SupplierKey.VENDOR_ID, int, to_int, xl_cell_type_int, "", False),
+    SupplierKey.SMALL_IMAGE: FieldSpec(SupplierKey.SMALL_IMAGE, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.PRODUCT_CARD: FieldSpec(SupplierKey.PRODUCT_CARD, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.EAN: FieldSpec(SupplierKey.EAN, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
 }
 
-asb_descriptor = ProductDescriptor(ASB_FIELDS)
+supplier_descriptor = ProductDescriptor(SUPPLIER_FIELDS)

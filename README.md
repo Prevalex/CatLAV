@@ -110,10 +110,10 @@ supplier_to_own = {
 
 ```python
 from .mapping import supplier_to_own
-from .schema import supplier_descriptor
+from .schema import TAG, supplier_descriptor
 
 supplier_config = {
-    "name": "SUPPLIER",
+    "name": TAG,
     "error": {...},
     "cat": {
         "kind": "items",
@@ -158,7 +158,7 @@ python tools\codegen.py --tag erc --input path\to\products.json --out supplier_c
 
 - Use `StrEnum` keys (`OwnKey.PartNum`, `SupplierKey.code`) instead of raw strings or `.key` access.
 - Keep runtime code independent from private helper libraries such as `alib`; shared conversions live in `supplier_config/converters.py`.
-- Keep simple field mappings in `*_to_own` dictionaries.
+- Keep simple field mappings in `supplier_to_own` dictionaries.
 - Move non-trivial business rules into named functions, then reference those functions from the mapping.
 - Internal supplier modules should not import their package `__init__.py`; import from sibling modules such as `.schema` and `.helpers`.
 - Use `helpers.py` rather than `aux.py`, because `AUX` is a reserved filename on Windows.

@@ -1,21 +1,18 @@
-from .muk import muk_config
-from .erc import erc_config
-from .mti import mti_config
-from .asb import asb_config
+from . import asb, erc, mti, muk
 
 
 supplier_configs = {
-    "erc": erc_config,
-    "mti": mti_config,
-    "muk": muk_config,
-    "asb": asb_config,
+    "erc": erc.supplier_config,
+    "mti": mti.supplier_config,
+    "muk": muk.supplier_config,
+    "asb": asb.supplier_config,
 }
 
 
 __all__ = [
-    "asb_config",
-    "erc_config",
-    "mti_config",
-    "muk_config",
+    "asb",
+    "erc",
+    "mti",
+    "muk",
     "supplier_configs",
 ]
