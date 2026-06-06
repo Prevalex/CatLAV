@@ -26,6 +26,9 @@ muk_config = {
 }
 
 
+supplier_config = muk_config
+
+
 __all__ = [
     "MUK_FIELDS",
     "MukKey",
@@ -33,4 +36,5 @@ __all__ = [
     "muk_config",
     "muk_descriptor",
     "muk_to_own",
+    "supplier_config",
 ]

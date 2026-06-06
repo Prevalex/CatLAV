@@ -28,6 +28,9 @@ mti_config = {
 }
 
 
+supplier_config = mti_config
+
+
 __all__ = [
     "MTI_FIELDS",
     "MtiKey",
@@ -35,4 +38,5 @@ __all__ = [
     "mti_config",
     "mti_descriptor",
     "mti_to_own",
+    "supplier_config",
 ]

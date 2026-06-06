@@ -37,6 +37,9 @@ erc_config = {
 }
 
 
+supplier_config = erc_config
+
+
 __all__ = [
     "ERC_FIELDS",
     "ErcKey",
@@ -44,4 +47,5 @@ __all__ = [
     "erc_config",
     "erc_descriptor",
     "erc_to_own",
+    "supplier_config",
 ]

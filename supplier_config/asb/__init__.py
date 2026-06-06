@@ -18,6 +18,9 @@ asb_config = {
 }
 
 
+supplier_config = asb_config
+
+
 __all__ = [
     "ASB_FIELDS",
     "AsbKey",
@@ -25,4 +28,5 @@ __all__ = [
     "asb_config",
     "asb_descriptor",
     "asb_to_own",
+    "supplier_config",
 ]

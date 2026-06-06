@@ -16,13 +16,22 @@ Example:
 
 ```python
 from supplier import parse_catalog_to_own, parse_response
-from supplier_config import erc_config
+from supplier_config import erc
 
 data = load_json_somehow(...)
 
-supplier_products = parse_response(data, "cat", erc_config)
-own_products = parse_catalog_to_own(data, erc_config)
-groups = parse_response(data, "grp", erc_config)
+supplier_products = parse_response(data, "cat", erc.supplier_config)
+own_products = parse_catalog_to_own(data, erc.supplier_config)
+groups = parse_response(data, "grp", erc.supplier_config)
+```
+
+When the supplier is chosen dynamically, use the package registry:
+
+```python
+from supplier_config import supplier_configs
+
+supplier_config = supplier_configs["erc"]
+own_products = parse_catalog_to_own(data, supplier_config)
 ```
 
 `supplier.py` is the engine. It knows how to:
@@ -66,6 +75,8 @@ The package registry is in:
 ```text
 supplier_config/__init__.py
 ```
+
+It is used when application code or tests choose a supplier by string name.
 
 ## Adding A Supplier
 
@@ -118,7 +129,7 @@ supplier_config = {
 }
 ```
 
-6. Register it in `supplier_config/__init__.py`.
+6. Register it in `supplier_config/__init__.py` if the supplier should be available by string name through `supplier_configs`.
 7. Add samples and extend `supplier_test.py`.
 
 ## Generating A Supplier Package
