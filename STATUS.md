@@ -1,6 +1,6 @@
 # Status
 
-Date: 2026-06-05
+Date: 2026-06-06
 
 ## Goal
 
@@ -68,7 +68,7 @@ Supplier configs:
 Smoke/manual checks:
 
 - `supplier_test.py` checks parsing fixtures in `samples/`.
-- `tools/codegen.py` generates an initial supplier `schema.py` from a product-list JSON file.
+- `tools/codegen.py` generates an initial supplier package from a product-list JSON file.
 
 Documentation:
 
@@ -109,6 +109,7 @@ Internal dependencies:
 
 - Runtime code no longer imports private `alib`.
 - New generated schemas import converters from `supplier_config.converters`.
+- New generated supplier packages use lowercase tags and create `__init__.py`, `schema.py`, and `mapping.py`.
 
 ## Verification
 
@@ -145,8 +146,8 @@ All supplier parser checks passed.
 Also checked:
 
 ```powershell
-python tools\codegen.py --tag erc --input samples\erc.cat.in.json --output tools\_tmp_erc_schema.py --bool-fields monitor,serialControl,stock,isNewWare,isAllreadyExistWare,isNotmakingWare,isTransitU,isTransitW,isTransitY,isMarked
-python -m py_compile tools\_tmp_erc_schema.py
+python tools\codegen.py --tag ERC --input samples\erc.cat.in.json --out tools\_tmp_codegen --bool-fields monitor,serialControl,stock,isNewWare,isAllreadyExistWare,isNotmakingWare,isTransitU,isTransitW,isTransitY,isMarked
+python -m py_compile tools\_tmp_codegen\erc\__init__.py tools\_tmp_codegen\erc\schema.py tools\_tmp_codegen\erc\mapping.py
 ```
 
 Full-path ERC conversion is now available through:

@@ -57,8 +57,8 @@ Supplier packages use this layout:
 supplier_config/<supplier>/
   __init__.py   # public config assembly and exports
   schema.py     # supplier key enum, field specs, descriptor
-  helpers.py    # supplier-specific helper functions and constants
   mapping.py    # supplier -> own-catalog mapping
+  helpers.py    # optional supplier-specific helper functions and constants
 ```
 
 The package registry is in:
@@ -121,25 +121,31 @@ supplier_config = {
 6. Register it in `supplier_config/__init__.py`.
 7. Add samples and extend `supplier_test.py`.
 
-## Generating A Schema
+## Generating A Supplier Package
 
-`tools/codegen.py` can generate the first version of `schema.py` from a JSON
-file that is already a product list, or from an object with a `prod_list` key:
+`tools/codegen.py` can generate the first version of a supplier package from a
+JSON file that is already a product list, or from an object with a `prod_list`
+key:
 
 ```powershell
-python tools\codegen.py --tag Mti --input path\to\products.json --output supplier_config\mti\schema.py
+python tools\codegen.py --tag mti --input path\to\products.json --out supplier_config
 ```
+
+The generated package is created as `supplier_config/<tag>/`. Tags are
+normalized to lowercase, so `--tag MTI`, `--tag Mti`, and `--tag mti` all create
+`supplier_config/mti/`. Existing package files are not overwritten unless
+`--force` is passed.
 
 String values such as `0` / `1` are inferred as integers by default. If a field
 should be treated as boolean, pass its source key explicitly:
 
 ```powershell
-python tools\codegen.py --tag Erc --input path\to\products.json --output supplier_config\erc\schema.py --bool-fields monitor,stock
+python tools\codegen.py --tag erc --input path\to\products.json --out supplier_config --bool-fields monitor,stock
 ```
 
 ## Notes
 
-- Use `StrEnum` keys (`OwnKey.PartNum`, `ErcKey.code`) instead of raw strings or `.key` access.
+- Use `StrEnum` keys (`OwnKey.PartNum`, `SupplierKey.code`) instead of raw strings or `.key` access.
 - Keep runtime code independent from private helper libraries such as `alib`; shared conversions live in `supplier_config/converters.py`.
 - Keep simple field mappings in `*_to_own` dictionaries.
 - Move non-trivial business rules into named functions, then reference those functions from the mapping.

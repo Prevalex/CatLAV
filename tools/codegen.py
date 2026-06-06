@@ -92,14 +92,14 @@ def unique_enum_names(source_keys: Iterable[str]) -> dict[str, str]:
 
 
 def normalize_tag(tag: str) -> str:
-    parts = [part for part in re.split(r"\W+|_", tag.strip()) if part]
-    normalized = "".join(part[:1].upper() + part[1:].lower() for part in parts)
+    parts = [part.lower() for part in re.split(r"\W+|_", tag.strip()) if part]
+    normalized = "_".join(parts)
 
     if not normalized:
         raise ValueError("Supplier tag must not be empty")
 
     if normalized[0].isdigit():
-        normalized = f"Supplier{normalized}"
+        normalized = f"supplier_{normalized}"
 
     if keyword.iskeyword(normalized):
         normalized = f"{normalized}_"
@@ -207,11 +207,9 @@ def infer_fields(rows: list[dict[str, Any]], bool_fields: set[str] | None = None
 
 def render_schema(tag: str, fields: list[FieldInfo]) -> str:
     tag = normalize_tag(tag)
-    tag_upper = tag.upper()
-    tag_lower = tag.lower()
-    key_class = f"{tag}Key"
-    fields_name = f"{tag_upper}_FIELDS"
-    descriptor_name = f"{tag_lower}_descriptor"
+    key_class = "SupplierKey"
+    fields_name = "SUPPLIER_FIELDS"
+    descriptor_name = "supplier_descriptor"
 
     lines = [
         "from __future__ import annotations",
@@ -240,7 +238,7 @@ def render_schema(tag: str, fields: list[FieldInfo]) -> str:
         ")",
         "",
         "",
-        f'TAG = "{tag_upper}"',
+        f'TAG = "{tag}"',
         "",
         "",
         f"class {key_class}(StrEnum):",
@@ -268,6 +266,113 @@ def render_schema(tag: str, fields: list[FieldInfo]) -> str:
     return "\n".join(lines)
 
 
+def render_mapping() -> str:
+    lines = [
+        "from __future__ import annotations",
+        "",
+        "from supplier_config.common import OwnKey",
+        "",
+        "",
+        "supplier_to_own = {",
+    ]
+
+    for own_key in [
+        "SrcIndex",
+        "Avail",
+        "UahPrice",
+        "PartNum",
+        "Vendor",
+        "PartName",
+        "EAN",
+        "UPC",
+        "ShortUID",
+        "OnStock",
+        "OnTheWay",
+        "Discount",
+        "NetPrice",
+        "NetIsUAH",
+        "DistRate",
+        "RrpPrice",
+        "RrpIsUAH",
+        "RrpCtrl",
+        "WarrTerm",
+        "WarrUnit",
+        "NoMinOrd",
+        "DistName",
+        "DistCode",
+        "WrHouse",
+        "PartURL",
+        "PictUrl",
+        "GroupID",
+        "GroupNam",
+    ]:
+        lines.append(f"    OwnKey.{own_key}: lambda dic: None,")
+
+    lines.extend(["}", ""])
+    return "\n".join(lines)
+
+
+def render_init(tag: str) -> str:
+    tag = normalize_tag(tag)
+    config_name = f"{tag}_config"
+
+    lines = [
+        "from __future__ import annotations",
+        "",
+        "from .mapping import supplier_to_own",
+        "from .schema import SUPPLIER_FIELDS, TAG, SupplierKey, supplier_descriptor",
+        "",
+        "",
+        "supplier_config = {",
+        "    \"name\": TAG,",
+        "    \"error\": {},",
+        "    \"cat\": {",
+        "        \"kind\": \"\",",
+        "        \"path\": \"\",",
+        "    },",
+        "    \"grp\": {",
+        "        \"kind\": \"\",",
+        "        \"path\": \"\",",
+        "        \"transform\": {},",
+        "    },",
+        "    \"source_descriptor\": supplier_descriptor,",
+        "    \"to_own\": supplier_to_own,",
+        "}",
+        "",
+        f"{config_name} = supplier_config",
+        "",
+        "",
+        "__all__ = [",
+        "    \"SUPPLIER_FIELDS\",",
+        "    \"SupplierKey\",",
+        "    \"TAG\",",
+        f"    \"{config_name}\",",
+        "    \"supplier_config\",",
+        "    \"supplier_descriptor\",",
+        "    \"supplier_to_own\",",
+        "]",
+        "",
+    ]
+
+    return "\n".join(lines)
+
+
+def write_package_file(path: Path, code: str, force: bool) -> None:
+    if path.exists() and not force:
+        raise FileExistsError(f"{path} already exists; pass --force to overwrite")
+    path.write_text(code, encoding="utf-8", newline="\n")
+
+
+def write_supplier_package(out_dir: Path, tag: str, schema_code: str, force: bool = False) -> Path:
+    tag = normalize_tag(tag)
+    supplier_dir = out_dir / tag
+    supplier_dir.mkdir(parents=True, exist_ok=True)
+    write_package_file(supplier_dir / "__init__.py", render_init(tag), force)
+    write_package_file(supplier_dir / "schema.py", schema_code, force)
+    write_package_file(supplier_dir / "mapping.py", render_mapping(), force)
+    return supplier_dir
+
+
 def parse_bool_fields(value: str | None) -> set[str]:
     if not value:
         return set()
@@ -276,15 +381,24 @@ def parse_bool_fields(value: str | None) -> set[str]:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Generate supplier_config/<supplier>/schema.py from a product-list JSON file.",
+        description="Generate a supplier config package from a product-list JSON file.",
     )
-    parser.add_argument("--tag", required=True, help="Supplier class prefix, for example Erc or Mti.")
+    parser.add_argument("--tag", required=True, help="Supplier tag, for example erc or mti.")
     parser.add_argument("--input", required=True, type=Path, help="JSON file with a product list.")
     parser.add_argument(
-        "--output",
-        required=True,
+        "--out",
         type=Path,
-        help="Target schema.py file.",
+        help="Base config folder. The supplier package is created as <out>/<tag>/.",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Backward-compatible target schema.py file. Prefer --out for new suppliers.",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite existing files when using --out.",
     )
     parser.add_argument(
         "--product-list-key",
@@ -303,15 +417,22 @@ def main() -> None:
     parser = build_arg_parser()
     args = parser.parse_args()
 
+    if args.out is None and args.output is None:
+        parser.error("one of --out or --output is required")
+
     products = load_products(args.input, args.product_list_key)
     tag = normalize_tag(args.tag)
     fields = infer_fields(products, parse_bool_fields(args.bool_fields))
     code = render_schema(tag, fields)
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(code, encoding="utf-8", newline="\n")
+    if args.out is not None:
+        supplier_dir = write_supplier_package(args.out, tag, code, args.force)
+        print(f"Generated {supplier_dir} ({len(fields)} fields).")
 
-    print(f"Generated {args.output} ({len(fields)} fields).")
+    if args.output is not None:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(code, encoding="utf-8", newline="\n")
+        print(f"Generated {args.output} ({len(fields)} fields).")
 
 
 if __name__ == "__main__":
