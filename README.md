@@ -80,10 +80,13 @@ It is used when application code or tests choose a supplier by string name.
 
 ## Adding A Supplier
 
-1. Create `supplier_config/<supplier>/`.
-2. Add `schema.py` with the supplier key enum and source descriptor:
+1. Generate the initial package with `tools/codegen.py`, or create `supplier_config/<supplier>/` manually.
+2. Add or review `schema.py` with the supplier tag, key enum, and source descriptor:
 
 ```python
+TAG = "supplier"
+
+
 class SupplierKey(StrEnum):
     code = "code"
     name = "name"

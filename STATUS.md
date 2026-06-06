@@ -73,6 +73,8 @@ Smoke/manual checks:
 Documentation:
 
 - `README.md` describes the full path and how to add a new supplier.
+- `README.md` uses package-style imports such as `from supplier_config import erc`
+  and recommends starting new supplier configs with `tools/codegen.py`.
 - `supplier.py` has current module/function docstrings for the public API.
 
 ## Current Capabilities
