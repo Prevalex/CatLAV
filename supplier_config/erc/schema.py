@@ -18,6 +18,7 @@ from supplier_config.common import (
     ProductDescriptor,
     xl_cell_type_float,
     xl_cell_type_gen,
+    xl_cell_type_text,
     xl_cell_type_int,
 )
 
@@ -92,9 +93,9 @@ SUPPLIER_FIELDS = {
     SupplierKey.ddp: FieldSpec(SupplierKey.ddp, int, to_int, xl_cell_type_int, "", False),
     SupplierKey.vat: FieldSpec(SupplierKey.vat, float, to_float, xl_cell_type_float, "", False),
     SupplierKey.pic: FieldSpec(SupplierKey.pic, str, to_str, xl_cell_type_gen, "", False),
-    SupplierKey.ean: FieldSpec(SupplierKey.ean, str, to_str, xl_cell_type_gen, "", False),
-    SupplierKey.bar: FieldSpec(SupplierKey.bar, str, to_str, xl_cell_type_gen, "", False),
-    SupplierKey.upc: FieldSpec(SupplierKey.upc, str, to_str, xl_cell_type_gen, "", False),
+    SupplierKey.ean: FieldSpec(SupplierKey.ean, str, to_str, xl_cell_type_text, "", False),
+    SupplierKey.bar: FieldSpec(SupplierKey.bar, str, to_str, xl_cell_type_text, "", False),
+    SupplierKey.upc: FieldSpec(SupplierKey.upc, str, to_str, xl_cell_type_text, "", False),
     SupplierKey.declar: FieldSpec(SupplierKey.declar, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
     SupplierKey.tnvd: FieldSpec(SupplierKey.tnvd, str, to_str, xl_cell_type_gen, "", False),
     SupplierKey.cert: FieldSpec(SupplierKey.cert, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
