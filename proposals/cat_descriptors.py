@@ -19,7 +19,7 @@ from alib.web_io import (RQ_WEB,  # "web"
 
 _ = RQ_FILE_JSON
 
-from common import qid_cur, qid_cat, qid_grp,qid_ext, qid_nbu
+from cat_common import qid_cur, qid_cat, qid_grp,qid_ext, qid_nbu
 
 def wh_for_id(warehouse_name):
     """ returns '' if warehouse is not provided, else wh prefixed with dot

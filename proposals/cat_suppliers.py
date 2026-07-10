@@ -6,7 +6,7 @@ from alib.web_io import RqData, RqFallback
 import cat_authentication as aut
 import os
 
-from common import qid_cur, qid_cat, qid_grp, qid_ext, qid_nbu
+from cat_common import qid_cur, qid_cat, qid_grp, qid_ext, qid_nbu
 
 def prepare_erc_data_request(self, rq_dic):
     # Для erc - указываем путь к файлу добавочных категорий ERC_Add_Groups.csv - в папку .cfg
