@@ -8,10 +8,10 @@ from alib.web_io import RqData, RqFallback
 import cat_authentication as aut
 import os
 
-from cat_common import qid_cur, qid_cat, qid_grp, qid_ext, qid_nbu, Folders, Descriptor
+from cat_common import Qid, qid_cur, qid_cat, qid_grp, qid_ext, qid_nbu, Folders, Descriptor
 
 
-def prepare_erc_data_request(rq_id:str, dsc:Descriptor, folders:Folders)->RqData|None:
+def prepare_erc_data_request(rq_id:Qid, dsc:Descriptor, folders:Folders)->RqData|None:
     # Для erc - указываем путь к файлу добавочных категорий ERC_Add_Groups.csv - в папку .cfg
 
     erc_rq = dsc.get_rq_data(rq_id)
@@ -22,9 +22,10 @@ def prepare_erc_data_request(rq_id:str, dsc:Descriptor, folders:Folders)->RqData
     return erc_rq
 
 
-def prepare_mti_data_request(rq_id:str, dsc:Descriptor, folders:Folders):
+def prepare_mti_data_request(rq_id:Qid, dsc:Descriptor, folders:Folders):
 
     mti_rq = dsc.get_rq_data(rq_id)
+
     if mti_rq is not None:
 
         if mti_rq.qid == qid_cat:
@@ -44,4 +45,7 @@ def prepare_mti_data_request(rq_id:str, dsc:Descriptor, folders:Folders):
                                                 company_id=aut.mti_id,
                                                 signature=signature,
                                                 warehouse_id=dsc.default_wh)
+        elif mti_rq.qid == qid_ext:
+            mti_rq.uri = folders.cfg / mti_rq.uri
+
     return mti_rq

@@ -22,15 +22,6 @@ _ = RQ_FILE_JSON
 from cat_common import qid_cur, qid_cat, qid_grp,qid_ext
 from cat_processors import prepare_erc_data_request, prepare_mti_data_request
 
-
-def wh_for_id(warehouse_name):
-    """ returns '' if warehouse is not provided, else wh prefixed with dot
-        used to form a complete ID (mark.wh of just mark - MTI.W600 or MTI) """
-    if warehouse_name == '':
-        return warehouse_name
-    else:
-        return '.' + warehouse_name
-
 safe_char_map = str.maketrans({
     '\u2011': '-',
     '\xb3': '3',
@@ -138,7 +129,7 @@ ERC = Descriptor(
     active=True,
     mark=erc_mark,
     wh='',
-    rate_rq=erc_rate_rq,
+    cur_rq=erc_rate_rq,
     grp_rq=erc_grp_rq,
     cat_rq=erc_cat_rq,
     ext_rq=erc_ext_rq,
@@ -187,7 +178,7 @@ MTI = Descriptor(
     wh='',
     default_wh="W600",  # что б не городить каждый раз 'MTI.W600', а ссылаться просто на 'MTI', в т.ч в именах файлов и
                         # индексах продуктов
-    rate_rq=mti_rate_rq,
+    cur_rq=mti_rate_rq,
     grp_rq=mti_grp_rq,
     cat_rq=mti_cat_rq,
     ext_rq=mti_ext_rq,
@@ -198,7 +189,7 @@ MTIW300 = Descriptor(
     active=False,
     mark=mti_mark,
     wh='W300',
-    rate_rq=mti_rate_rq,
+    cur_rq=mti_rate_rq,
     grp_rq=mti_grp_rq,
     cat_rq=mti_cat_rq,
     ext_rq=mti_ext_rq,
@@ -209,7 +200,7 @@ MTIW600 = Descriptor(
     active=False,
     mark=mti_mark,
     wh='W600',
-    rate_rq=mti_rate_rq,
+    cur_rq=mti_rate_rq,
     grp_rq=mti_grp_rq,
     cat_rq=mti_cat_rq,
     ext_rq=mti_ext_rq,
@@ -256,7 +247,7 @@ MUK = Descriptor(
     active=True,
     mark=muk_mark,
     wh='',
-    rate_rq=muk_rate_rq,
+    cur_rq=muk_rate_rq,
     grp_rq=muk_grp_rq,
     cat_rq=muk_cat_rq,
     ext_rq=muk_ext_rq,
@@ -282,7 +273,7 @@ OWN = Descriptor(
     active=False,
     mark=own_mark,
     wh='',
-    rate_rq=own_rate_rq,
+    cur_rq=own_rate_rq,
     grp_rq=own_grp_rq,
     cat_rq=own_cat_rq,
     ext_rq=own_ext_rq,
@@ -319,7 +310,7 @@ ASBIS = Descriptor(
     active=True,
     mark=asb_mark,
     wh='',
-    rate_rq=asbis_rate_rq,
+    cur_rq=asbis_rate_rq,
     grp_rq=asbis_grp_rq,
     cat_rq=asbis_cat_rq,
     ext_rq=asbis_ext_rq,
