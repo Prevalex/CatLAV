@@ -1,12 +1,35 @@
-# Supplier Catalog Parsing
+# CatLAV: Catalogs via Local As View
 
-This package separates supplier-specific knowledge from shared parsing logic.
+CatLAV is a library for working with external supplier catalogs using the
+**Local As View (LAV)** approach. Each supplier keeps its own transport,
+response structure, field definitions, and conversion rules. Shared engine
+code uses those rules to expose supplier data in one local `own` catalog
+format.
+
+The full catalog path is:
+
+```text
+supplier endpoint
+    -> decoded JSON/XML
+    -> supplier product/group records
+    -> validated supplier products
+    -> local own-catalog view
+```
+
+The library separates supplier-specific knowledge from shared execution logic.
+Adding a supplier should normally mean adding one configuration package, not
+adding branches to `supplier.py`.
 
 Runtime dependencies used by the engine:
 
 - `python-jsonpath`
 - `requests`
 - `xmltodict`
+
+Application-level dependencies may include:
+
+- `python-dotenv` for loading credentials from a local `.env` file;
+- `truststore` when `requests` must use the operating system certificate store.
 
 ## Full Path In An Application
 
@@ -63,6 +86,227 @@ own_products = fetch_catalog_to_own(
 - convert parsed supplier products to the own product format when the supplier config provides that mapping.
 
 `supplier_config/` contains data and supplier-specific rules.
+
+## Transport Configuration
+
+Each supplier package defines its transport rules in:
+
+```text
+supplier_config/<supplier>/transport.py
+```
+
+The module exports one `REQUESTS` mapping. Its keys are request types understood
+by the application and by `fetch_response()`:
+
+| Request type | Intended data |
+| --- | --- |
+| `cat` | product catalog |
+| `grp` | category/group catalog |
+| `cur` | supplier currency rates |
+| `ext` | additional product data |
+
+Only configure request types that the supplier actually supports. The names
+`cat` and `grp` also correspond to parser sections in `supplier_config`.
+Additional transport-only names such as `cur` and `ext` may be downloaded and
+decoded with `fetch_response()` without having a product parser.
+
+### Request Rule Fields
+
+Each value in `REQUESTS` is one request rule:
+
+| Field | Required | Meaning |
+| --- | --- | --- |
+| `source` | no | Data source. Currently only `"http"` is supported; it is also the default. |
+| `method` | no | HTTP method. Defaults to `"GET"` and is normalized to uppercase. |
+| `url` | yes | Endpoint URL. May contain `{variable}` placeholders. |
+| `response_format` | no | How to decode the response: `"json"` (default), `"xml"`, `"text"`, or `"bytes"`. |
+| `params` | no | Query-string parameters passed to `requests`. |
+| `data` | no | Form data, text, bytes, or another request body passed as `data=`. |
+| `json` | no | JSON-compatible body passed as `json=`. Use either `data` or `json` for one request. |
+| `headers` | no | HTTP headers passed to `requests`. |
+| `required_variables` | no | Names that must be present and non-empty in the runtime `variables` mapping. |
+| `prepare_variables` | no | Callable for values calculated at request time. |
+| `timeout` | no | Request timeout in seconds. Defaults to 120 in the engine. |
+
+At present, `params`, `data`, `json`, and `headers` are the supported
+`requests.request()` keyword arguments. Add engine support deliberately before
+putting other transport options into a supplier config.
+
+### Simple Request Template
+
+Use placeholders when credentials or other values are supplied by the
+application:
+
+```python
+REQUESTS = {
+    "cat": {
+        "source": "http",
+        "method": "GET",
+        "url": "https://supplier.example/api/catalog",
+        "response_format": "json",
+        "params": {
+            "login": "{supplier_login}",
+            "token": "{supplier_token}",
+        },
+        "headers": {
+            "Accept": "application/json",
+        },
+        "required_variables": (
+            "supplier_login",
+            "supplier_token",
+        ),
+        "timeout": 120,
+    },
+}
+```
+
+Placeholders are recursively replaced in strings inside `url`, `params`,
+`data`, `json`, and `headers`. Missing placeholders produce
+`SupplierRequestError`, so every external placeholder should normally be
+listed in `required_variables`.
+
+The application supplies the values at runtime:
+
+```python
+data = fetch_response(
+    "cat",
+    supplier_config,
+    variables={
+        "supplier_login": "...",
+        "supplier_token": "...",
+    },
+)
+```
+
+Credentials and other secrets must not be stored in `transport.py`.
+
+### Calculated Request Values
+
+Use `prepare_variables` when the request needs a timestamp, signature,
+warehouse-dependent value, or another calculated field:
+
+```python
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Mapping
+
+if TYPE_CHECKING:
+    from supplier import RequestContext
+
+
+def prepare_catalog_variables(context: RequestContext) -> Mapping[str, Any]:
+    token = str(context.variables["supplier_token"])
+    warehouse = context.warehouse or "MAIN"
+    signature = make_signature(token, context.now)
+
+    return {
+        "warehouse": warehouse,
+        "signature": signature,
+    }
+
+
+REQUESTS = {
+    "cat": {
+        "method": "POST",
+        "url": "https://supplier.example/api/catalog",
+        "response_format": "xml",
+        "data": (
+            "<request>"
+            "<warehouse>{warehouse}</warehouse>"
+            "<signature>{signature}</signature>"
+            "</request>"
+        ),
+        "headers": {"Content-Type": "application/xml; charset=utf-8"},
+        "required_variables": ("supplier_token",),
+        "prepare_variables": prepare_catalog_variables,
+        "timeout": 120,
+    },
+}
+```
+
+`prepare_variables` receives a `RequestContext`:
+
+| Attribute | Source |
+| --- | --- |
+| `variables` | Runtime mapping passed through `variables=` |
+| `warehouse` | Optional value passed through `warehouse=` |
+| `now` | Optional timestamp passed through `now=`, primarily useful for deterministic tests |
+
+The callable must return a mapping. Its values are merged with runtime
+variables and may then be referenced by placeholders. Required runtime
+variables are checked before the callable is invoked.
+
+Keep ordinary request data in `REQUESTS`. Use a function only for values that
+really must be calculated.
+
+### Execution And Decoding
+
+`fetch_response()` performs a configured request in this order:
+
+1. Find `supplier_config["requests"][rq_typ]`.
+2. Validate `required_variables`.
+3. Run `prepare_variables`, when configured.
+4. Replace placeholders and build the request.
+5. Call `client.request(...)`, or `requests.request(...)` by default.
+6. Call `response.raise_for_status()`.
+7. Decode the body according to `response_format`.
+
+Transport, HTTP status, and decoding failures are wrapped in
+`SupplierRequestError`. Supplier errors encoded inside an otherwise successful
+JSON/XML body are described separately by the top-level `error` parser config.
+For example, ASB reports request failures through HTTP, while ERC, MTI, and MUK
+can also return structured error bodies.
+
+The `timeout=` argument passed to `fetch_response()` overrides the configured
+timeout. A requests-compatible client or `requests.Session` can be supplied
+through `client=` for connection pooling, tests, proxies, or custom TLS policy:
+
+```python
+import requests
+
+session = requests.Session()
+data = fetch_response(
+    "cat",
+    supplier_config,
+    variables=secrets,
+    client=session,
+)
+```
+
+### TLS Certificates
+
+TLS policy belongs to the application environment rather than to an individual
+supplier config. Do not put `verify=False` into transport rules.
+
+On systems where HTTPS is inspected by an antivirus or corporate proxy, the
+application can make `requests` use the operating system certificate store
+before importing code that performs requests:
+
+```python
+import truststore
+
+truststore.inject_into_ssl()
+
+from supplier import fetch_catalog_to_own
+```
+
+Another application may instead pass a configured `requests.Session` through
+`client=`. This keeps environment-specific certificate policy out of reusable
+supplier configurations.
+
+### Transport Checklist
+
+Before considering a new transport complete, verify:
+
+1. Every supported request type has the correct method and URL.
+2. Credentials appear only as placeholder names and in `required_variables`.
+3. Query parameters use `params`; request bodies use `data` or `json`.
+4. `response_format` matches the real response body.
+5. Dynamic values are isolated in a small `prepare_variables` function.
+6. The timeout is suitable for the expected catalog size.
+7. A fake-client test checks the prepared method, URL, parameters/body, and headers.
+8. A sample error response is covered when the supplier returns structured errors.
+9. One real request is tested from the target application environment.
 
 ## Config Layout
 
@@ -131,7 +375,7 @@ supplier_to_own = {
 ```
 
 4. Add `helpers.py` if the mapping needs supplier-specific helper functions.
-5. Add configured requests in `transport.py`:
+5. Add configured requests in `transport.py`. For a simple JSON endpoint:
 
 ```python
 REQUESTS = {
@@ -148,7 +392,9 @@ REQUESTS = {
 ```
 
 Use `prepare_variables` only when a request has values that must be calculated
-at runtime, such as the MTI timestamp/signature.
+at runtime, such as the MTI timestamp/signature. See
+[Transport Configuration](#transport-configuration) for the complete contract,
+examples, TLS policy, and test checklist.
 
 6. Add the supplier response config in `__init__.py`:
 
@@ -239,5 +485,6 @@ python tools\codegen.py --tag erc --input path\to\products.json --out supplier_c
 - Move non-trivial business rules into named functions, then reference those functions from the mapping.
 - Internal supplier modules should not import their package `__init__.py`; import from sibling modules such as `.schema` and `.helpers`.
 - Use `helpers.py` rather than `aux.py`, because `AUX` is a reserved filename on Windows.
-- Keep request/network errors outside this layer unless the supplier encodes them inside the response body.
+- Keep TLS, proxy, retry, persistence, backup, and scheduling policy in application code.
+- Describe supplier errors in the top-level `error` config only when the supplier encodes them inside a successful response body.
 - Keep saving, backups, and output folder policy in application code; fetch functions return Python data.
