@@ -3,6 +3,8 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .pyright/
+proposals/temp/
+proposals/__pycache__
 supplier_config/__pycache__
 tools/__pycache__
 build/
