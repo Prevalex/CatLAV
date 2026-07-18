@@ -1,6 +1,6 @@
 # Status
 
-Date: 2026-06-06
+Date: 2026-07-18
 
 ## Goal
 
@@ -17,6 +17,9 @@ maintainable structure:
 Main engine:
 
 - `supplier.py`
+  - `fetch_response(rq_typ, supplier_config, ...)`
+  - `fetch_and_parse_response(rq_typ, supplier_config, ...)`
+  - `fetch_catalog_to_own(supplier_config, ...)`
   - `parse_response(data, rq_typ, supplier_config)`
   - `convert_products_to_own(products, source_descriptor, mapping)`
   - `parse_catalog_to_own(data, supplier_config)`
@@ -47,18 +50,22 @@ Supplier configs:
     - `to_any`
     - `*_none`
 - `supplier_config/erc/`
+  - ERC transport/request config
   - ERC response parsing config
   - ERC source field descriptor
   - ERC -> own mapping
 - `supplier_config/mti/`
+  - MTI transport/request config, including dynamic signature preparation
   - MTI response parsing config
   - MTI source field descriptor
   - MTI -> own mapping
 - `supplier_config/muk/`
+  - MUK transport/request config
   - MUK response parsing config
   - MUK source field descriptor
   - MUK -> own mapping
 - `supplier_config/asb/`
+  - ASB transport/request config
   - ASB response parsing config
   - ASB source field descriptor
   - ASB -> own mapping
@@ -107,6 +114,15 @@ Conversion to own catalog:
 - MUK -> own is implemented in `supplier_config/muk/`.
 - ASB -> own is implemented in `supplier_config/asb/`.
 
+Configured supplier loading:
+
+- ERC: `cat`, `grp`, `cur`.
+- MTI: `cat`, `grp`.
+- MUK: `cat`, `grp`, `cur`.
+- ASB: `cat`, `ext`.
+- Credentials are supplied at runtime through `variables`; configs store no secrets.
+- JSON and XML responses are decoded by `supplier.fetch_response`.
+
 Internal dependencies:
 
 - Runtime code no longer imports private `alib`.
@@ -121,7 +137,7 @@ Last successful checks:
 
 ```powershell
 python supplier_test.py
-python -m py_compile supplier.py helpers.py local_utils.py supplier_config\__init__.py supplier_config\common.py supplier_config\converters.py supplier_config\erc\__init__.py supplier_config\erc\schema.py supplier_config\erc\helpers.py supplier_config\erc\mapping.py supplier_config\mti\__init__.py supplier_config\mti\schema.py supplier_config\mti\helpers.py supplier_config\mti\mapping.py supplier_config\muk\__init__.py supplier_config\muk\schema.py supplier_config\muk\helpers.py supplier_config\muk\mapping.py supplier_config\asb\__init__.py supplier_config\asb\schema.py supplier_config\asb\helpers.py supplier_config\asb\mapping.py supplier_test.py tools\codegen.py
+python -m py_compile supplier.py helpers.py local_utils.py supplier_config\__init__.py supplier_config\common.py supplier_config\converters.py supplier_config\erc\__init__.py supplier_config\erc\schema.py supplier_config\erc\helpers.py supplier_config\erc\mapping.py supplier_config\erc\transport.py supplier_config\mti\__init__.py supplier_config\mti\schema.py supplier_config\mti\helpers.py supplier_config\mti\mapping.py supplier_config\mti\transport.py supplier_config\muk\__init__.py supplier_config\muk\schema.py supplier_config\muk\helpers.py supplier_config\muk\mapping.py supplier_config\muk\transport.py supplier_config\asb\__init__.py supplier_config\asb\schema.py supplier_config\asb\helpers.py supplier_config\asb\mapping.py supplier_config\asb\transport.py supplier_test.py tools\codegen.py
 rg "from alib|import alib" .
 ```
 
@@ -144,6 +160,11 @@ erc.own: OK (10)
 mti.own: OK (10)
 muk.own: OK (10)
 asb.own: OK (10)
+erc.fetch: OK
+mti.fetch: OK
+asb.fetch: OK
+muk.fetch: OK
+missing.credentials: OK
 All supplier parser checks passed.
 ```
 
@@ -200,9 +221,13 @@ Export/use these functions from `supplier.py`:
 - `parse_response(data, rq_typ, supplier_config)`
 - `convert_products_to_own(products, source_descriptor, mapping)`
 - `parse_catalog_to_own(data, supplier_config)`
+- `fetch_response(rq_typ, supplier_config, ...)`
+- `fetch_and_parse_response(rq_typ, supplier_config, ...)`
+- `fetch_catalog_to_own(supplier_config, ...)`
 
 ## Likely Next Steps
 
 - Add expected-output fixtures for own-catalog conversion if the mapping behavior stabilizes.
+- Optionally add opt-in integration tests that call supplier servers with real credentials.
 - Consider adding focused unit tests for `supplier_config/converters.py`, `local_utils.py`, and `tools/codegen.py`.
 - Later: move hardcoded correction rows such as ERC `extra_rows` to external CSV.

@@ -312,6 +312,22 @@ def render_mapping() -> str:
     return "\n".join(lines)
 
 
+def render_transport() -> str:
+    return "\n".join([
+        "REQUESTS = {",
+        "    \"cat\": {",
+        "        \"source\": \"http\",",
+        "        \"method\": \"GET\",",
+        "        \"url\": \"\",",
+        "        \"response_format\": \"json\",",
+        "        \"required_variables\": (),",
+        "        \"timeout\": 120,",
+        "    },",
+        "}",
+        "",
+    ])
+
+
 def render_init(tag: str) -> str:
     tag = normalize_tag(tag)
 
@@ -320,6 +336,7 @@ def render_init(tag: str) -> str:
         "",
         "from .mapping import supplier_to_own",
         "from .schema import SUPPLIER_FIELDS, TAG, SupplierKey, supplier_descriptor",
+        "from .transport import REQUESTS",
         "",
         "",
         "supplier_config = {",
@@ -336,6 +353,7 @@ def render_init(tag: str) -> str:
         "    },",
         "    \"source_descriptor\": supplier_descriptor,",
         "    \"to_own\": supplier_to_own,",
+        "    \"requests\": REQUESTS,",
         "}",
         "",
         "__all__ = [",
@@ -365,6 +383,7 @@ def write_supplier_package(out_dir: Path, tag: str, schema_code: str, force: boo
     write_package_file(supplier_dir / "__init__.py", render_init(tag), force)
     write_package_file(supplier_dir / "schema.py", schema_code, force)
     write_package_file(supplier_dir / "mapping.py", render_mapping(), force)
+    write_package_file(supplier_dir / "transport.py", render_transport(), force)
     return supplier_dir
 
 

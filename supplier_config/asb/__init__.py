@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from .mapping import supplier_to_own
 from .schema import SUPPLIER_FIELDS, TAG, SupplierKey, supplier_descriptor
+from .transport import REQUESTS
 
 
 supplier_config = {
@@ -15,6 +16,7 @@ supplier_config = {
     "grp": None,
     "source_descriptor": supplier_descriptor,
     "to_own": supplier_to_own,
+    "requests": REQUESTS,
 }
 
 

@@ -1,26 +1,276 @@
 """
-Generic supplier response parsing and catalog conversion engine.
+Generic supplier response loading, parsing, and catalog conversion engine.
 
-This module receives already loaded Python data. JSON/XML loading belongs to the
-request or file layer. Supplier-specific paths, error formats, field descriptors,
-and mapping rules live in supplier config modules.
+Supplier-specific request rules, response paths, error formats, field
+descriptors, and mapping rules live in supplier config modules.
 """
 
 from __future__ import annotations
 
+import json
+from copy import deepcopy
+from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
-from typing import Any, Callable, Literal, Mapping
+from typing import Any, Callable, Literal, Mapping, Protocol
 
 import jsonpath
+import xmltodict
 
 from local_utils import apply_cvt_dict_to_dicts, map_dic_to_dic
 
 
 RequestType = Literal["grp", "cat"]
+ResponseFormat = Literal["json", "xml", "text", "bytes"]
+
+__all__ = [
+    "RequestContext",
+    "SupplierParseError",
+    "SupplierRequestError",
+    "convert_products_to_own",
+    "fetch_and_parse_response",
+    "fetch_catalog_to_own",
+    "fetch_response",
+    "parse_catalog_to_own",
+    "parse_response",
+]
+
+
+class HttpResponse(Protocol):
+    text: str
+    content: bytes
+
+    def raise_for_status(self) -> None: ...
+
+
+class HttpClient(Protocol):
+    def request(self, method: str, url: str, **kwargs: Any) -> HttpResponse: ...
 
 
 class SupplierParseError(Exception):
     pass
+
+
+class SupplierRequestError(Exception):
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class RequestContext:
+    """
+    Runtime values used to resolve a configured supplier request.
+
+    `variables` normally contains credentials loaded by the application from
+    environment variables or another secret store. The library does not read
+    `.env` files and does not keep credentials in supplier configs.
+    """
+
+    variables: Mapping[str, Any]
+    warehouse: str | None = None
+    now: datetime | None = None
+
+
+def _require_request_variables(
+    request_config: Mapping[str, Any],
+    variables: Mapping[str, Any],
+    supplier_name: str,
+) -> None:
+    missing = [
+        name
+        for name in request_config.get("required_variables", ())
+        if variables.get(name) in (None, "")
+    ]
+    if missing:
+        raise SupplierRequestError(
+            f"{supplier_name}: отсутствуют параметры запроса: {', '.join(missing)}."
+        )
+
+
+def _format_request_value(value: Any, variables: Mapping[str, Any]) -> Any:
+    if isinstance(value, str):
+        try:
+            return value.format_map(variables)
+        except KeyError as exc:
+            raise SupplierRequestError(
+                f"Не задан параметр шаблона запроса: {exc.args[0]}."
+            ) from exc
+    if isinstance(value, dict):
+        return {
+            key: _format_request_value(item, variables)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_format_request_value(item, variables) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_format_request_value(item, variables) for item in value)
+    return value
+
+
+def _prepare_request(
+    request_config: Mapping[str, Any],
+    context: RequestContext,
+    supplier_name: str,
+) -> dict[str, Any]:
+    variables = dict(context.variables)
+    _require_request_variables(request_config, variables, supplier_name)
+
+    prepare_variables = request_config.get("prepare_variables")
+    if prepare_variables is not None:
+        if not callable(prepare_variables):
+            raise SupplierRequestError(
+                f"{supplier_name}: prepare_variables должен быть callable."
+            )
+        prepared_variables = prepare_variables(context)
+        if not isinstance(prepared_variables, Mapping):
+            raise SupplierRequestError(
+                f"{supplier_name}: prepare_variables должен вернуть Mapping."
+            )
+        variables.update(prepared_variables)
+
+    return {
+        key: _format_request_value(deepcopy(value), variables)
+        for key, value in request_config.items()
+        if key not in {"prepare_variables", "required_variables"}
+    }
+
+
+def _decode_response(response: HttpResponse, response_format: ResponseFormat) -> Any:
+    if response_format == "json":
+        try:
+            return json.loads(response.text)
+        except json.JSONDecodeError as exc:
+            raise SupplierRequestError("Ответ сервера не является корректным JSON.") from exc
+    if response_format == "xml":
+        try:
+            return xmltodict.parse(response.text)
+        except Exception as exc:
+            raise SupplierRequestError("Ответ сервера не является корректным XML.") from exc
+    if response_format == "text":
+        return response.text
+    if response_format == "bytes":
+        return response.content
+    raise SupplierRequestError(f"Неизвестный формат ответа: {response_format!r}.")
+
+
+def fetch_response(
+    rq_typ: str,
+    supplier_config: Mapping[str, Any],
+    *,
+    variables: Mapping[str, Any] | None = None,
+    warehouse: str | None = None,
+    now: datetime | None = None,
+    timeout: float | None = None,
+    client: HttpClient | None = None,
+) -> Any:
+    """
+    Fetch and decode one supplier response using request rules from its config.
+
+    Args:
+        rq_typ: Configured request type, for example "cat", "grp", "cur", or "ext".
+        supplier_config: Supplier config containing a top-level `requests` mapping.
+        variables: Runtime template values, usually credentials from a secret store.
+        warehouse: Optional warehouse identifier used by dynamic request builders.
+        now: Optional timestamp override, useful for deterministic tests.
+        timeout: Optional timeout override in seconds.
+        client: Optional requests-compatible HTTP client used for testing or pooling.
+
+    Returns:
+        Decoded Python data for JSON/XML responses, text, or bytes according to
+        the configured response format.
+
+    Raises:
+        SupplierRequestError: If request configuration, credentials, transport,
+        HTTP status, or response decoding fails.
+    """
+    supplier_name = str(supplier_config.get("name", "supplier"))
+    requests_config = supplier_config.get("requests")
+    if not isinstance(requests_config, Mapping):
+        raise SupplierRequestError(f"{supplier_name}: запросы поставщика не настроены.")
+
+    request_config = requests_config.get(rq_typ)
+    if request_config is None:
+        raise SupplierRequestError(
+            f"{supplier_name}: тип запроса {rq_typ!r} не настроен."
+        )
+    if not isinstance(request_config, Mapping):
+        raise SupplierRequestError(
+            f"{supplier_name}: конфигурация запроса {rq_typ!r} должна быть Mapping."
+        )
+
+    prepared = _prepare_request(
+        request_config,
+        RequestContext(
+            variables=variables or {},
+            warehouse=warehouse,
+            now=now,
+        ),
+        supplier_name,
+    )
+
+    if prepared.get("source", "http") != "http":
+        raise SupplierRequestError(
+            f"{supplier_name}: источник {prepared.get('source')!r} пока не поддерживается."
+        )
+
+    method = str(prepared.get("method", "GET")).upper()
+    url = prepared.get("url")
+    if not isinstance(url, str) or not url:
+        raise SupplierRequestError(f"{supplier_name}: не задан URL запроса {rq_typ!r}.")
+
+    response_format = prepared.get("response_format", "json")
+    effective_timeout = timeout or prepared.get("timeout", 120)
+    kwargs = {
+        key: prepared[key]
+        for key in ("params", "data", "json", "headers")
+        if prepared.get(key) is not None
+    }
+    kwargs["timeout"] = effective_timeout
+
+    if client is None:
+        try:
+            import requests
+        except ImportError as exc:
+            raise SupplierRequestError(
+                "Для HTTP-запросов требуется пакет requests."
+            ) from exc
+        client = requests
+
+    try:
+        response = client.request(method, url, **kwargs)
+        response.raise_for_status()
+    except Exception as exc:
+        raise SupplierRequestError(
+            f"{supplier_name}: HTTP-запрос {rq_typ!r} завершился ошибкой: {exc}"
+        ) from exc
+
+    return _decode_response(response, response_format)
+
+
+def fetch_and_parse_response(
+    rq_typ: RequestType,
+    supplier_config: dict[str, Any],
+    **fetch_kwargs: Any,
+) -> list[Any]:
+    """
+    Fetch a configured catalog/group response and parse its supplier structure.
+
+    Keyword arguments are forwarded to `fetch_response`.
+    """
+    data = fetch_response(rq_typ, supplier_config, **fetch_kwargs)
+    return parse_response(data, rq_typ, supplier_config)
+
+
+def fetch_catalog_to_own(
+    supplier_config: dict[str, Any],
+    **fetch_kwargs: Any,
+) -> list[dict[str, Any]]:
+    """
+    Fetch a configured product catalog and convert it to the own catalog format.
+
+    Keyword arguments are forwarded to `fetch_response`.
+    """
+    data = fetch_response("cat", supplier_config, **fetch_kwargs)
+    return parse_catalog_to_own(data, supplier_config)
 
 
 def _first_match(data: Any, path: str, default: Any = None) -> Any:

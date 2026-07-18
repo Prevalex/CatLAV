@@ -2,40 +2,61 @@
 
 This package separates supplier-specific knowledge from shared parsing logic.
 
+Runtime dependencies used by the engine:
+
+- `python-jsonpath`
+- `requests`
+- `xmltodict`
+
 ## Full Path In An Application
 
-Application code should keep IO outside the parser:
+Application code can use the engine at three levels:
 
-1. Load server response into Python data (`dict` / `list`).
-2. Choose supplier config.
-3. Parse supplier response.
-4. For product catalogs, optionally convert supplier products to the own catalog format.
-5. Save/export the result.
+1. `fetch_response()` - download and decode the supplier response.
+2. `fetch_and_parse_response()` - download and extract supplier products/groups.
+3. `fetch_catalog_to_own()` - download, parse, and convert a product catalog to own format.
 
 Example:
 
 ```python
-from supplier import parse_catalog_to_own, parse_response
+from supplier import (
+    fetch_and_parse_response,
+    fetch_catalog_to_own,
+    fetch_response,
+)
 from supplier_config import erc
 
-data = load_json_somehow(...)
+secrets = {
+    "erc_email": "...",
+    "erc_pass": "...",
+}
 
-supplier_products = parse_response(data, "cat", erc.supplier_config)
-own_products = parse_catalog_to_own(data, erc.supplier_config)
-groups = parse_response(data, "grp", erc.supplier_config)
+raw_data = fetch_response("cat", erc.supplier_config, variables=secrets)
+supplier_products = fetch_and_parse_response(
+    "cat",
+    erc.supplier_config,
+    variables=secrets,
+)
+own_products = fetch_catalog_to_own(erc.supplier_config, variables=secrets)
 ```
 
 When the supplier is chosen dynamically, use the package registry:
 
 ```python
+from supplier import fetch_catalog_to_own
 from supplier_config import supplier_configs
 
 supplier_config = supplier_configs["erc"]
-own_products = parse_catalog_to_own(data, supplier_config)
+own_products = fetch_catalog_to_own(
+    supplier_config,
+    variables=secrets,
+)
 ```
 
 `supplier.py` is the engine. It knows how to:
 
+- prepare and execute configured HTTP requests;
+- decode JSON and XML responses;
 - check supplier error responses;
 - extract `cat` and `grp` data using JSONPath;
 - run configured transforms;
@@ -68,6 +89,7 @@ supplier_config/<supplier>/
   schema.py     # supplier key enum, field specs, descriptor
   mapping.py    # supplier -> own-catalog mapping
   helpers.py    # optional supplier-specific helper functions and constants
+  transport.py  # request URLs, methods, formats, templates, credentials names
 ```
 
 The package registry is in:
@@ -109,11 +131,31 @@ supplier_to_own = {
 ```
 
 4. Add `helpers.py` if the mapping needs supplier-specific helper functions.
-5. Add the supplier response config in `__init__.py`:
+5. Add configured requests in `transport.py`:
+
+```python
+REQUESTS = {
+    "cat": {
+        "source": "http",
+        "method": "GET",
+        "url": "https://supplier.example/api/catalog",
+        "response_format": "json",
+        "params": {"token": "{supplier_token}"},
+        "required_variables": ("supplier_token",),
+        "timeout": 120,
+    },
+}
+```
+
+Use `prepare_variables` only when a request has values that must be calculated
+at runtime, such as the MTI timestamp/signature.
+
+6. Add the supplier response config in `__init__.py`:
 
 ```python
 from .mapping import supplier_to_own
 from .schema import TAG, supplier_descriptor
+from .transport import REQUESTS
 
 supplier_config = {
     "name": TAG,
@@ -129,11 +171,42 @@ supplier_config = {
     },
     "source_descriptor": supplier_descriptor,
     "to_own": supplier_to_own,
+    "requests": REQUESTS,
 }
 ```
 
-6. Register it in `supplier_config/__init__.py` if the supplier should be available by string name through `supplier_configs`.
-7. Add samples and extend `supplier_test.py`.
+7. Register it in `supplier_config/__init__.py` if the supplier should be available by string name through `supplier_configs`.
+8. Add samples and extend `supplier_test.py`.
+
+## Credentials
+
+Supplier configs contain only credential variable names and templates. The
+application is responsible for reading `.env`, environment variables, or
+another secret store and passing a mapping through `variables=`.
+
+Current required variables:
+
+| Supplier | Request | Variables |
+| --- | --- | --- |
+| ERC | `cat`, `grp`, `cur` | `erc_email`, `erc_pass` |
+| MTI | `cat` | `mti_id`, `mti_key`; optional `mti_warehouse` |
+| MTI | `grp` | `mti_catalog_key` |
+| MUK | `cat`, `grp`, `cur` | `muk_sid` |
+| ASB | `cat`, `ext` | `asbis_user`, `asbis_pass` |
+
+Example with `python-dotenv` in application code:
+
+```python
+from dotenv import dotenv_values
+from supplier import fetch_catalog_to_own
+from supplier_config import erc
+
+secrets = dotenv_values(".env")
+own_products = fetch_catalog_to_own(
+    erc.supplier_config,
+    variables=secrets,
+)
+```
 
 ## Generating A Supplier Package
 
@@ -147,8 +220,9 @@ python tools\codegen.py --tag mti --input path\to\products.json --out supplier_c
 
 The generated package is created as `supplier_config/<tag>/`. Tags are
 normalized to lowercase, so `--tag MTI`, `--tag Mti`, and `--tag mti` all create
-`supplier_config/mti/`. Existing package files are not overwritten unless
-`--force` is passed.
+`supplier_config/mti/`. It includes `__init__.py`, `schema.py`, `mapping.py`,
+and a request stub in `transport.py`. Existing package files are not overwritten
+unless `--force` is passed.
 
 String values such as `0` / `1` are inferred as integers by default. If a field
 should be treated as boolean, pass its source key explicitly:
@@ -166,3 +240,4 @@ python tools\codegen.py --tag erc --input path\to\products.json --out supplier_c
 - Internal supplier modules should not import their package `__init__.py`; import from sibling modules such as `.schema` and `.helpers`.
 - Use `helpers.py` rather than `aux.py`, because `AUX` is a reserved filename on Windows.
 - Keep request/network errors outside this layer unless the supplier encodes them inside the response body.
+- Keep saving, backups, and output folder policy in application code; fetch functions return Python data.

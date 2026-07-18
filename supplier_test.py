@@ -3,10 +3,18 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from supplier import SupplierParseError, parse_catalog_to_own, parse_response
+from supplier import (
+    SupplierParseError,
+    SupplierRequestError,
+    fetch_catalog_to_own,
+    fetch_response,
+    parse_catalog_to_own,
+    parse_response,
+)
 from supplier_config import supplier_configs
 
 SAMPLE_DIR = Path(r'samples')
@@ -29,6 +37,25 @@ ERROR_CASES = [
 ]
 
 CONVERSION_CASES = ["erc", "mti", "muk", "asb"]
+
+
+class FakeResponse:
+    def __init__(self, text: str, content: bytes | None = None):
+        self.text = text
+        self.content = content if content is not None else text.encode("utf-8")
+
+    def raise_for_status(self) -> None:
+        return None
+
+
+class FakeClient:
+    def __init__(self, response: FakeResponse):
+        self.response = response
+        self.calls: list[tuple[str, str, dict[str, Any]]] = []
+
+    def request(self, method: str, url: str, **kwargs: Any) -> FakeResponse:
+        self.calls.append((method, url, kwargs))
+        return self.response
 
 
 def _remove_trailing_commas(text: str) -> str:
@@ -140,10 +167,101 @@ def run_conversion_cases() -> int:
     return failures
 
 
+def run_transport_cases() -> int:
+    failures = 0
+
+    erc_data = load_json_file(SAMPLE_DIR / "erc.cat.in.json")
+    erc_client = FakeClient(FakeResponse(json.dumps(erc_data, ensure_ascii=False)))
+    erc_products = fetch_catalog_to_own(
+        supplier_configs["erc"],
+        variables={"erc_email": "user@example.test", "erc_pass": "secret"},
+        client=erc_client,
+    )
+    method, _, kwargs = erc_client.calls[0]
+    if (
+        len(erc_products) == 10
+        and method == "POST"
+        and kwargs["data"]["Infotype"] == 6
+        and kwargs["data"]["Email"] == "user@example.test"
+    ):
+        print("erc.fetch: OK")
+    else:
+        failures += 1
+        print("erc.fetch: FAIL")
+
+    mti_client = FakeClient(FakeResponse("<response><status>1</status></response>"))
+    mti_data = fetch_response(
+        "cat",
+        supplier_configs["mti"],
+        variables={"mti_id": "123", "mti_key": "key"},
+        warehouse="W300",
+        now=datetime(2026, 7, 18, 12, 34, 56),
+        client=mti_client,
+    )
+    method, _, kwargs = mti_client.calls[0]
+    request_body = kwargs["data"]
+    if (
+        method == "POST"
+        and mti_data["response"]["status"] == "1"
+        and "<time>2026.07.18 12:34:56</time>" in request_body
+        and "<company>123</company>" in request_body
+        and "<store_id>W300</store_id>" in request_body
+        and "<signature>" in request_body
+    ):
+        print("mti.fetch: OK")
+    else:
+        failures += 1
+        print("mti.fetch: FAIL")
+
+    asb_client = FakeClient(FakeResponse("<CONTENT><PRICES /></CONTENT>"))
+    asb_data = fetch_response(
+        "cat",
+        supplier_configs["asb"],
+        variables={"asbis_user": "user", "asbis_pass": "pass"},
+        client=asb_client,
+    )
+    method, _, kwargs = asb_client.calls[0]
+    if (
+        method == "GET"
+        and "CONTENT" in asb_data
+        and kwargs["params"]["USERNAME"] == "user"
+        and kwargs["params"]["PASSWORD"] == "pass"
+    ):
+        print("asb.fetch: OK")
+    else:
+        failures += 1
+        print("asb.fetch: FAIL")
+
+    muk_client = FakeClient(FakeResponse("[]"))
+    muk_data = fetch_response(
+        "cat",
+        supplier_configs["muk"],
+        variables={"muk_sid": "session-id"},
+        client=muk_client,
+    )
+    method, url, _ = muk_client.calls[0]
+    if method == "POST" and muk_data == [] and "/session-id/JSON/PRICE" in url:
+        print("muk.fetch: OK")
+    else:
+        failures += 1
+        print("muk.fetch: FAIL")
+
+    try:
+        fetch_response("cat", supplier_configs["muk"], client=FakeClient(FakeResponse("[]")))
+    except SupplierRequestError:
+        print("missing.credentials: OK")
+    else:
+        failures += 1
+        print("missing.credentials: FAIL expected SupplierRequestError")
+
+    return failures
+
+
 def main() -> int:
     failures = run_parse_cases()
     failures += run_error_cases()
     failures += run_conversion_cases()
+    failures += run_transport_cases()
 
     if failures:
         print(f"Failures: {failures}")
