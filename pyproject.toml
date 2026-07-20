@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "catlav"
+version = "0.1.0"
+description = "Data-driven supplier catalog loading, parsing, and conversion"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "python-jsonpath>=2.0,<3",
+    "requests>=2.31,<3",
+    "xmltodict>=0.13,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.9",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["catlav*"]
+exclude = ["application*", "tests*", "tools*", "proposals*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
