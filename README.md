@@ -1,10 +1,31 @@
 # CatLAV: Catalogs via Local As View
 
-CatLAV is a library for working with external supplier catalogs using the
+CatLAV is an installable Python library for working with external supplier catalogs using the
 **Local As View (LAV)** approach. Each supplier keeps its own transport,
 response structure, field definitions, and conversion rules. Shared engine
 code uses those rules to expose supplier data in one local `own` catalog
 format.
+
+The repository currently contains two deliberately separate layers:
+
+- `catlav/` — the reusable library installed by `pip`;
+- `application/` — a temporary application that owns the ERC, MTI, MUK, and
+  ASB configurations while the library API stabilizes.
+
+Install the library locally in editable mode:
+
+```powershell
+python -m pip install -e .
+```
+
+Run the safe application entry point (it only lists configured suppliers):
+
+```powershell
+python -m application
+```
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the dependency boundary and
+migration plan.
 
 The full catalog path is:
 
@@ -17,8 +38,8 @@ supplier endpoint
 ```
 
 The library separates supplier-specific knowledge from shared execution logic.
-Adding a supplier should normally mean adding one configuration package, not
-adding branches to `supplier.py`.
+Adding a supplier should normally mean adding one application configuration
+package, not adding branches to the engine.
 
 Runtime dependencies used by the engine:
 
@@ -33,7 +54,7 @@ Application-level dependencies may include:
 
 ## Full Path In An Application
 
-Application code can use the engine at three levels:
+Low-level code can use the engine at three levels:
 
 1. `fetch_response()` - download and decode the supplier response.
 2. `fetch_and_parse_response()` - download and extract supplier products/groups.
@@ -42,41 +63,36 @@ Application code can use the engine at three levels:
 Example:
 
 ```python
-from supplier import (
+from catlav import (
     fetch_and_parse_response,
     fetch_catalog_to_own,
     fetch_response,
 )
-from supplier_config import erc
+from application.settings import catlav
 
 secrets = {
     "erc_email": "...",
     "erc_pass": "...",
 }
 
-raw_data = fetch_response("cat", erc.supplier_config, variables=secrets)
-supplier_products = fetch_and_parse_response(
-    "cat",
-    erc.supplier_config,
-    variables=secrets,
-)
-own_products = fetch_catalog_to_own(erc.supplier_config, variables=secrets)
+config = catlav.config("erc")
+raw_data = fetch_response("cat", config, variables=secrets)
+supplier_products = fetch_and_parse_response("cat", config, variables=secrets)
+own_products = fetch_catalog_to_own(config, variables=secrets)
 ```
 
-When the supplier is chosen dynamically, use the package registry:
+Normally application code uses the configured facade:
 
 ```python
-from supplier import fetch_catalog_to_own
-from supplier_config import supplier_configs
+from application.settings import catlav
 
-supplier_config = supplier_configs["erc"]
-own_products = fetch_catalog_to_own(
-    supplier_config,
+own_products = catlav.fetch_catalog(
+    "erc",
     variables=secrets,
 )
 ```
 
-`supplier.py` is the engine. It knows how to:
+`catlav/engine.py` is the engine. It knows how to:
 
 - prepare and execute configured HTTP requests;
 - decode JSON and XML responses;
@@ -85,14 +101,14 @@ own_products = fetch_catalog_to_own(
 - run configured transforms;
 - convert parsed supplier products to the own product format when the supplier config provides that mapping.
 
-`supplier_config/` contains data and supplier-specific rules.
+`application/supplier_config/` contains data and supplier-specific rules.
 
 ## Transport Configuration
 
 Each supplier package defines its transport rules in:
 
 ```text
-supplier_config/<supplier>/transport.py
+application/supplier_config/<supplier>/transport.py
 ```
 
 The module exports one `REQUESTS` mapping. Its keys are request types understood
@@ -191,7 +207,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Mapping
 
 if TYPE_CHECKING:
-    from supplier import RequestContext
+    from catlav import RequestContext
 
 
 def prepare_catalog_variables(context: RequestContext) -> Mapping[str, Any]:
@@ -287,7 +303,7 @@ import truststore
 
 truststore.inject_into_ssl()
 
-from supplier import fetch_catalog_to_own
+from catlav import fetch_catalog_to_own
 ```
 
 Another application may instead pass a configured `requests.Session` through
@@ -313,22 +329,22 @@ Before considering a new transport complete, verify:
 Shared own-catalog definitions live in:
 
 ```text
-supplier_config/common.py
+application/supplier_config/common.py
 ```
 
 One supplier should normally have one public config package:
 
 ```text
-supplier_config/erc/
-supplier_config/mti/
-supplier_config/muk/
-supplier_config/asb/
+application/supplier_config/erc/
+application/supplier_config/mti/
+application/supplier_config/muk/
+application/supplier_config/asb/
 ```
 
 Supplier packages use this layout:
 
 ```text
-supplier_config/<supplier>/
+application/supplier_config/<supplier>/
   __init__.py   # public config assembly and exports
   schema.py     # supplier key enum, field specs, descriptor
   mapping.py    # supplier -> own-catalog mapping
@@ -336,17 +352,19 @@ supplier_config/<supplier>/
   transport.py  # request URLs, methods, formats, templates, credentials names
 ```
 
-The package registry is in:
+The application declares its configuration package folders in:
 
 ```text
-supplier_config/__init__.py
+application/settings.py
 ```
 
-It is used when application code or tests choose a supplier by string name.
+`CatLAVSettings` discovers immediate child packages that export
+`supplier_config`. The library itself does not know any supplier names.
 
 ## Adding A Supplier
 
-1. Generate the initial package with `tools/codegen.py`, or create `supplier_config/<supplier>/` manually.
+1. Generate the initial package with `tools/codegen.py`, or create
+   `application/supplier_config/<supplier>/` manually.
 2. Add or review `schema.py` with the supplier tag, key enum, and source descriptor:
 
 ```python
@@ -421,8 +439,9 @@ supplier_config = {
 }
 ```
 
-7. Register it in `supplier_config/__init__.py` if the supplier should be available by string name through `supplier_configs`.
-8. Add samples and extend `supplier_test.py`.
+7. No manual registry edit is needed when the package is inside a folder named
+   by `CatLAVSettings.supplier_packages`.
+8. Add samples under `application/samples/` and extend the tests.
 
 ## Credentials
 
@@ -444,12 +463,11 @@ Example with `python-dotenv` in application code:
 
 ```python
 from dotenv import dotenv_values
-from supplier import fetch_catalog_to_own
-from supplier_config import erc
+from application.settings import catlav
 
 secrets = dotenv_values(".env")
-own_products = fetch_catalog_to_own(
-    erc.supplier_config,
+own_products = catlav.fetch_catalog(
+    "erc",
     variables=secrets,
 )
 ```
@@ -461,12 +479,12 @@ JSON file that is already a product list, or from an object with a `prod_list`
 key:
 
 ```powershell
-python tools\codegen.py --tag mti --input path\to\products.json --out supplier_config
+python tools\codegen.py --tag mti --input path\to\products.json --out application\supplier_config
 ```
 
-The generated package is created as `supplier_config/<tag>/`. Tags are
+The generated package is created as `application/supplier_config/<tag>/`. Tags are
 normalized to lowercase, so `--tag MTI`, `--tag Mti`, and `--tag mti` all create
-`supplier_config/mti/`. It includes `__init__.py`, `schema.py`, `mapping.py`,
+`application/supplier_config/mti/`. It includes `__init__.py`, `schema.py`, `mapping.py`,
 and a request stub in `transport.py`. Existing package files are not overwritten
 unless `--force` is passed.
 
@@ -474,13 +492,14 @@ String values such as `0` / `1` are inferred as integers by default. If a field
 should be treated as boolean, pass its source key explicitly:
 
 ```powershell
-python tools\codegen.py --tag erc --input path\to\products.json --out supplier_config --bool-fields monitor,stock
+python tools\codegen.py --tag erc --input path\to\products.json --out application\supplier_config --bool-fields monitor,stock
 ```
 
 ## Notes
 
 - Use `StrEnum` keys (`OwnKey.PartNum`, `SupplierKey.code`) instead of raw strings or `.key` access.
-- Keep runtime code independent from private helper libraries such as `alib`; shared conversions live in `supplier_config/converters.py`.
+- Keep runtime code independent from private helper libraries such as `alib`;
+  shared conversions live in `catlav/converters.py`.
 - Keep simple field mappings in `supplier_to_own` dictionaries.
 - Move non-trivial business rules into named functions, then reference those functions from the mapping.
 - Internal supplier modules should not import their package `__init__.py`; import from sibling modules such as `.schema` and `.helpers`.

@@ -4,7 +4,7 @@ from enum import StrEnum
 from types import NoneType
 from typing import Any
 
-from supplier_config.converters import (
+from catlav.converters import (
     to_bool,
     to_bool_none,
     to_float,
@@ -15,9 +15,9 @@ from supplier_config.converters import (
     to_str_none,
 )
 
-from supplier_config.common import (
-    FieldSpec,
-    ProductDescriptor,
+from catlav.schema import FieldSpec, ProductDescriptor
+
+from application.supplier_config.common import (
     xl_cell_type_float,
     xl_cell_type_gen,
     xl_cell_type_int,
