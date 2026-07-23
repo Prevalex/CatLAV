@@ -26,10 +26,9 @@ from catlav import (
 APP_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = APP_DIR.parent
 DEFAULT_ENV_CANDIDATES = (
-    Path.cwd() / ".env",
     APP_DIR / ".env",
     PROJECT_DIR / ".env",
-    PROJECT_DIR.parent / "PyCat" / ".env",
+    Path.cwd() / ".env",
 )
 
 
@@ -44,8 +43,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--env-file",
         type=Path,
         help=(
-            "Credentials file. If omitted, the script checks ./.env, "
-            "application/.env, project .env, and the legacy ../PyCat/.env."
+            "Credentials file. If omitted, the script checks application/.env, "
+            "the project .env, and ./.env."
         ),
     )
     parser.add_argument(

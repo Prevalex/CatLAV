@@ -6,9 +6,9 @@ from dotenv import dotenv_values
 # Requests uses Windows trusted certificates, including the Norton HTTPS root.
 truststore.inject_into_ssl()
 
-from application.settings import catlav
+from application.settings import catlav  # noqa: E402
 
-env_path = Path(__file__).resolve().parents[2] / "PyCat" / ".env"
+env_path = Path(__file__).with_name(".env")
 secrets = dotenv_values(env_path)
 
 products = catlav.fetch_catalog(

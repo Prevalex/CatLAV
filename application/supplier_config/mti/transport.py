@@ -61,9 +61,9 @@ REQUESTS = {
         "response_format": "xml",
         "params": {
             "action": "getCatalog",
-            "key": "{mti_catalog_key}",
+            "key": "{mti_categories_key}",
         },
-        "required_variables": ("mti_catalog_key",),
+        "required_variables": ("mti_categories_key",),
         "timeout": 120,
     },
 }

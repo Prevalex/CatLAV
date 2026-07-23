@@ -455,7 +455,7 @@ Current required variables:
 | --- | --- | --- |
 | ERC | `cat`, `grp`, `cur` | `erc_email`, `erc_pass` |
 | MTI | `cat` | `mti_id`, `mti_key`; optional `mti_warehouse` |
-| MTI | `grp` | `mti_catalog_key` |
+| MTI | `grp` | `mti_categories_key` |
 | MUK | `cat`, `grp`, `cur` | `muk_sid` |
 | ASB | `cat`, `ext` | `asbis_user`, `asbis_pass` |
 
