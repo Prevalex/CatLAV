@@ -11,6 +11,7 @@ from .engine import (
     fetch_response,
     parse_catalog_to_own,
     parse_response,
+    validate_response,
 )
 from .registry import (
     DuplicateSupplierError,
@@ -38,5 +39,5 @@ __all__ = [
     "fetch_response",
     "parse_catalog_to_own",
     "parse_response",
+    "validate_response",
 ]
-

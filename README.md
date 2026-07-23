@@ -472,6 +472,57 @@ own_products = catlav.fetch_catalog(
 )
 ```
 
+## Live Web Smoke Test
+
+`application/web_smoke_test.py` calls every web request currently declared by
+the four application suppliers:
+
+- ASB: `cat`, `ext`;
+- ERC: `cat`, `cur`, `grp`;
+- MTI: `cat`, `grp`;
+- MUK: `cat`, `cur`, `grp`.
+
+Install the application-only helpers and create a credentials file:
+
+```powershell
+python -m pip install -r application\requirements.txt
+Copy-Item application\.env.example application\.env
+```
+
+Fill `application/.env`, then run all requests sequentially:
+
+```powershell
+python -m application.web_smoke_test
+```
+
+For a credentials file in another location:
+
+```powershell
+python -m application.web_smoke_test --env-file D:\path\to\.env
+```
+
+Useful options:
+
+```powershell
+# One or several selected requests
+python -m application.web_smoke_test --only erc.cat --only mti.grp
+
+# Override all request timeouts
+python -m application.web_smoke_test --timeout 300
+
+# Use Windows/system certificates (for example with HTTPS inspection)
+python -m application.web_smoke_test --system-trust
+
+# Stop on the first problem
+python -m application.web_smoke_test --fail-fast
+```
+
+Catalog responses are parsed and converted to the application own format;
+group responses are parsed into group rows. Transport-only `cur` and `ext`
+responses are decoded, checked for supplier errors, and required to be
+non-empty. The script never prints request variables and redacts loaded secret
+values from error messages.
+
 ## Generating A Supplier Package
 
 `tools/codegen.py` can generate the first version of a supplier package from a

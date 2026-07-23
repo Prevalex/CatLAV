@@ -33,6 +33,7 @@ __all__ = [
     "fetch_response",
     "parse_catalog_to_own",
     "parse_response",
+    "validate_response",
 ]
 
 
@@ -310,6 +311,15 @@ def _ensure_success_response(data: Any, config: dict[str, Any]) -> None:
         if status is not None and status != error_schema["ok_value"]:
             message = _first_match(data, error_schema["message_path"], "Unknown error")
             _raise_supplier_error(config, message, status)
+
+
+def validate_response(data: Any, supplier_config: dict[str, Any]) -> None:
+    """Raise :class:`SupplierParseError` when a decoded response reports an error.
+
+    This is useful for configured request types such as ``cur`` and ``ext``
+    which have transport rules but no catalog/group parsing schema.
+    """
+    _ensure_success_response(data, supplier_config)
 
 
 def _require_dict(value: Any, config: dict[str, Any], entity_name: str) -> dict[str, Any]:

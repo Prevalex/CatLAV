@@ -1,9 +1,12 @@
 __pycache__/
+.env
+**/.env
 .idea/
 .pytest_cache/
 .mypy_cache/
 .pyright/
 proposals/temp/
+proposals/zArc/Requests/temp/
 proposals/__pycache__
 supplier_config/__pycache__
 tools/__pycache__

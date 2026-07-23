@@ -8,8 +8,10 @@ import pytest
 from application.settings import catlav
 from catlav import (
     DuplicateSupplierError,
+    SupplierParseError,
     SupplierNotFoundError,
     SupplierRegistry,
+    validate_response,
 )
 
 
@@ -40,3 +42,14 @@ def test_registry_rejects_duplicate_names() -> None:
 def test_facade_reports_unknown_supplier() -> None:
     with pytest.raises(SupplierNotFoundError, match="Available: asb, erc, mti, muk"):
         catlav.config("missing")
+
+
+def test_validate_response_supports_transport_only_requests() -> None:
+    error = {
+        "IsError": True,
+        "ResultMessages": "Invalid credentials",
+        "ErrorCode": 401,
+    }
+
+    with pytest.raises(SupplierParseError, match="Invalid credentials"):
+        validate_response(error, catlav.config("erc"))  # type: ignore[arg-type]
