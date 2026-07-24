@@ -47,6 +47,10 @@ Runtime dependencies used by the engine:
 - `requests`
 - `xmltodict`
 
+Optional library dependencies:
+
+- `openpyxl` through the `xlsx` extra for Excel sources.
+
 Application-level dependencies may include:
 
 - `python-dotenv` for loading credentials from a local `.env` file;
@@ -76,8 +80,12 @@ secrets = {
 }
 
 config = catlav.config("erc")
-raw_data = fetch_response("cat", config, variables=secrets)
-supplier_products = fetch_and_parse_response("cat", config, variables=secrets)
+raw_data = fetch_response("catalog", config, variables=secrets)
+supplier_products = fetch_and_parse_response(
+    "catalog",
+    config,
+    variables=secrets,
+)
 own_products = fetch_catalog_to_own(config, variables=secrets)
 ```
 
@@ -97,7 +105,7 @@ own_products = catlav.fetch_catalog(
 - prepare and execute configured HTTP requests;
 - decode JSON and XML responses;
 - check supplier error responses;
-- extract `cat` and `grp` data using JSONPath;
+- extract catalog and group data using JSONPath;
 - run configured transforms;
 - convert parsed supplier products to the own product format when the supplier config provides that mapping.
 
@@ -111,20 +119,22 @@ Each supplier package defines its transport rules in:
 application/supplier_config/<supplier>/transport.py
 ```
 
-The module exports one `REQUESTS` mapping. Its keys are request types understood
-by the application and by `fetch_response()`:
+The module exports one `REQUESTS` mapping. Its keys are application-defined
+request IDs. CatLAV does not assign meaning to those keys; each rule declares
+its semantic result through `response_kind`.
 
-| Request type | Intended data |
-| --- | --- |
-| `cat` | product catalog |
-| `grp` | category/group catalog |
-| `cur` | supplier currency rates |
-| `ext` | additional product data |
+The temporary application uses descriptive request IDs:
 
-Only configure request types that the supplier actually supports. The names
-`cat` and `grp` also correspond to parser sections in `supplier_config`.
-Additional transport-only names such as `cur` and `ext` may be downloaded and
-decoded with `fetch_response()` without having a product parser.
+| Request ID | `response_kind` | Intended data |
+| --- | --- | --- |
+| `catalog` | `catalog` | product catalog |
+| `groups` | `groups` | category/group taxonomy |
+| `currency` | `currency` | supplier currency rates |
+| `extended` | `extended` | additional product data |
+
+An application may instead use IDs such as `daily_price`,
+`category_taxonomy`, or `rates`. The request ID selects a transport rule;
+high-level behavior depends only on the required `response_kind`.
 
 ### Request Rule Fields
 
@@ -132,21 +142,84 @@ Each value in `REQUESTS` is one request rule:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `source` | no | Data source. Currently only `"http"` is supported; it is also the default. |
-| `method` | no | HTTP method. Defaults to `"GET"` and is normalized to uppercase. |
-| `url` | yes | Endpoint URL. May contain `{variable}` placeholders. |
-| `response_format` | no | How to decode the response: `"json"` (default), `"xml"`, `"text"`, or `"bytes"`. |
+| `response_kind` | yes | Semantic result: `"catalog"`, `"groups"`, `"currency"`, or `"extended"`. |
+| `source` | no | Data source: `"http"` (default) or `"file"`. |
+| `method` | HTTP only | HTTP method. Defaults to `"GET"` and is normalized to uppercase. |
+| `url` | HTTP | Endpoint URL. For file sources it is accepted as a compatibility alias for `path`. |
+| `path` | file | File name as `str` or `pathlib.Path`. May contain `{variable}` placeholders. |
+| `response_format` | no | How to decode data. Defaults to `"json"`; see [Response Formats](#response-formats). |
 | `params` | no | Query-string parameters passed to `requests`. |
 | `data` | no | Form data, text, bytes, or another request body passed as `data=`. |
 | `json` | no | JSON-compatible body passed as `json=`. Use either `data` or `json` for one request. |
 | `headers` | no | HTTP headers passed to `requests`. |
+| `base_path` | file | Base directory for a relative `path`; the runtime `base_path=` argument takes precedence. |
+| `open_options` | file | Keyword arguments for `Path.open()`, for example `encoding`, `errors`, or `newline`. |
+| `reader_options` | no | Keyword arguments for the JSON, XML, or CSV decoder. |
+| `load_options` | XLSX | Keyword arguments for `openpyxl.load_workbook()`. Defaults include `data_only=True` and `read_only=True`. |
+| `sheet_name` | XLSX | Worksheet name (`str`) or zero-based worksheet index (`int`). The active sheet is the default. |
+| `header_row` | `xlsx_dict` | One-based header row number. Defaults to `1`. |
+| `skip_blank_rows` | XLSX | Skip completely blank rows. Defaults to `True`. |
 | `required_variables` | no | Names that must be present and non-empty in the runtime `variables` mapping. |
 | `prepare_variables` | no | Callable for values calculated at request time. |
-| `timeout` | no | Request timeout in seconds. Defaults to 120 in the engine. |
+| `timeout` | HTTP only | Request timeout in seconds. Defaults to 120 in the engine. |
 
 At present, `params`, `data`, `json`, and `headers` are the supported
 `requests.request()` keyword arguments. Add engine support deliberately before
 putting other transport options into a supplier config.
+
+### Request IDs And Response Kinds
+
+Request IDs select transport rules:
+
+```python
+raw_data = fetch_response("daily_price", supplier_config)
+```
+
+`response_kind` selects semantic processing:
+
+- `catalog` uses the product parser and can be converted to own format;
+- `groups` uses the category/group parser;
+- `currency` and `extended` are decoded and returned as transport-only data.
+
+`fetch_and_parse_response(request_id, ...)` reads `response_kind` from the
+request rule. `fetch_catalog_to_own()` automatically finds the only configured
+`catalog` request:
+
+```python
+products = fetch_catalog_to_own(supplier_config)
+```
+
+When a supplier has several catalog requests, select one explicitly:
+
+```python
+products = fetch_catalog_to_own(
+    supplier_config,
+    request_id="w600_price",
+)
+```
+
+Parser schemas are independent from request IDs:
+
+```python
+supplier_config = {
+    "name": SUPPLIER_NAME,
+    "parsers": {
+        "catalog": {
+            "kind": "items",
+            "path": "$.products[*]",
+        },
+        "groups": {
+            "kind": "groups",
+            "path": "$.categories[*]",
+            "transform": {...},
+        },
+    },
+    "requests": REQUESTS,
+}
+```
+
+Every request rule must declare `response_kind`. Parser schemas must be placed
+under `supplier_config["parsers"]`; request IDs are never used as parser keys.
 
 ### Simple Request Template
 
@@ -155,7 +228,8 @@ application:
 
 ```python
 REQUESTS = {
-    "cat": {
+    "supplier_price": {
+        "response_kind": "catalog",
         "source": "http",
         "method": "GET",
         "url": "https://supplier.example/api/catalog",
@@ -176,16 +250,16 @@ REQUESTS = {
 }
 ```
 
-Placeholders are recursively replaced in strings inside `url`, `params`,
-`data`, `json`, and `headers`. Missing placeholders produce
-`SupplierRequestError`, so every external placeholder should normally be
-listed in `required_variables`.
+Placeholders are recursively replaced in strings throughout the request rule,
+including `url`, `path`, options, request bodies, and headers. Missing
+placeholders produce `SupplierRequestError`, so every external placeholder
+should normally be listed in `required_variables`.
 
 The application supplies the values at runtime:
 
 ```python
 data = fetch_response(
-    "cat",
+    "supplier_price",
     supplier_config,
     variables={
         "supplier_login": "...",
@@ -222,7 +296,8 @@ def prepare_catalog_variables(context: RequestContext) -> Mapping[str, Any]:
 
 
 REQUESTS = {
-    "cat": {
+    "catalog": {
+        "response_kind": "catalog",
         "method": "POST",
         "url": "https://supplier.example/api/catalog",
         "response_format": "xml",
@@ -247,6 +322,7 @@ REQUESTS = {
 | `variables` | Runtime mapping passed through `variables=` |
 | `warehouse` | Optional value passed through `warehouse=` |
 | `now` | Optional timestamp passed through `now=`, primarily useful for deterministic tests |
+| `base_path` | Optional base directory passed through `base_path=` for relative file sources |
 
 The callable must return a mapping. Its values are merged with runtime
 variables and may then be referenced by placeholders. Required runtime
@@ -255,19 +331,119 @@ variables are checked before the callable is invoked.
 Keep ordinary request data in `REQUESTS`. Use a function only for values that
 really must be calculated.
 
+### Response Formats
+
+HTTP and file sources use the same `response_format` names:
+
+| Format | Result |
+| --- | --- |
+| `text` (alias `txt`) | `str` |
+| `bytes` (alias `bin`) | `bytes` |
+| `json` | JSON-compatible Python objects |
+| `xml` | Dictionary/list structures produced by `xmltodict` |
+| `csv_list` | `list[list[str]]` produced by `csv.reader` |
+| `csv_dict` | `list[dict[str, str]]` produced by `csv.DictReader` |
+| `xlsx_list` (alias `xlsx`) | Worksheet rows as `list[list[Any]]` |
+| `xlsx_dict` | Worksheet rows as dictionaries using `header_row` |
+
+`csv_dict` and `xlsx_dict` normally fit catalog parsing best because the CatLAV
+product pipeline expects source records to be dictionaries. The list variants
+are useful for group data and custom preprocessing.
+
+Install XLSX support separately when it is needed:
+
+```powershell
+python -m pip install -e ".[xlsx]"
+```
+
+`data_only=True` reads values cached in the workbook; openpyxl does not
+calculate formulas.
+
+### File Sources
+
+Simple JSON or XML file:
+
+```python
+from pathlib import Path
+
+REQUESTS = {
+    "catalog": {
+        "response_kind": "catalog",
+        "source": "file",
+        "path": Path("catalogs/supplier.json"),
+        "response_format": "json",
+        "open_options": {"encoding": "utf-8"},
+    },
+}
+```
+
+CSV records:
+
+```python
+REQUESTS = {
+    "catalog": {
+        "response_kind": "catalog",
+        "source": "file",
+        "path": "{catalog_dir}/supplier.csv",
+        "response_format": "csv_dict",
+        "required_variables": ("catalog_dir",),
+        "open_options": {
+            "encoding": "utf-8-sig",
+            "newline": "",
+        },
+        "reader_options": {
+            "delimiter": ";",
+        },
+    },
+}
+```
+
+Excel records:
+
+```python
+REQUESTS = {
+    "catalog": {
+        "response_kind": "catalog",
+        "source": "file",
+        "path": "{catalog_dir}/supplier.xlsx",
+        "response_format": "xlsx_dict",
+        "required_variables": ("catalog_dir",),
+        "sheet_name": "Price",
+        "header_row": 2,
+        "load_options": {
+            "data_only": True,
+            "read_only": True,
+        },
+    },
+}
+```
+
+Relative file names are resolved against the runtime `base_path=` argument,
+then the configured `base_path`, and finally the current working directory:
+
+```python
+products = fetch_catalog_to_own(
+    supplier_config,
+    base_path=Path("D:/catalogs"),
+)
+```
+
+File open, decoding, missing-sheet, and malformed-header failures are wrapped
+in `SupplierRequestError` with supplier and request context.
+
 ### Execution And Decoding
 
-`fetch_response()` performs a configured request in this order:
+`fetch_response()` performs configured loading in this order:
 
-1. Find `supplier_config["requests"][rq_typ]`.
+1. Find `supplier_config["requests"][request_id]`.
 2. Validate `required_variables`.
 3. Run `prepare_variables`, when configured.
 4. Replace placeholders and build the request.
-5. Call `client.request(...)`, or `requests.request(...)` by default.
-6. Call `response.raise_for_status()`.
-7. Decode the body according to `response_format`.
+5. Dispatch to the `http` or `file` source loader.
+6. Read the response body or file.
+7. Decode data according to `response_format`.
 
-Transport, HTTP status, and decoding failures are wrapped in
+Transport, HTTP status, file I/O, and decoding failures are wrapped in
 `SupplierRequestError`. Supplier errors encoded inside an otherwise successful
 JSON/XML body are described separately by the top-level `error` parser config.
 For example, ASB reports request failures through HTTP, while ERC, MTI, and MUK
@@ -282,7 +458,7 @@ import requests
 
 session = requests.Session()
 data = fetch_response(
-    "cat",
+    "catalog",
     supplier_config,
     variables=secrets,
     client=session,
@@ -314,12 +490,12 @@ supplier configurations.
 
 Before considering a new transport complete, verify:
 
-1. Every supported request type has the correct method and URL.
+1. Every request has the correct `response_kind`, source, and URL/path.
 2. Credentials appear only as placeholder names and in `required_variables`.
 3. Query parameters use `params`; request bodies use `data` or `json`.
 4. `response_format` matches the real response body.
 5. Dynamic values are isolated in a small `prepare_variables` function.
-6. The timeout is suitable for the expected catalog size.
+6. HTTP timeouts and file encodings are suitable for the data source.
 7. A fake-client test checks the prepared method, URL, parameters/body, and headers.
 8. A sample error response is covered when the supplier returns structured errors.
 9. One real request is tested from the target application environment.
@@ -397,7 +573,8 @@ supplier_to_own = {
 
 ```python
 REQUESTS = {
-    "cat": {
+    "supplier_price": {
+        "response_kind": "catalog",
         "source": "http",
         "method": "GET",
         "url": "https://supplier.example/api/catalog",
@@ -424,14 +601,16 @@ from .transport import REQUESTS
 supplier_config = {
     "name": SUPPLIER_NAME,
     "error": {...},
-    "cat": {
-        "kind": "items",
-        "path": "$.path.to.products[*]",
-    },
-    "grp": {
-        "kind": "groups",
-        "path": "$.path.to.groups[*]",
-        "transform": {...},
+    "parsers": {
+        "catalog": {
+            "kind": "items",
+            "path": "$.path.to.products[*]",
+        },
+        "groups": {
+            "kind": "groups",
+            "path": "$.path.to.groups[*]",
+            "transform": {...},
+        },
     },
     "source_descriptor": supplier_descriptor,
     "to_own": supplier_to_own,
@@ -453,11 +632,11 @@ Current required variables:
 
 | Supplier | Request | Variables |
 | --- | --- | --- |
-| ERC | `cat`, `grp`, `cur` | `erc_email`, `erc_pass` |
-| MTI | `cat` | `mti_id`, `mti_key`; optional `mti_warehouse` |
-| MTI | `grp` | `mti_categories_key` |
-| MUK | `cat`, `grp`, `cur` | `muk_sid` |
-| ASB | `cat`, `ext` | `asbis_user`, `asbis_pass` |
+| ERC | `catalog`, `groups`, `currency` | `erc_email`, `erc_pass` |
+| MTI | `catalog` | `mti_id`, `mti_key`; optional `mti_warehouse` |
+| MTI | `groups` | `mti_categories_key` |
+| MUK | `catalog`, `groups`, `currency` | `muk_sid` |
+| ASB | `catalog` | `asbis_user`, `asbis_pass` |
 
 Example with `python-dotenv` in application code:
 
@@ -477,10 +656,10 @@ own_products = catlav.fetch_catalog(
 `application/web_smoke_test.py` calls every web request currently declared by
 the four application suppliers:
 
-- ASB: `cat`, `ext`;
-- ERC: `cat`, `cur`, `grp`;
-- MTI: `cat`, `grp`;
-- MUK: `cat`, `cur`, `grp`.
+- ASB: `catalog` (`extended` can be enabled in its transport config);
+- ERC: `catalog`, `currency`, `groups`;
+- MTI: `catalog`, `groups`;
+- MUK: `catalog`, `currency`, `groups`.
 
 Install the application-only helpers and create a credentials file:
 
@@ -505,7 +684,7 @@ Useful options:
 
 ```powershell
 # One or several selected requests
-python -m application.web_smoke_test --only erc.cat --only mti.grp
+python -m application.web_smoke_test --only erc.catalog --only mti.groups
 
 # Override all request timeouts
 python -m application.web_smoke_test --timeout 300
@@ -518,10 +697,10 @@ python -m application.web_smoke_test --fail-fast
 ```
 
 Catalog responses are parsed and converted to the application own format;
-group responses are parsed into group rows. Transport-only `cur` and `ext`
-responses are decoded, checked for supplier errors, and required to be
-non-empty. The script never prints request variables and redacts loaded secret
-values from error messages.
+group responses are parsed into group rows. Transport-only `currency` and
+`extended` responses are decoded, checked for supplier errors, and required
+to be non-empty. The script never prints request variables and redacts loaded
+secret values from error messages.
 
 ## Generating A Supplier Package
 

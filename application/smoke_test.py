@@ -12,6 +12,7 @@ from catlav import (
     SupplierRequestError,
     fetch_catalog_to_own,
     fetch_response,
+    get_response_kind,
     parse_catalog_to_own,
     parse_response,
 )
@@ -21,20 +22,20 @@ SAMPLE_DIR = Path(__file__).with_name("samples")
 supplier_configs = catlav.suppliers
 
 TEST_CASES = [
-    ("erc", "cat"),
-    ("erc", "grp"),
-    ("mti", "cat"),
-    ("mti", "grp"),
-    ("muk", "cat"),
-    ("muk", "grp"),
-    ("asb", "cat"),
+    ("erc", "catalog"),
+    ("erc", "groups"),
+    ("mti", "catalog"),
+    ("mti", "groups"),
+    ("muk", "catalog"),
+    ("muk", "groups"),
+    ("asb", "catalog"),
 ]
 
 
 ERROR_CASES = [
-    ("erc", "cat", "erc.err.in.json"),
-    ("mti", "cat", "mti.err.in.json"),
-    ("muk", "cat", "muk.err.in.json"),
+    ("erc", "catalog", "erc.err.in.json"),
+    ("mti", "catalog", "mti.err.in.json"),
+    ("muk", "catalog", "muk.err.in.json"),
 ]
 
 CONVERSION_CASES = ["erc", "mti", "muk", "asb"]
@@ -111,24 +112,34 @@ def load_json_file(path: Path) -> Any:
 def run_parse_cases() -> int:
     failures = 0
 
-    for supplier_name, rq_typ in TEST_CASES:
+    for supplier_name, request_id in TEST_CASES:
         config = supplier_configs[supplier_name]
-        source_path = SAMPLE_DIR / Path(f"{supplier_name}.{rq_typ}.in.json")
-        expected_path = SAMPLE_DIR / Path(f"{supplier_name}.{rq_typ}.out.json")
+        source_path = SAMPLE_DIR / Path(f"{supplier_name}.{request_id}.in.json")
+        expected_path = SAMPLE_DIR / Path(f"{supplier_name}.{request_id}.out.json")
 
         data = load_json_file(source_path)
-        parsed = parse_response(data, rq_typ, config)
+        parsed = parse_response(
+            data,
+            get_response_kind(request_id, config),
+            config,
+        )
 
         if not expected_path.exists():
-            print(f"{supplier_name}.{rq_typ}: parsed {len(parsed)}, no expected file")
+            print(
+                f"{supplier_name}.{request_id}: "
+                f"parsed {len(parsed)}, no expected file"
+            )
             continue
 
         expected = load_json_file(expected_path)
         if parsed == expected:
-            print(f"{supplier_name}.{rq_typ}: OK ({len(parsed)})")
+            print(f"{supplier_name}.{request_id}: OK ({len(parsed)})")
         else:
             failures += 1
-            print(f"{supplier_name}.{rq_typ}: FAIL parsed={len(parsed)} expected={len(expected)}")
+            print(
+                f"{supplier_name}.{request_id}: FAIL "
+                f"parsed={len(parsed)} expected={len(expected)}"
+            )
 
     return failures
 
@@ -136,12 +147,16 @@ def run_parse_cases() -> int:
 def run_error_cases() -> int:
     failures = 0
 
-    for supplier_name, rq_typ, filename in ERROR_CASES:
+    for supplier_name, request_id, filename in ERROR_CASES:
         config = supplier_configs[supplier_name]
         data = load_json_file(SAMPLE_DIR / Path(filename))
 
         try:
-            parse_response(data, rq_typ, config)
+            parse_response(
+                data,
+                get_response_kind(request_id, config),
+                config,
+            )
         except SupplierParseError as exc:
             print(f"{supplier_name}.err: OK ({exc})")
         else:
@@ -156,7 +171,9 @@ def run_conversion_cases() -> int:
 
     for supplier_name in CONVERSION_CASES:
         config = supplier_configs[supplier_name]
-        data = load_json_file(SAMPLE_DIR / Path(f"{supplier_name}.cat.in.json"))
+        data = load_json_file(
+            SAMPLE_DIR / Path(f"{supplier_name}.catalog.in.json")
+        )
         products = parse_catalog_to_own(data, config)
 
         if products:
@@ -171,7 +188,7 @@ def run_conversion_cases() -> int:
 def run_transport_cases() -> int:
     failures = 0
 
-    erc_data = load_json_file(SAMPLE_DIR / "erc.cat.in.json")
+    erc_data = load_json_file(SAMPLE_DIR / "erc.catalog.in.json")
     erc_client = FakeClient(FakeResponse(json.dumps(erc_data, ensure_ascii=False)))
     erc_products = fetch_catalog_to_own(
         supplier_configs["erc"],
@@ -192,7 +209,7 @@ def run_transport_cases() -> int:
 
     mti_client = FakeClient(FakeResponse("<response><status>1</status></response>"))
     mti_data = fetch_response(
-        "cat",
+        "catalog",
         supplier_configs["mti"],
         variables={"mti_id": "123", "mti_key": "key"},
         warehouse="W300",
@@ -216,7 +233,7 @@ def run_transport_cases() -> int:
 
     asb_client = FakeClient(FakeResponse("<CONTENT><PRICES /></CONTENT>"))
     asb_data = fetch_response(
-        "cat",
+        "catalog",
         supplier_configs["asb"],
         variables={"asbis_user": "user", "asbis_pass": "pass"},
         client=asb_client,
@@ -235,7 +252,7 @@ def run_transport_cases() -> int:
 
     muk_client = FakeClient(FakeResponse("[]"))
     muk_data = fetch_response(
-        "cat",
+        "catalog",
         supplier_configs["muk"],
         variables={"muk_sid": "session-id"},
         client=muk_client,
@@ -248,7 +265,11 @@ def run_transport_cases() -> int:
         print("muk.fetch: FAIL")
 
     try:
-        fetch_response("cat", supplier_configs["muk"], client=FakeClient(FakeResponse("[]")))
+        fetch_response(
+            "catalog",
+            supplier_configs["muk"],
+            client=FakeClient(FakeResponse("[]")),
+        )
     except SupplierRequestError:
         print("missing.credentials: OK")
     else:

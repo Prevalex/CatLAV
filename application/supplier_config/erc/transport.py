@@ -1,5 +1,6 @@
 REQUESTS = {
-    "cat": {
+    "catalog": {
+        "response_kind": "catalog",
         "source": "http",
         "method": "POST",
         "url": "https://connect.erc.ua/connectservice/api/specprice/DoExport",
@@ -14,7 +15,8 @@ REQUESTS = {
         "required_variables": ("erc_email", "erc_pass"),
         "timeout": 120,
     },
-    "cur": {
+    "currency": {
+        "response_kind": "currency",
         "source": "http",
         "method": "POST",
         "url": "https://connect.erc.ua/connectservice/api/specprice/DoExport",
@@ -29,7 +31,8 @@ REQUESTS = {
         "required_variables": ("erc_email", "erc_pass"),
         "timeout": 120,
     },
-    "grp": {
+    "groups": {
+        "response_kind": "groups",
         "source": "http",
         "method": "POST",
         "url": "https://connect.erc.ua/connectservice/api/SpecPrice/GetCategories",

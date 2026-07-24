@@ -1,5 +1,6 @@
 REQUESTS = {
-    "cat": {
+    "catalog": {
+        "response_kind": "catalog",
         "source": "http",
         "method": "GET",
         "url": "https://services.it4profit.com/product/ru/508/PriceAvail.xml",
@@ -11,7 +12,8 @@ REQUESTS = {
         "required_variables": ("asbis_user", "asbis_pass"),
         "timeout": 120,
     },
-    #"ext": {
+    #"extended": {
+    #    "response_kind": "extended",
     #    "source": "http",
     #    "method": "GET",
     #    "url": "https://services.it4profit.com/product/ru/508/ProductList.xml",

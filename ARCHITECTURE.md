@@ -66,6 +66,12 @@ products = catlav.fetch_catalog(
 - Секреты передаются приложением через `variables`; библиотека не читает `.env`.
 - Новый поставщик добавляется как новый подпакет конфигураций, без ветвления в
   движке.
+- Источник данных и его формат независимы: `source` выбирает HTTP или файл,
+  `response_format` выбирает JSON/XML/text/bytes/CSV/XLSX decoder.
+- Идентификатор запроса принадлежит приложению; семантику результата задаёт
+  отдельный `response_kind`: `catalog`, `groups`, `currency` или `extended`.
+- Parser-схемы находятся в `supplier_config["parsers"]` и адресуются по
+  `response_kind`, а не по transport request ID.
 
 ## Этапы миграции
 
@@ -76,4 +82,3 @@ products = catlav.fetch_catalog(
 - [x] Перевести smoke-проверки на новый публичный API.
 - [x] Добавить packaging-конфигурацию и контрактные тесты.
 - [ ] После стабилизации библиотеки вынести `application/` в отдельный проект.
-

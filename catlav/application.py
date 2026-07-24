@@ -6,12 +6,13 @@ from dataclasses import dataclass
 from typing import Any, Mapping
 
 from .engine import (
-    RequestType,
+    ResponseKind,
     fetch_and_parse_response,
     fetch_catalog_to_own,
     fetch_response,
     parse_catalog_to_own,
     parse_response,
+    resolve_request_id,
 )
 from .registry import SupplierRegistry
 
@@ -51,31 +52,56 @@ class CatLAV:
     def config(self, supplier: str) -> Mapping[str, Any]:
         return self.suppliers[supplier]
 
-    def fetch(self, supplier: str, request_type: str, **kwargs: Any) -> Any:
-        return fetch_response(request_type, self.config(supplier), **kwargs)
+    def fetch(self, supplier: str, request_id: str, **kwargs: Any) -> Any:
+        return fetch_response(request_id, self.config(supplier), **kwargs)
 
     def fetch_and_parse(
         self,
         supplier: str,
-        request_type: RequestType,
+        request_id: str,
         **kwargs: Any,
     ) -> list[Any]:
         return fetch_and_parse_response(
-            request_type,
+            request_id,
             self.config(supplier),  # type: ignore[arg-type]
             **kwargs,
         )
 
-    def fetch_catalog(self, supplier: str, **kwargs: Any) -> list[dict[str, Any]]:
+    def fetch_catalog(
+        self,
+        supplier: str,
+        *,
+        request_id: str | None = None,
+        **kwargs: Any,
+    ) -> list[dict[str, Any]]:
         return fetch_catalog_to_own(
             self.config(supplier),  # type: ignore[arg-type]
+            request_id=request_id,
             **kwargs,
         )
 
-    def parse(self, supplier: str, data: Any, request_type: RequestType) -> list[Any]:
+    def resolve_request(
+        self,
+        supplier: str,
+        response_kind: ResponseKind | str,
+        *,
+        request_id: str | None = None,
+    ) -> str:
+        return resolve_request_id(
+            self.config(supplier),
+            response_kind,
+            request_id=request_id,
+        )
+
+    def parse(
+        self,
+        supplier: str,
+        data: Any,
+        response_kind: ResponseKind | str,
+    ) -> list[Any]:
         return parse_response(
             data,
-            request_type,
+            response_kind,
             self.config(supplier),  # type: ignore[arg-type]
         )
 

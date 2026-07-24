@@ -43,7 +43,8 @@ def prepare_catalog_variables(context: RequestContext) -> Mapping[str, Any]:
 
 
 REQUESTS = {
-    "cat": {
+    "catalog": {
+        "response_kind": "catalog",
         "source": "http",
         "method": "POST",
         "url": "https://api.mti.ua",
@@ -54,7 +55,8 @@ REQUESTS = {
         "prepare_variables": prepare_catalog_variables,
         "timeout": 120,
     },
-    "grp": {
+    "groups": {
+        "response_kind": "groups",
         "source": "http",
         "method": "GET",
         "url": "https://products.mti.ua/api/",

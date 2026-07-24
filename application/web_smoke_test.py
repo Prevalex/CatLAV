@@ -17,6 +17,7 @@ from urllib.parse import quote, quote_plus
 
 from application.settings import catlav
 from catlav import (
+    get_response_kind,
     parse_catalog_to_own,
     parse_response,
     validate_response,
@@ -52,7 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         metavar="SUPPLIER.REQUEST",
         help=(
-            "Run only this case, for example --only erc.cat. "
+            "Run only this case, for example --only erc.catalog. "
             "May be supplied more than once."
         ),
     )
@@ -87,10 +88,9 @@ def configured_cases() -> list[tuple[str, str]]:
         requests_config = config.get("requests", {})
         if not isinstance(requests_config, Mapping):
             continue
-        cases.extend(
-            (supplier_name, request_type)
-            for request_type in requests_config
-        )
+        for request_id in requests_config:
+            get_response_kind(request_id, config)
+            cases.append((supplier_name, request_id))
     return cases
 
 
@@ -100,8 +100,8 @@ def select_cases(requested: list[str] | None) -> list[tuple[str, str]]:
         return available
 
     available_names = {
-        f"{supplier}.{request_type}": (supplier, request_type)
-        for supplier, request_type in available
+        f"{supplier}.{request_id}": (supplier, request_id)
+        for supplier, request_id in available
     }
     unknown = sorted(set(requested) - set(available_names))
     if unknown:
@@ -158,9 +158,9 @@ def required_variable_names(
     cases: Iterable[tuple[str, str]],
 ) -> set[str]:
     names: set[str] = set()
-    for supplier_name, request_type in cases:
+    for supplier_name, request_id in cases:
         config = catlav.config(supplier_name)
-        request_config = config["requests"][request_type]
+        request_config = config["requests"][request_id]
         names.update(request_config.get("required_variables", ()))
     names.add("mti_warehouse")
     return names
@@ -181,10 +181,10 @@ def load_variables(
 
 def missing_variables(
     supplier_name: str,
-    request_type: str,
+    request_id: str,
     variables: Mapping[str, str],
 ) -> list[str]:
-    request_config = catlav.config(supplier_name)["requests"][request_type]
+    request_config = catlav.config(supplier_name)["requests"][request_id]
     return [
         name
         for name in request_config.get("required_variables", ())
@@ -230,21 +230,22 @@ def require_non_empty(data: Any) -> None:
 
 def validate_case(
     supplier_name: str,
-    request_type: str,
+    request_id: str,
     data: Any,
 ) -> str:
     config = catlav.config(supplier_name)
     validate_response(data, config)  # type: ignore[arg-type]
     require_non_empty(data)
+    response_kind = get_response_kind(request_id, config)
 
-    if request_type == "cat" and config.get("cat"):
+    if response_kind == "catalog":
         products = parse_catalog_to_own(data, config)  # type: ignore[arg-type]
         if not products:
             raise ValueError("Parsed own catalog is empty.")
         return f"{payload_summary(data)}; {len(products)} own product(s)"
 
-    if request_type == "grp" and config.get("grp"):
-        groups = parse_response(data, "grp", config)  # type: ignore[arg-type]
+    if response_kind == "groups":
+        groups = parse_response(data, "groups", config)  # type: ignore[arg-type]
         if not groups:
             raise ValueError("Parsed group catalog is empty.")
         return f"{payload_summary(data)}; {len(groups)} group row(s)"
@@ -265,7 +266,7 @@ def enable_system_trust() -> None:
 
 def run_case(
     supplier_name: str,
-    request_type: str,
+    request_id: str,
     *,
     variables: Mapping[str, str],
     timeout: float | None,
@@ -278,11 +279,15 @@ def run_case(
     }
     if timeout is not None:
         kwargs["timeout"] = timeout
-    if supplier_name == "mti" and request_type == "cat" and mti_warehouse:
+    if (
+        supplier_name == "mti"
+        and get_response_kind(request_id, catlav.config(supplier_name)) == "catalog"
+        and mti_warehouse
+    ):
         kwargs["warehouse"] = mti_warehouse
 
-    data = catlav.fetch(supplier_name, request_type, **kwargs)
-    return validate_case(supplier_name, request_type, data)
+    data = catlav.fetch(supplier_name, request_id, **kwargs)
+    return validate_case(supplier_name, request_id, data)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -314,9 +319,9 @@ def main(argv: list[str] | None = None) -> int:
     secrets = secret_variants(variables)
 
     with Session() as session:
-        for supplier_name, request_type in cases:
-            case_name = f"{supplier_name}.{request_type}"
-            missing = missing_variables(supplier_name, request_type, variables)
+        for supplier_name, request_id in cases:
+            case_name = f"{supplier_name}.{request_id}"
+            missing = missing_variables(supplier_name, request_id, variables)
             if missing:
                 skipped += 1
                 print(f"{case_name}: SKIP — missing {', '.join(missing)}", flush=True)
@@ -325,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
 
             configured_timeout = catlav.config(supplier_name)["requests"][
-                request_type
+                request_id
             ].get("timeout", 120)
             effective_timeout = args.timeout or configured_timeout
             print(
@@ -336,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 details = run_case(
                     supplier_name,
-                    request_type,
+                    request_id,
                     variables=variables,
                     timeout=args.timeout,
                     mti_warehouse=args.mti_warehouse,

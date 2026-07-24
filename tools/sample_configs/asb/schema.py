@@ -5,8 +5,6 @@ from types import NoneType
 from typing import Any
 
 from catlav.converters import (
-    to_bool,
-    to_bool_none,
     to_float,
     to_float_none,
     to_int,

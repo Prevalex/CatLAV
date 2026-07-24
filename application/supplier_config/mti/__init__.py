@@ -12,16 +12,18 @@ supplier_config = {
         "ok_value": "1",
         "message_path": "$.response.error",
     },
-    "cat": {
-        "kind": "items",
-        "path": "$.response.result.productgroup[*].products.product",
-    },
-    "grp": {
-        "kind": "groups",
-        "path": "$.root.categorieslist.category[*]",
-        "transform": {
-            "kind": "fields",
-            "fields": ["@parentID", "@id", "#text"],
+    "parsers": {
+        "catalog": {
+            "kind": "items",
+            "path": "$.response.result.productgroup[*].products.product",
+        },
+        "groups": {
+            "kind": "groups",
+            "path": "$.root.categorieslist.category[*]",
+            "transform": {
+                "kind": "fields",
+                "fields": ["@parentID", "@id", "#text"],
+            },
         },
     },
     "source_descriptor": supplier_descriptor,

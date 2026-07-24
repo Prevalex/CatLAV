@@ -1,5 +1,6 @@
 REQUESTS = {
-    "cat": {
+    "catalog": {
+        "response_kind": "catalog",
         "source": "http",
         "method": "POST",
         "url": "https://api.muk.ua/{muk_sid}/JSON/PRICE",
@@ -7,7 +8,8 @@ REQUESTS = {
         "required_variables": ("muk_sid",),
         "timeout": 120,
     },
-    "cur": {
+    "currency": {
+        "response_kind": "currency",
         "source": "http",
         "method": "POST",
         "url": "https://api.muk.ua/{muk_sid}/JSON/CURRENCY",
@@ -16,7 +18,8 @@ REQUESTS = {
         "required_variables": ("muk_sid",),
         "timeout": 120,
     },
-    "grp": {
+    "groups": {
+        "response_kind": "groups",
         "source": "http",
         "method": "POST",
         "url": "https://api.muk.ua/{muk_sid}/JSON/CATEGORY",

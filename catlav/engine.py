@@ -7,11 +7,14 @@ descriptors, and mapping rules live in supplier config modules.
 
 from __future__ import annotations
 
+import csv
+import io
 import json
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
+from pathlib import Path
 from typing import Any, Callable, Literal, Mapping, Protocol, cast
 
 import jsonpath
@@ -20,19 +23,41 @@ import xmltodict
 from .utils import apply_cvt_dict_to_dicts, map_dic_to_dic
 
 
-RequestType = Literal["grp", "cat"]
-ResponseFormat = Literal["json", "xml", "text", "bytes"]
+ResponseKind = Literal["catalog", "groups", "currency", "extended"]
+ResponseFormat = Literal[
+    "json",
+    "xml",
+    "text",
+    "bytes",
+    "csv_dict",
+    "csv_list",
+    "xlsx_dict",
+    "xlsx_list",
+]
+
+_FORMAT_ALIASES = {
+    "txt": "text",
+    "bin": "bytes",
+    "xlsx": "xlsx_list",
+}
+_TEXT_FORMATS = {"json", "xml", "text", "csv_dict", "csv_list"}
+_BINARY_FORMATS = {"bytes", "xlsx_dict", "xlsx_list"}
+_RESPONSE_FORMATS = _TEXT_FORMATS | _BINARY_FORMATS
+_RESPONSE_KINDS = {"catalog", "groups", "currency", "extended"}
 
 __all__ = [
     "RequestContext",
+    "ResponseKind",
     "SupplierParseError",
     "SupplierRequestError",
     "convert_products_to_own",
     "fetch_and_parse_response",
     "fetch_catalog_to_own",
     "fetch_response",
+    "get_response_kind",
     "parse_catalog_to_own",
     "parse_response",
+    "resolve_request_id",
     "validate_response",
 ]
 
@@ -56,6 +81,109 @@ class SupplierRequestError(Exception):
     pass
 
 
+def _normalize_response_kind(
+    value: Any,
+    *,
+    error_type: type[SupplierRequestError] | type[SupplierParseError],
+) -> ResponseKind:
+    response_kind = str(value).lower()
+    if response_kind not in _RESPONSE_KINDS:
+        raise error_type(
+            f"Неизвестное назначение ответа: {value!r}. "
+            f"Доступны: {', '.join(sorted(_RESPONSE_KINDS))}."
+        )
+    return cast(ResponseKind, response_kind)
+
+
+def _requests_config(
+    supplier_config: Mapping[str, Any],
+) -> Mapping[str, Any]:
+    supplier_name = str(supplier_config.get("name", "supplier"))
+    requests_config = supplier_config.get("requests")
+    if not isinstance(requests_config, Mapping):
+        raise SupplierRequestError(
+            f"{supplier_name}: запросы поставщика не настроены."
+        )
+    return requests_config
+
+
+def _request_config(
+    request_id: str,
+    supplier_config: Mapping[str, Any],
+) -> Mapping[str, Any]:
+    supplier_name = str(supplier_config.get("name", "supplier"))
+    request_config = _requests_config(supplier_config).get(request_id)
+    if request_config is None:
+        raise SupplierRequestError(
+            f"{supplier_name}: запрос {request_id!r} не настроен."
+        )
+    if not isinstance(request_config, Mapping):
+        raise SupplierRequestError(
+            f"{supplier_name}: конфигурация запроса {request_id!r} "
+            "должна быть Mapping."
+        )
+    return request_config
+
+
+def get_response_kind(
+    request_id: str,
+    supplier_config: Mapping[str, Any],
+) -> ResponseKind:
+    """Return the semantic response kind declared for a request ID."""
+    request_config = _request_config(request_id, supplier_config)
+    configured_kind = request_config.get("response_kind")
+    if configured_kind is None:
+        raise SupplierRequestError(
+            f"{supplier_config.get('name', 'supplier')}: запрос {request_id!r} "
+            "не определяет response_kind."
+        )
+    return _normalize_response_kind(
+        configured_kind,
+        error_type=SupplierRequestError,
+    )
+
+
+def resolve_request_id(
+    supplier_config: Mapping[str, Any],
+    response_kind: ResponseKind | str,
+    *,
+    request_id: str | None = None,
+) -> str:
+    """Resolve one configured request ID by semantic response kind."""
+    expected_kind = _normalize_response_kind(
+        response_kind,
+        error_type=SupplierRequestError,
+    )
+    supplier_name = str(supplier_config.get("name", "supplier"))
+
+    if request_id is not None:
+        actual_kind = get_response_kind(request_id, supplier_config)
+        if actual_kind != expected_kind:
+            raise SupplierRequestError(
+                f"{supplier_name}: запрос {request_id!r} имеет response_kind "
+                f"{actual_kind!r}, ожидался {expected_kind!r}."
+            )
+        return request_id
+
+    matches = [
+        configured_id
+        for configured_id in _requests_config(supplier_config)
+        if isinstance(configured_id, str)
+        and get_response_kind(configured_id, supplier_config) == expected_kind
+    ]
+    if not matches:
+        raise SupplierRequestError(
+            f"{supplier_name}: нет запроса с response_kind={expected_kind!r}."
+        )
+    if len(matches) > 1:
+        raise SupplierRequestError(
+            f"{supplier_name}: несколько запросов имеют "
+            f"response_kind={expected_kind!r}: {', '.join(matches)}. "
+            "Укажите request_id явно."
+        )
+    return matches[0]
+
+
 @dataclass(frozen=True, slots=True)
 class RequestContext:
     """
@@ -69,6 +197,7 @@ class RequestContext:
     variables: Mapping[str, Any]
     warehouse: str | None = None
     now: datetime | None = None
+    base_path: str | Path | None = None
 
 
 def _require_request_variables(
@@ -88,6 +217,8 @@ def _require_request_variables(
 
 
 def _format_request_value(value: Any, variables: Mapping[str, Any]) -> Any:
+    if isinstance(value, Path):
+        return Path(_format_request_value(str(value), variables))
     if isinstance(value, str):
         try:
             return value.format_map(variables)
@@ -135,91 +266,223 @@ def _prepare_request(
     }
 
 
-def _decode_response(response: HttpResponse, response_format: ResponseFormat) -> Any:
+def _get_options(config: Mapping[str, Any], name: str) -> dict[str, Any]:
+    value = config.get(name)
+    if value is None:
+        return {}
+    if not isinstance(value, Mapping):
+        raise SupplierRequestError(f"{name} должен быть Mapping.")
+    return dict(value)
+
+
+def _normalize_response_format(value: Any) -> ResponseFormat:
+    response_format = str(value).lower()
+    response_format = _FORMAT_ALIASES.get(response_format, response_format)
+    if response_format not in _RESPONSE_FORMATS:
+        raise SupplierRequestError(f"Неизвестный формат ответа: {value!r}.")
+    return cast(ResponseFormat, response_format)
+
+
+def _decode_text(
+    text: str,
+    response_format: ResponseFormat,
+    reader_options: Mapping[str, Any],
+) -> Any:
     if response_format == "json":
         try:
-            return json.loads(response.text)
-        except json.JSONDecodeError as exc:
-            raise SupplierRequestError("Ответ сервера не является корректным JSON.") from exc
+            return json.loads(text, **reader_options)
+        except (json.JSONDecodeError, TypeError, ValueError) as exc:
+            raise SupplierRequestError("Данные не являются корректным JSON.") from exc
     if response_format == "xml":
         try:
-            return xmltodict.parse(response.text)
+            return xmltodict.parse(text, **reader_options)
         except Exception as exc:
-            raise SupplierRequestError("Ответ сервера не является корректным XML.") from exc
+            raise SupplierRequestError("Данные не являются корректным XML.") from exc
     if response_format == "text":
-        return response.text
-    if response_format == "bytes":
-        return response.content
-    raise SupplierRequestError(f"Неизвестный формат ответа: {response_format!r}.")
-
-
-def fetch_response(
-    rq_typ: str,
-    supplier_config: Mapping[str, Any],
-    *,
-    variables: Mapping[str, Any] | None = None,
-    warehouse: str | None = None,
-    now: datetime | None = None,
-    timeout: float | None = None,
-    client: HttpClient | None = None,
-) -> Any:
-    """
-    Fetch and decode one supplier response using request rules from its config.
-
-    Args:
-        rq_typ: Configured request type, for example "cat", "grp", "cur", or "ext".
-        supplier_config: Supplier config containing a top-level `requests` mapping.
-        variables: Runtime template values, usually credentials from a secret store.
-        warehouse: Optional warehouse identifier used by dynamic request builders.
-        now: Optional timestamp override, useful for deterministic tests.
-        timeout: Optional timeout override in seconds.
-        client: Optional requests-compatible HTTP client used for testing or pooling.
-
-    Returns:
-        Decoded Python data for JSON/XML responses, text, or bytes according to
-        the configured response format.
-
-    Raises:
-        SupplierRequestError: If request configuration, credentials, transport,
-        HTTP status, or response decoding fails.
-    """
-    supplier_name = str(supplier_config.get("name", "supplier"))
-    requests_config = supplier_config.get("requests")
-    if not isinstance(requests_config, Mapping):
-        raise SupplierRequestError(f"{supplier_name}: запросы поставщика не настроены.")
-
-    request_config = requests_config.get(rq_typ)
-    if request_config is None:
-        raise SupplierRequestError(
-            f"{supplier_name}: тип запроса {rq_typ!r} не настроен."
-        )
-    if not isinstance(request_config, Mapping):
-        raise SupplierRequestError(
-            f"{supplier_name}: конфигурация запроса {rq_typ!r} должна быть Mapping."
-        )
-
-    prepared = _prepare_request(
-        request_config,
-        RequestContext(
-            variables=variables or {},
-            warehouse=warehouse,
-            now=now,
-        ),
-        supplier_name,
+        return text
+    if response_format == "csv_list":
+        try:
+            return [
+                list(row)
+                for row in csv.reader(io.StringIO(text, newline=""), **reader_options)
+            ]
+        except (csv.Error, TypeError, ValueError) as exc:
+            raise SupplierRequestError("Данные не являются корректным CSV.") from exc
+    if response_format == "csv_dict":
+        try:
+            return [
+                dict(row)
+                for row in csv.DictReader(
+                    io.StringIO(text, newline=""),
+                    **reader_options,
+                )
+            ]
+        except (csv.Error, TypeError, ValueError) as exc:
+            raise SupplierRequestError("Данные не являются корректным CSV.") from exc
+    raise SupplierRequestError(
+        f"Формат {response_format!r} нельзя декодировать из текста."
     )
 
-    if prepared.get("source", "http") != "http":
+
+def _xlsx_rows_to_dicts(
+    rows: list[list[Any]],
+    *,
+    header_row: int,
+    skip_blank_rows: bool,
+) -> list[dict[str, Any]]:
+    if isinstance(header_row, bool) or header_row < 1:
+        raise SupplierRequestError("header_row должен быть целым числом от 1.")
+    if header_row > len(rows):
         raise SupplierRequestError(
-            f"{supplier_name}: источник {prepared.get('source')!r} пока не поддерживается."
+            f"В XLSX нет строки заголовков с номером {header_row}."
         )
 
+    header_values = rows[header_row - 1]
+    if not header_values:
+        raise SupplierRequestError("Строка заголовков XLSX пуста.")
+
+    headers: list[str] = []
+    for index, value in enumerate(header_values, start=1):
+        if value is None or str(value).strip() == "":
+            raise SupplierRequestError(
+                f"Заголовок XLSX в колонке {index} пуст."
+            )
+        headers.append(str(value))
+
+    duplicates = sorted({
+        header
+        for header in headers
+        if headers.count(header) > 1
+    })
+    if duplicates:
+        raise SupplierRequestError(
+            f"Заголовки XLSX повторяются: {', '.join(duplicates)}."
+        )
+
+    result: list[dict[str, Any]] = []
+    for row in rows[header_row:]:
+        if skip_blank_rows and all(value is None for value in row):
+            continue
+        result.append({
+            header: row[index] if index < len(row) else None
+            for index, header in enumerate(headers)
+        })
+    return result
+
+
+def _decode_xlsx(
+    source: Path | io.BytesIO,
+    response_format: ResponseFormat,
+    config: Mapping[str, Any],
+) -> list[Any]:
+    try:
+        from openpyxl import load_workbook
+    except ImportError as exc:
+        raise SupplierRequestError(
+            "Для формата XLSX требуется openpyxl. "
+            "Установите CatLAV с extra: pip install 'catlav[xlsx]'."
+        ) from exc
+
+    load_options = _get_options(config, "load_options")
+    load_options.setdefault("data_only", True)
+    load_options.setdefault("read_only", True)
+
+    try:
+        workbook = load_workbook(source, **load_options)
+    except Exception as exc:
+        raise SupplierRequestError("Не удалось открыть XLSX.") from exc
+
+    try:
+        sheet_name = config.get("sheet_name")
+        worksheet: Any
+        if sheet_name is None:
+            worksheet = workbook.active
+            if worksheet is None:
+                raise SupplierRequestError("В XLSX нет активного листа.")
+        elif isinstance(sheet_name, str):
+            if sheet_name not in workbook.sheetnames:
+                raise SupplierRequestError(
+                    f"В XLSX нет листа {sheet_name!r}. "
+                    f"Доступны: {', '.join(workbook.sheetnames)}."
+                )
+            worksheet = workbook[sheet_name]
+        elif isinstance(sheet_name, int) and not isinstance(sheet_name, bool):
+            try:
+                worksheet = workbook.worksheets[sheet_name]
+            except IndexError as exc:
+                raise SupplierRequestError(
+                    f"В XLSX нет листа с индексом {sheet_name}."
+                ) from exc
+        else:
+            raise SupplierRequestError("sheet_name должен быть str, int или None.")
+
+        rows = [
+            list(row)
+            for row in worksheet.iter_rows(values_only=True)
+        ]
+    finally:
+        workbook.close()
+
+    skip_blank_rows = config.get("skip_blank_rows", True)
+    if not isinstance(skip_blank_rows, bool):
+        raise SupplierRequestError("skip_blank_rows должен быть bool.")
+
+    if response_format == "xlsx_list":
+        if skip_blank_rows:
+            return [
+                row
+                for row in rows
+                if not all(value is None for value in row)
+            ]
+        return rows
+
+    header_row = config.get("header_row", 1)
+    if not isinstance(header_row, int):
+        raise SupplierRequestError("header_row должен быть int.")
+    return _xlsx_rows_to_dicts(
+        rows,
+        header_row=header_row,
+        skip_blank_rows=skip_blank_rows,
+    )
+
+
+def _decode_response(
+    response: HttpResponse,
+    response_format: ResponseFormat,
+    config: Mapping[str, Any],
+) -> Any:
+    if response_format == "bytes":
+        return response.content
+    if response_format in {"xlsx_dict", "xlsx_list"}:
+        return _decode_xlsx(io.BytesIO(response.content), response_format, config)
+    return _decode_text(
+        response.text,
+        response_format,
+        _get_options(config, "reader_options"),
+    )
+
+
+def _load_http(
+    prepared: Mapping[str, Any],
+    *,
+    supplier_name: str,
+    request_id: str,
+    timeout: float | None,
+    client: HttpClient | None,
+) -> Any:
     method = str(prepared.get("method", "GET")).upper()
     url = prepared.get("url")
     if not isinstance(url, str) or not url:
-        raise SupplierRequestError(f"{supplier_name}: не задан URL запроса {rq_typ!r}.")
+        raise SupplierRequestError(
+            f"{supplier_name}: не задан URL запроса {request_id!r}."
+        )
 
-    response_format = prepared.get("response_format", "json")
-    effective_timeout = timeout or prepared.get("timeout", 120)
+    response_format = _normalize_response_format(
+        prepared.get("response_format", "json")
+    )
+    effective_timeout = (
+        timeout if timeout is not None else prepared.get("timeout", 120)
+    )
     kwargs = {
         key: prepared[key]
         for key in ("params", "data", "json", "headers")
@@ -242,36 +505,189 @@ def fetch_response(
         response.raise_for_status()
     except Exception as exc:
         raise SupplierRequestError(
-            f"{supplier_name}: HTTP-запрос {rq_typ!r} завершился ошибкой: {exc}"
+            f"{supplier_name}: HTTP-запрос {request_id!r} "
+            f"завершился ошибкой: {exc}"
         ) from exc
 
-    return _decode_response(response, response_format)
+    return _decode_response(response, response_format, prepared)
+
+
+def _resolve_file_path(
+    prepared: Mapping[str, Any],
+    runtime_base_path: str | Path | None,
+) -> Path:
+    path_value = prepared.get("path")
+    if path_value is None:
+        path_value = prepared.get("url")
+    if not isinstance(path_value, (str, Path)) or not str(path_value):
+        raise SupplierRequestError(
+            "Для source='file' требуется непустой path (или совместимый url)."
+        )
+
+    path = Path(path_value).expanduser()
+    if not path.is_absolute():
+        base_path = runtime_base_path
+        if base_path is None:
+            base_path = prepared.get("base_path")
+        path = Path(base_path).expanduser() / path if base_path else Path.cwd() / path
+    return path.resolve()
+
+
+def _read_file_text(path: Path, config: Mapping[str, Any]) -> str:
+    open_options = _get_options(config, "open_options")
+    open_options.setdefault("encoding", "utf-8")
+    try:
+        with path.open("r", **open_options) as file:
+            return file.read()
+    except (OSError, TypeError, ValueError) as exc:
+        raise SupplierRequestError(f"Не удалось прочитать текстовый файл {path}: {exc}") from exc
+
+
+def _read_file_bytes(path: Path, config: Mapping[str, Any]) -> bytes:
+    open_options = _get_options(config, "open_options")
+    try:
+        with path.open("rb", **open_options) as file:
+            return file.read()
+    except (OSError, TypeError, ValueError) as exc:
+        raise SupplierRequestError(f"Не удалось прочитать бинарный файл {path}: {exc}") from exc
+
+
+def _load_file(
+    prepared: Mapping[str, Any],
+    *,
+    supplier_name: str,
+    request_id: str,
+    base_path: str | Path | None,
+) -> Any:
+    path = _resolve_file_path(prepared, base_path)
+    response_format = _normalize_response_format(
+        prepared.get("response_format", "json")
+    )
+
+    try:
+        if response_format == "bytes":
+            return _read_file_bytes(path, prepared)
+        if response_format in {"xlsx_dict", "xlsx_list"}:
+            return _decode_xlsx(path, response_format, prepared)
+        text = _read_file_text(path, prepared)
+        return _decode_text(
+            text,
+            response_format,
+            _get_options(prepared, "reader_options"),
+        )
+    except SupplierRequestError as exc:
+        raise SupplierRequestError(
+            f"{supplier_name}: файл запроса {request_id!r}: {exc}"
+        ) from exc
+
+
+def fetch_response(
+    request_id: str,
+    supplier_config: Mapping[str, Any],
+    *,
+    variables: Mapping[str, Any] | None = None,
+    warehouse: str | None = None,
+    now: datetime | None = None,
+    base_path: str | Path | None = None,
+    timeout: float | None = None,
+    client: HttpClient | None = None,
+) -> Any:
+    """
+    Fetch and decode one supplier response using request rules from its config.
+
+    Args:
+        request_id: Application-defined key in ``supplier_config["requests"]``.
+        supplier_config: Supplier config containing a top-level `requests` mapping.
+        variables: Runtime template values, usually credentials from a secret store.
+        warehouse: Optional warehouse identifier used by dynamic request builders.
+        now: Optional timestamp override, useful for deterministic tests.
+        base_path: Optional base directory for relative file paths.
+        timeout: Optional HTTP timeout override in seconds.
+        client: Optional requests-compatible HTTP client used for testing or pooling.
+
+    Returns:
+        Decoded Python data according to the configured source and response format.
+
+    Raises:
+        SupplierRequestError: If request configuration, credentials, transport,
+        HTTP status, or response decoding fails.
+    """
+    supplier_name = str(supplier_config.get("name", "supplier"))
+    request_config = _request_config(request_id, supplier_config)
+    get_response_kind(request_id, supplier_config)
+
+    prepared = _prepare_request(
+        request_config,
+        RequestContext(
+            variables=variables or {},
+            warehouse=warehouse,
+            now=now,
+            base_path=base_path,
+        ),
+        supplier_name,
+    )
+
+    source = str(prepared.get("source", "http")).lower()
+    if source == "http":
+        return _load_http(
+            prepared,
+            supplier_name=supplier_name,
+            request_id=request_id,
+            timeout=timeout,
+            client=client,
+        )
+    if source == "file":
+        return _load_file(
+            prepared,
+            supplier_name=supplier_name,
+            request_id=request_id,
+            base_path=base_path,
+        )
+    raise SupplierRequestError(
+        f"{supplier_name}: неизвестный источник {source!r}."
+    )
 
 
 def fetch_and_parse_response(
-    rq_typ: RequestType,
+    request_id: str,
     supplier_config: dict[str, Any],
     **fetch_kwargs: Any,
 ) -> list[Any]:
     """
-    Fetch a configured catalog/group response and parse its supplier structure.
+    Fetch a request and parse it according to its declared ``response_kind``.
 
     Keyword arguments are forwarded to `fetch_response`.
     """
-    data = fetch_response(rq_typ, supplier_config, **fetch_kwargs)
-    return parse_response(data, rq_typ, supplier_config)
+    response_kind = get_response_kind(request_id, supplier_config)
+    if response_kind not in {"catalog", "groups"}:
+        raise SupplierParseError(
+            f"{supplier_config['name']}: response_kind={response_kind!r} "
+            "не имеет parser pipeline; используйте fetch_response()."
+        )
+    data = fetch_response(request_id, supplier_config, **fetch_kwargs)
+    return parse_response(data, response_kind, supplier_config)
 
 
 def fetch_catalog_to_own(
     supplier_config: dict[str, Any],
+    *,
+    request_id: str | None = None,
     **fetch_kwargs: Any,
 ) -> list[dict[str, Any]]:
     """
     Fetch a configured product catalog and convert it to the own catalog format.
 
-    Keyword arguments are forwarded to `fetch_response`.
+    When exactly one request declares ``response_kind="catalog"``, its ID is
+    resolved automatically. Pass ``request_id`` when multiple catalog requests
+    are configured. Remaining keyword arguments are forwarded to
+    :func:`fetch_response`.
     """
-    data = fetch_response("cat", supplier_config, **fetch_kwargs)
+    catalog_request_id = resolve_request_id(
+        supplier_config,
+        "catalog",
+        request_id=request_id,
+    )
+    data = fetch_response(catalog_request_id, supplier_config, **fetch_kwargs)
     return parse_catalog_to_own(data, supplier_config)
 
 
@@ -316,8 +732,8 @@ def _ensure_success_response(data: Any, config: dict[str, Any]) -> None:
 def validate_response(data: Any, supplier_config: dict[str, Any]) -> None:
     """Raise :class:`SupplierParseError` when a decoded response reports an error.
 
-    This is useful for configured request types such as ``cur`` and ``ext``
-    which have transport rules but no catalog/group parsing schema.
+    This is useful for ``currency`` and ``extended`` requests, which have
+    transport rules but no catalog/group parser pipeline.
     """
     _ensure_success_response(data, supplier_config)
 
@@ -420,31 +836,65 @@ def _parse_groups(data: Any, schema: dict[str, Any], config: dict[str, Any]) -> 
     return rows
 
 
-def parse_response(data: Any, rq_typ: RequestType, supplier_config: dict[str, Any]) -> list[Any]:
+def _parser_schema(
+    response_kind: ResponseKind,
+    supplier_config: Mapping[str, Any],
+) -> dict[str, Any]:
+    supplier_name = str(supplier_config.get("name", "supplier"))
+    parsers = supplier_config.get("parsers")
+    if not isinstance(parsers, Mapping):
+        raise SupplierParseError(
+            f"{supplier_name}: parsers должен быть Mapping."
+        )
+    schema = parsers.get(response_kind)
+
+    if schema is None:
+        raise SupplierParseError(
+            f"{supplier_name}: parser для response_kind="
+            f"{response_kind!r} не настроен."
+        )
+    if not isinstance(schema, Mapping):
+        raise SupplierParseError(
+            f"{supplier_name}: parser для response_kind="
+            f"{response_kind!r} должен быть Mapping."
+        )
+    return dict(schema)
+
+
+def parse_response(
+    data: Any,
+    response_kind: ResponseKind | str,
+    supplier_config: dict[str, Any],
+) -> list[Any]:
     """
     Parse an already loaded supplier response into a normalized intermediate view.
 
     Args:
         data: Server response already loaded as Python data.
-        rq_typ: Request type: "cat" for products, "grp" for category/group rows.
-        supplier_config: Supplier config with error schema and request-type schema.
+        response_kind: Semantic result kind. Only ``catalog`` and ``groups``
+            have parser pipelines.
+        supplier_config: Supplier config with error schema and parser schemas.
 
     Returns:
-        For "cat": a list of supplier product dictionaries.
-        For "grp": a list of category/group rows.
+        For ``catalog``: a list of supplier product dictionaries.
+        For ``groups``: a list of category/group rows.
 
     Raises:
-        SupplierParseError: If the supplier response is an error, the request type
-        is unsupported, or the response shape does not match the config.
+        SupplierParseError: If the supplier response is an error, the response
+        kind is not parsable, or the response shape does not match the config.
     """
     _ensure_success_response(data, supplier_config)
-
-    schema = supplier_config.get(rq_typ)
-    if schema is None:
+    normalized_kind = _normalize_response_kind(
+        response_kind,
+        error_type=SupplierParseError,
+    )
+    if normalized_kind not in {"catalog", "groups"}:
         raise SupplierParseError(
-            f"{supplier_config['name']}: тип запроса {rq_typ!r} не поддерживается."
+            f"{supplier_config['name']}: response_kind={normalized_kind!r} "
+            "не имеет parser pipeline; используйте fetch_response()."
         )
 
+    schema = _parser_schema(normalized_kind, supplier_config)
     kind = schema["kind"]
     if kind == "items":
         return _parse_items(data, schema, supplier_config)
@@ -474,7 +924,7 @@ def convert_products_to_own(
 
     Args:
         products: Parsed supplier products, usually returned by
-            `parse_response(data, "cat", supplier_config)`.
+            `parse_response(data, "catalog", supplier_config)`.
         source_descriptor: ProductDescriptor-like object that provides source
             field type conversion functions through `dict_view()`.
         mapping: Mapping from own-catalog keys to callables that compute values
@@ -500,8 +950,8 @@ def parse_catalog_to_own(data: Any, supplier_config: dict[str, Any]) -> list[dic
 
     Args:
         data: Server catalog response already loaded as Python data.
-        supplier_config: Supplier config that includes `cat`, `source_descriptor`,
-            and `to_own` entries.
+        supplier_config: Supplier config that includes a ``catalog`` parser,
+            ``source_descriptor``, and ``to_own`` entries.
 
     Returns:
         A list of own-catalog product dictionaries.
@@ -518,5 +968,5 @@ def parse_catalog_to_own(data: Any, supplier_config: dict[str, Any]) -> list[dic
             f"{supplier_config['name']}: не настроено преобразование каталога в own."
         )
 
-    products = parse_response(data, "cat", supplier_config)
+    products = parse_response(data, "catalog", supplier_config)
     return convert_products_to_own(products, source_descriptor, mapping)
