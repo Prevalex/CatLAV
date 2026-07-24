@@ -1,6 +1,7 @@
 """Public API for the CatLAV supplier-catalog library."""
 
 from .application import CatLAV, CatLAVSettings
+from .dumping import DumpingClient
 from .engine import (
     RequestContext,
     ResponseKind,
@@ -28,6 +29,7 @@ __all__ = [
     "CatLAV",
     "CatLAVSettings",
     "DuplicateSupplierError",
+    "DumpingClient",
     "FieldSpec",
     "ProductDescriptor",
     "RequestContext",

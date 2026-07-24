@@ -465,6 +465,114 @@ data = fetch_response(
 )
 ```
 
+### Diagnostic Dumps And Offline Replay
+
+`DumpingClient` wraps any requests-compatible synchronous client and records a
+request, the raw HTTP response, response metadata, and the value decoded by
+CatLAV:
+
+```python
+from pathlib import Path
+
+import requests
+
+from catlav import DumpingClient, fetch_response
+
+
+variables = {
+    "mti_id": "...",
+    "mti_key": "...",
+}
+
+with requests.Session() as session:
+    client = DumpingClient(
+        Path("dumps"),
+        "mti.catalog",
+        client=session,
+        mask=True,
+        secrets=variables,
+    )
+    data = fetch_response(
+        "catalog",
+        supplier_config,
+        variables=variables,
+        client=client,
+    )
+```
+
+This creates:
+
+```text
+dumps/
+├── mti.catalog.rq.json
+├── mti.catalog.dmp
+├── mti.catalog.response.json
+└── mti.catalog.decoded.json
+```
+
+- `.rq.json` contains CatLAV's prepared method, URL, headers, parameters, body,
+  and timeout; when the response exposes its sent request, the file also
+  contains the actual URL, headers, cookies, and body under `sent`;
+- `.dmp` contains the response body captured before CatLAV decoding;
+- `.response.json` contains status, URL, headers, encoding, and replay metadata;
+- `.decoded.json`, `.decoded.txt`, or `.decoded.bin` contains the value returned
+  by the CatLAV decoder.
+
+When no wrapped `client` is supplied, `DumpingClient` creates and owns a
+`requests.Session`:
+
+```python
+with DumpingClient(
+    Path("dumps"),
+    "mti.catalog",
+    mask=True,
+    secrets=variables,
+) as client:
+    data = fetch_response(
+        "catalog",
+        supplier_config,
+        variables=variables,
+        client=client,
+    )
+```
+
+Masking is enabled by default. Common credential and cookie fields are replaced
+with `"***"`. Values supplied through `secrets` are also removed from strings,
+URLs, request bodies, raw text responses, and decoded files. Use `mask=False`
+only when an exact unmodified capture is required:
+
+```python
+client = DumpingClient(
+    Path("dumps"),
+    "mti.catalog",
+    mask=False,
+)
+```
+
+Masking is a safety aid, not a guarantee that arbitrary supplier-specific
+secrets can never appear in a dump. Diagnostic directories should remain
+outside version control; the repository ignores directories named `dumps`.
+Existing files with the same prefix are replaced by default. Pass
+`overwrite=False` to fail before the HTTP request instead.
+
+The decoded JSON can be replayed without an HTTP request:
+
+```python
+REPLAY_REQUESTS = {
+    "catalog": {
+        "response_kind": "catalog",
+        "source": "file",
+        "path": Path("dumps/mti.catalog.decoded.json"),
+        "response_format": "json",
+    },
+}
+```
+
+Use the same `parsers`, descriptor, and mapping as the online supplier config,
+but replace its `requests` mapping with `REPLAY_REQUESTS`. Alternatively, the
+raw `.dmp` can be used as a file source with the original response format, for
+example `"xml"`.
+
 ### TLS Certificates
 
 TLS policy belongs to the application environment rather than to an individual

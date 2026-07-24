@@ -13,6 +13,7 @@ CatLAV is now split into an installable library and a temporary application.
 - general catalog helpers and utilities;
 - `SupplierRegistry` for application-owned config discovery;
 - `CatLAVSettings` and the `CatLAV` supplier-name facade.
+- optional `DumpingClient` request/raw-response/decoded-response capture.
 
 The package is described by `pyproject.toml` and can be installed with:
 

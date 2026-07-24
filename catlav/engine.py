@@ -509,7 +509,22 @@ def _load_http(
             f"завершился ошибкой: {exc}"
         ) from exc
 
-    return _decode_response(response, response_format, prepared)
+    decoded = _decode_response(response, response_format, prepared)
+    record_decoded = getattr(request_client, "record_decoded", None)
+    if callable(record_decoded):
+        try:
+            record_decoded(
+                decoded,
+                response_format=response_format,
+                supplier_name=supplier_name,
+                request_id=request_id,
+            )
+        except Exception as exc:
+            raise SupplierRequestError(
+                f"{supplier_name}: не удалось сохранить декодированный "
+                f"ответ запроса {request_id!r}: {exc}"
+            ) from exc
+    return decoded
 
 
 def _resolve_file_path(

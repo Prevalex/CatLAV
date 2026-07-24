@@ -56,6 +56,8 @@ products = catlav.fetch_catalog(
    API движка для прямой работы с конфигурационным mapping.
 4. `FieldSpec`, `ProductDescriptor` и `catlav.converters` — строительные блоки
    конфигураций.
+5. `DumpingClient` — необязательная диагностическая обёртка над синхронным
+   HTTP-клиентом для записи и последующего воспроизведения ответов.
 
 ## Правила зависимости
 
@@ -72,6 +74,8 @@ products = catlav.fetch_catalog(
   отдельный `response_kind`: `catalog`, `groups`, `currency` или `extended`.
 - Parser-схемы находятся в `supplier_config["parsers"]` и адресуются по
   `response_kind`, а не по transport request ID.
+- Диагностическая запись HTTP не встроена в конфигурации поставщиков:
+  приложение явно передаёт `DumpingClient` через аргумент `client`.
 
 ## Этапы миграции
 
