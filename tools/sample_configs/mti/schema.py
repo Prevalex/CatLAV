@@ -24,7 +24,7 @@ from application.supplier_config.common import (
 )
 
 
-TAG = "mti"
+SUPPLIER_ID = "mti"
 
 
 class SupplierKey(StrEnum):

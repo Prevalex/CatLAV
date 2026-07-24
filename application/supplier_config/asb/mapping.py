@@ -5,11 +5,11 @@ from catlav.helpers import gen_part_uid, is_ean, is_upc
 from ..common import OwnKey
 
 from .helpers import asb_no_min_order, asb_on_stock, asb_part_name, asb_warranty_unit
-from .schema import TAG, SupplierKey
+from .schema import SUPPLIER_ID, SupplierKey
 
 
 supplier_to_own = {
-    OwnKey.DistName: lambda dic: TAG,
+    OwnKey.DistName: lambda dic: SUPPLIER_ID,
     OwnKey.DistCode: lambda dic: dic[SupplierKey.WIC],
     OwnKey.ShortUID: lambda dic: gen_part_uid(dic[SupplierKey.WIC]),
     OwnKey.EAN: lambda dic: dic[SupplierKey.EAN] if is_ean(dic[SupplierKey.EAN]) else "",

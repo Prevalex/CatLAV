@@ -11,11 +11,11 @@ from .helpers import (
     muk_on_the_way,
     muk_part_name,
 )
-from .schema import TAG, SupplierKey
+from .schema import SUPPLIER_ID, SupplierKey
 
 
 supplier_to_own = {
-    OwnKey.DistName: lambda dic: TAG,
+    OwnKey.DistName: lambda dic: SUPPLIER_ID,
     OwnKey.DistCode: lambda dic: dic[SupplierKey.GUID],
     OwnKey.ShortUID: lambda dic: gen_part_uid(dic[SupplierKey.GUID]),
     OwnKey.EAN: lambda dic: dic[SupplierKey.EAN] if is_ean(dic[SupplierKey.EAN]) else "",

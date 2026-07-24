@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from .mapping import supplier_to_own
-from .schema import SUPPLIER_FIELDS, TAG, SupplierKey, supplier_descriptor
+from .schema import SUPPLIER_FIELDS, SUPPLIER_ID, SupplierKey, supplier_descriptor
 from .transport import REQUESTS
 
 
 supplier_config = {
-    "name": TAG,
+    "name": SUPPLIER_ID,
     # ASB request errors are handled at the requests layer, not inside catalog JSON.
     "error": None,
     "cat": {
@@ -23,7 +23,7 @@ supplier_config = {
 __all__ = [
     "SUPPLIER_FIELDS",
     "SupplierKey",
-    "TAG",
+    "SUPPLIER_ID",
     "supplier_descriptor",
     "supplier_to_own",
     "supplier_config",
