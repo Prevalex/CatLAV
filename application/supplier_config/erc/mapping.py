@@ -13,11 +13,11 @@ from .helpers import (
     erc_part_url,
     erc_warranty_unit,
 )
-from .schema import SUPPLIER_ID, SupplierKey
+from .schema import SUPPLIER_NAME, SupplierKey
 
 
 supplier_to_own = {
-    OwnKey.DistName: lambda dic: SUPPLIER_ID,
+    OwnKey.DistName: lambda dic: SUPPLIER_NAME,
     OwnKey.DistCode: lambda dic: dic[SupplierKey.code].strip().upper(),
     OwnKey.ShortUID: lambda dic: gen_part_uid(dic[SupplierKey.code]),
     OwnKey.EAN: lambda dic: dic[SupplierKey.ean] if is_ean(dic[SupplierKey.ean]) else "",

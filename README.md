@@ -368,7 +368,7 @@ application/settings.py
 2. Add or review `schema.py` with the supplier tag, key enum, and source descriptor:
 
 ```python
-SUPPLIER_ID = "supplier"
+SUPPLIER_NAME = "supplier"
 
 
 class SupplierKey(StrEnum):
@@ -418,11 +418,11 @@ examples, TLS policy, and test checklist.
 
 ```python
 from .mapping import supplier_to_own
-from .schema import SUPPLIER_ID, supplier_descriptor
+from .schema import SUPPLIER_NAME, supplier_descriptor
 from .transport import REQUESTS
 
 supplier_config = {
-    "name": SUPPLIER_ID,
+    "name": SUPPLIER_NAME,
     "error": {...},
     "cat": {
         "kind": "items",

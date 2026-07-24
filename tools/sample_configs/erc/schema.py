@@ -24,7 +24,7 @@ from application.supplier_config.common import (
 )
 
 
-SUPPLIER_ID = "erc"
+SUPPLIER_NAME = "erc"
 
 
 class SupplierKey(StrEnum):

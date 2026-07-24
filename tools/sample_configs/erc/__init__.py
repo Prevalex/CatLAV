@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from .mapping import supplier_to_own
-from .schema import SUPPLIER_FIELDS, SUPPLIER_ID, SupplierKey, supplier_descriptor
+from .schema import SUPPLIER_FIELDS, SUPPLIER_NAME, SupplierKey, supplier_descriptor
 
 
 supplier_config = {
-    "name": SUPPLIER_ID,
+    "name": SUPPLIER_NAME,
     "error": {},
     "cat": {
         "kind": "",
@@ -24,7 +24,7 @@ supplier_config = {
 __all__ = [
     "SUPPLIER_FIELDS",
     "SupplierKey",
-    "SUPPLIER_ID",
+    "SUPPLIER_NAME",
     "supplier_config",
     "supplier_descriptor",
     "supplier_to_own",

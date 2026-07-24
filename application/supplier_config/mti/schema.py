@@ -22,7 +22,7 @@ from ..common import (
 )
 
 
-SUPPLIER_ID = "mti"
+SUPPLIER_NAME = "mti"
 
 
 class SupplierKey(StrEnum):

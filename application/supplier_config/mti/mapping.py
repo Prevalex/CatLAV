@@ -7,11 +7,11 @@ from catlav.converters import to_bool
 from ..common import OwnKey
 
 from .helpers import _mti_n, mti_avail_str, MTI_NO_MIN_ORDER_CATEGORY_LIST, MTI_NOTEBOOK_CAT
-from .schema import SUPPLIER_ID, SupplierKey
+from .schema import SUPPLIER_NAME, SupplierKey
 
 
 supplier_to_own = {
-    OwnKey.DistName: lambda dic: SUPPLIER_ID,
+    OwnKey.DistName: lambda dic: SUPPLIER_NAME,
     OwnKey.DistCode: lambda dic: str(dic[SupplierKey.mticode]).strip(),
     OwnKey.ShortUID: lambda dic: gen_part_uid(
         dic[SupplierKey.mticode], dic[SupplierKey.variants]

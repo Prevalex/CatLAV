@@ -21,7 +21,7 @@ from ..common import (
 )
 
 
-SUPPLIER_ID = "muk"
+SUPPLIER_NAME = "muk"
 
 
 class SupplierKey(StrEnum):
