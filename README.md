@@ -24,8 +24,11 @@ Run the safe application entry point (it only lists configured suppliers):
 python -m application
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the dependency boundary and
-migration plan.
+Start with [PROJECT_MAP.md](PROJECT_MAP.md) for a short navigation guide.
+See [docs/data-flow.md](docs/data-flow.md) for the execution pipeline,
+[docs/glossary.md](docs/glossary.md) for precise project terminology, and
+[ARCHITECTURE.md](ARCHITECTURE.md) for the dependency boundary and migration
+plan.
 
 The full catalog path is:
 
