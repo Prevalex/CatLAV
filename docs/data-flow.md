@@ -9,7 +9,8 @@
 ## Полный catalog pipeline
 
 ```mermaid
-flowchart LR
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 35, "rankSpacing": 45}}}%%
+flowchart TB
     A["Application: supplier + variables"] --> B["CatLAV facade"]
     B --> C["SupplierRegistry"]
     C --> D["supplier_config"]
@@ -388,4 +389,3 @@ decoded dump
 6. Supplier products копируются перед преобразованием типов.
 7. Own schema и supplier mappings принадлежат application.
 8. Реальный HTTP не нужен для parsing, conversion и offline replay tests.
-
