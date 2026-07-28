@@ -6,7 +6,7 @@
 Определения терминов находятся в [glossary.md](glossary.md), краткая карта
 проекта — в [../PROJECT_MAP.md](../PROJECT_MAP.md).
 
-## Полный catalog pipeline
+## Полный настроенный pipeline
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 35, "rankSpacing": 45}}}%%
@@ -14,7 +14,7 @@ flowchart TB
     A["Application: supplier + variables"] --> B["CatLAV facade"]
     B --> C["SupplierRegistry"]
     C --> D["supplier_config"]
-    D --> E["resolve request ID"]
+    D --> E["request rule by request ID"]
     E --> F["prepare request"]
     F --> G{"source"}
     G -->|http| H["HTTP client"]
@@ -23,11 +23,11 @@ flowchart TB
     I --> J
     J --> K["decoded response"]
     K --> L["supplier error check"]
-    L --> M["catalog parser"]
-    M --> N["supplier products"]
+    L --> M["parsers[response_kind]"]
+    M --> N["parsed records"]
     N --> O["source descriptor converters"]
-    O --> P["to_own mapping"]
-    P --> Q["own catalog"]
+    O --> P["mappings[response_kind]"]
+    P --> Q["mapped records"]
 ```
 
 ### 1. Application выбирает поставщика
@@ -35,17 +35,18 @@ flowchart TB
 Обычная точка входа:
 
 ```python
-products = catlav.fetch_catalog("erc", variables=secrets)
+products = catlav.fetch_and_map("erc", "catalog", variables=secrets)
 ```
 
-`CatLAV` получает config из `SupplierRegistry` и передаёт его в
-`fetch_catalog_to_own()`.
+`CatLAV` получает config из `SupplierRegistry` и передаёт его вместе с
+`request_id` в `fetch_and_map_response()`.
 
 Вход:
 
 - supplier name;
 - runtime variables;
-- необязательные `request_id`, `warehouse`, `timeout`, `client`, `base_path`.
+- `request_id`;
+- необязательные `warehouse`, `timeout`, `client`, `base_path`.
 
 Ошибка:
 
@@ -57,22 +58,22 @@ products = catlav.fetch_catalog("erc", variables=secrets)
 - `catlav/registry.py`;
 - `application/settings.py`.
 
-### 2. Выбирается catalog request
+### 2. Выбирается request rule и response kind
 
-`fetch_catalog_to_own()` вызывает:
+Generic API получает точный `request_id`, выбирает
+`supplier_config["requests"][request_id]` и читает обязательный
+`response_kind`.
 
-```python
-resolve_request_id(supplier_config, "catalog", request_id=...)
-```
-
-Если catalog request ровно один, он выбирается автоматически. Если их
-несколько, вызывающий код обязан передать `request_id`.
+`resolve_request_id()` остаётся отдельной вспомогательной функцией.
+Временный `fetch_catalog_to_own()` использует её для совместимого
+автоматического выбора catalog request.
 
 Инварианты:
 
 - каждый request rule явно определяет `response_kind`;
 - request ID и response kind — разные понятия;
-- выбранный request ID действительно должен иметь kind `catalog`.
+- response kind пока должен быть одним из `catalog`, `groups`, `currency`,
+  `extended`.
 
 Ошибка конфигурации → `SupplierRequestError`.
 
@@ -181,31 +182,38 @@ JSON/XML. Поэтому:
 
 Обнаруженная supplier error превращается в `SupplierParseError`.
 
-`validate_response()` выполняет только эту проверку и предназначен, в
-частности, для `currency` и `extended`.
+`validate_response()` выполняет только эту проверку и полезен для любого kind,
+который вызывающий код загружает без parsing stage.
 
-### 7. Catalog parser извлекает supplier products
+### 7. Configured parser извлекает records
 
-Parser schema берётся только из:
+Parser schema берётся из:
 
 ```python
-supplier_config["parsers"]["catalog"]
+supplier_config["parsers"][response_kind]
 ```
 
-JSONPath выбирает одну запись, список записей или несколько совпадений. Каждая
-product record должна быть словарём. Пустой результат считается несовпадением
-response shape и вызывает `SupplierParseError`.
+Engine не выбирает parser по имени response kind. Поле `parser["kind"]`
+выбирает реализацию:
+
+- `items` — JSONPath records в форме словарей;
+- `groups` — JSONPath и настроенный taxonomy transform.
+
+Отсутствующий parser или несовпадение response shape вызывает
+`SupplierParseError`.
 
 Результат:
 
 ```python
-list[dict[str, Any]]  # supplier products
+list[Any]  # форма определяется parser kind
 ```
 
 ### 8. Поля приводятся к типам поставщика
 
-`convert_products_to_own()` копирует каждый supplier product, получает
-converter mapping из `source_descriptor` и применяет converters.
+Если вызывается mapping API, `map_records()` копирует каждый parsed record,
+получает converter mapping из
+`supplier_config["mappings"][response_kind]["source_descriptor"]` и применяет
+converters.
 
 Инвариант:
 
@@ -214,10 +222,11 @@ converter mapping из `source_descriptor` и применяет converters.
 На этом этапе строка цены может стать `float`, а supplier-specific availability
 — `bool`.
 
-### 9. Формируется own product
+### 9. Формируется mapped record
 
-`to_own` mapping вычисляет каждое own field по преобразованному supplier
-product. Enum-like keys результата превращаются в обычные строки.
+`supplier_config["mappings"][response_kind]["mapping"]` вычисляет каждое
+target field по преобразованному supplier record. Enum-like keys результата
+превращаются в обычные строки.
 
 Концептуальный пример:
 
@@ -225,13 +234,13 @@ product. Enum-like keys результата превращаются в обы�
 decoded supplier record
 {"sku": "A-1", "price": "10.50"}
 
-→ catalog parser
+→ parsers[response_kind]
 {"sku": "A-1", "price": "10.50"}
 
 → source descriptor
 {"sku": "A-1", "price": 10.5}
 
-→ to_own
+→ mappings[response_kind]
 {"PartNum": "A-1", "NetPrice": 10.5}
 ```
 
@@ -267,11 +276,12 @@ decoded response
 - `fields`;
 - `two_level_dict`.
 
-Groups не проходят через `source_descriptor` и `to_own`.
+Текущие groups configs не имеют mapping, поэтому pipeline заканчивается на
+parsed group rows.
 
 ## Currency и extended
 
-Эти response kinds не имеют parser pipeline:
+Сейчас application configs не задают для этих kinds parser или mapping:
 
 ```python
 data = catlav.fetch(
@@ -292,8 +302,10 @@ request preparation
 ```
 
 Интерпретация структуры результата остаётся ответственностью application.
-Попытка передать такой kind в `fetch_and_parse_response()` или
-`parse_response()` приводит к `SupplierParseError`.
+Если supplier config добавит `parsers["currency"]` или
+`parsers["extended"]`, generic parsing API начнёт работать без изменения
+engine. При наличии соответствующего `mappings[response_kind]` доступен и
+полный mapping pipeline.
 
 ## DumpingClient
 
@@ -350,18 +362,17 @@ REQUESTS = {
 
 - `error`;
 - `parsers`;
-- `source_descriptor`;
-- `to_own`.
+- `mappings`.
 
 Путь после чтения файла полностью совпадает с online pipeline:
 
 ```text
 decoded dump
 → supplier error check
-→ catalog parser
+→ parsers[response_kind]
 → source descriptor
-→ to_own
-→ own catalog
+→ mappings[response_kind]
+→ mapped records
 ```
 
 Если используется raw `.dmp`, указывается исходный response format, например
@@ -377,7 +388,8 @@ decoded dump
 | JSON/XML/CSV/XLSX decoding | `SupplierRequestError` | Raw body или `.dmp`, `response_format` |
 | Supplier сообщает ошибку | `SupplierParseError` | Decoded response и config section `error` |
 | Response shape не совпал | `SupplierParseError` | Decoded response, JSONPath и parser transform |
-| Conversion | Обычно converter exception | `schema.py`, `mapping.py`, конкретный supplier product |
+| Mapping stage не настроен | `SupplierParseError` | `mappings[response_kind]` |
+| Conversion | Обычно converter exception | `schema.py`, `mapping.py`, конкретный parsed record |
 
 ## Инварианты pipeline
 
@@ -385,7 +397,10 @@ decoded dump
 2. Каждый request rule явно определяет `response_kind`.
 3. Source и response format независимы.
 4. Parser schema выбирается по response kind, а не по request ID.
-5. `catalog` и `groups` — единственные parsable response kinds.
-6. Supplier products копируются перед преобразованием типов.
-7. Own schema и supplier mappings принадлежат application.
-8. Реальный HTTP не нужен для parsing, conversion и offline replay tests.
+5. Response kind не выбирает алгоритм; parser kind выбирает parser
+   implementation.
+6. Mapping schema выбирается по response kind и требует parser для того же
+   kind.
+7. Parsed dictionaries копируются перед преобразованием типов.
+8. Own schema и supplier mappings принадлежат application.
+9. Реальный HTTP не нужен для parsing, conversion и offline replay tests.

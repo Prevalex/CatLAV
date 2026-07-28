@@ -30,8 +30,9 @@ and XLSX list/dict records. Excel support is available through the optional
 
 Transport request IDs are application-defined. Each request declares one of
 the current semantic response kinds: `catalog`, `groups`, `currency`, or
-`extended`. Product/group parser schemas live under `supplier_config["parsers"]`;
-request IDs never imply a response kind.
+`extended`. Parser and mapping stages live under
+`supplier_config["parsers"]` and `supplier_config["mappings"]`, keyed by
+response kind; request IDs never imply a response kind or processing depth.
 
 ## Temporary application
 

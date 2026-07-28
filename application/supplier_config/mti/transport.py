@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any, Mapping
 
 if TYPE_CHECKING:
-    from catlav import RequestContext
+    from catlav import RequestContext, RequestRule
 
 
 MTI_CATALOG_XML = """<?xml version="1.0" encoding="UTF-8"?>
@@ -42,7 +42,7 @@ def prepare_catalog_variables(context: RequestContext) -> Mapping[str, Any]:
     }
 
 
-REQUESTS = {
+REQUESTS: dict[str, RequestRule] = {
     "catalog": {
         "response_kind": "catalog",
         "source": "http",

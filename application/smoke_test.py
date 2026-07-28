@@ -10,10 +10,10 @@ from typing import Any
 from catlav import (
     SupplierParseError,
     SupplierRequestError,
-    fetch_catalog_to_own,
+    fetch_and_map_response,
     fetch_response,
     get_response_kind,
-    parse_catalog_to_own,
+    parse_and_map_response,
     parse_response,
 )
 from application.settings import catlav
@@ -174,7 +174,7 @@ def run_conversion_cases() -> int:
         data = load_json_file(
             SAMPLE_DIR / Path(f"{supplier_name}.catalog.in.json")
         )
-        products = parse_catalog_to_own(data, config)
+        products = parse_and_map_response(data, "catalog", config)
 
         if products:
             print(f"{supplier_name}.own: OK ({len(products)})")
@@ -190,7 +190,8 @@ def run_transport_cases() -> int:
 
     erc_data = load_json_file(SAMPLE_DIR / "erc.catalog.in.json")
     erc_client = FakeClient(FakeResponse(json.dumps(erc_data, ensure_ascii=False)))
-    erc_products = fetch_catalog_to_own(
+    erc_products = fetch_and_map_response(
+        "catalog",
         supplier_configs["erc"],
         variables={"erc_email": "user@example.test", "erc_pass": "secret"},
         client=erc_client,

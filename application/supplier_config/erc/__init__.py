@@ -1,8 +1,21 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from .mapping import supplier_to_own
 from .schema import SUPPLIER_FIELDS, SUPPLIER_NAME, SupplierKey, supplier_descriptor
 from .transport import REQUESTS
+
+if TYPE_CHECKING:
+    from catlav import MappingRule, ResponseKind
+
+
+MAPPINGS: dict[ResponseKind, MappingRule] = {
+    "catalog": {
+        "source_descriptor": supplier_descriptor,
+        "mapping": supplier_to_own,
+    },
+}
 
 
 supplier_config = {
@@ -35,8 +48,7 @@ supplier_config = {
             "sort_by_code": True,
         },
     },
-    "source_descriptor": supplier_descriptor,
-    "to_own": supplier_to_own,
+    "mappings": MAPPINGS,
     "requests": REQUESTS,
 }
 

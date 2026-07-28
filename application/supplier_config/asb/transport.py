@@ -1,4 +1,12 @@
-REQUESTS = {
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from catlav import RequestRule
+
+
+REQUESTS: dict[str, RequestRule] = {
     "catalog": {
         "response_kind": "catalog",
         "source": "http",

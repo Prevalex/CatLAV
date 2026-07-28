@@ -11,8 +11,9 @@ from application.settings import catlav  # noqa: E402
 env_path = Path(__file__).with_name(".env")
 secrets = dotenv_values(env_path)
 
-products = catlav.fetch_catalog(
+products = catlav.fetch_and_map(
     "mti",
+    "catalog",
     variables=secrets,
 )
 

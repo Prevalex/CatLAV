@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import inspect
 import json
 from pathlib import Path
 
@@ -12,7 +13,10 @@ from catlav import (
     SupplierParseError,
     SupplierNotFoundError,
     SupplierRegistry,
+    convert_products_to_own,
+    fetch_catalog_to_own,
     get_response_kind,
+    parse_catalog_to_own,
     validate_response,
 )
 
@@ -64,16 +68,44 @@ def test_web_smoke_discovers_current_request_ids_without_network() -> None:
     ]
 
 
-def test_facade_parses_catalog_by_supplier_name() -> None:
+def test_facade_maps_configured_response_by_supplier_name() -> None:
     data = json.loads(
         (SAMPLES / "erc.catalog.in.json").read_text(encoding="utf-8")
     )
 
-    products = catlav.parse_catalog("erc", data)
+    products = catlav.parse_and_map("erc", data, "catalog")
 
     assert len(products) == 10
     assert products[0]["DistName"] == "erc"
     assert products[0]["PartNum"] == "0-10-018"
+
+
+def test_temporary_catalog_facade_wrapper_delegates_to_generic_pipeline() -> None:
+    data = json.loads(
+        (SAMPLES / "erc.catalog.in.json").read_text(encoding="utf-8")
+    )
+
+    assert catlav.parse_catalog("erc", data) == catlav.parse_and_map(
+        "erc",
+        data,
+        "catalog",
+    )
+
+
+def test_temporary_wrappers_document_their_removal_condition() -> None:
+    wrappers = (
+        fetch_catalog_to_own,
+        parse_catalog_to_own,
+        convert_products_to_own,
+        type(catlav).fetch_catalog,
+        type(catlav).parse_catalog,
+    )
+
+    for wrapper in wrappers:
+        docstring = " ".join((inspect.getdoc(wrapper) or "").split())
+        assert "compatibility wrapper" in docstring
+        assert "may be removed" in docstring
+        assert "breaking release" in docstring
 
 
 def test_registry_rejects_duplicate_names() -> None:

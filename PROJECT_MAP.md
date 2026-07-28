@@ -39,8 +39,9 @@ catlav
 ```python
 from application.settings import catlav
 
-products = catlav.fetch_catalog(
+products = catlav.fetch_and_map(
     "erc",
+    "catalog",
     variables={
         "erc_email": "...",
         "erc_pass": "...",
@@ -59,14 +60,16 @@ supplier config
 → own product dictionaries
 ```
 
-### Получить группы или транспортные данные
+### Выбрать глубину обработки любого ответа
 
 - `catlav.fetch_and_parse(supplier, "groups", ...)` возвращает строки
   таксономии категорий.
-- `catlav.fetch(supplier, "currency", ...)` и запросы вида `extended`
-  возвращают декодированные данные без parser pipeline.
-- Для `currency` и `extended` ошибка, закодированная самим поставщиком в
-  успешном HTTP-ответе, проверяется явным вызовом `validate_response()`.
+- `catlav.fetch(supplier, request_id, ...)` возвращает decoded response для
+  любого `response_kind`.
+- `catlav.fetch_and_parse(...)` требует parser для kind выбранного request.
+- `catlav.fetch_and_map(...)` требует parser и mapping для этого kind.
+- Kind без parser остаётся transport-only; supplier-level error для него можно
+  проверить явным `validate_response()`.
 
 ### Воспроизвести сохранённый ответ
 
@@ -119,8 +122,12 @@ supplier_config = {
         "catalog": {...},
         "groups": {...},
     },
-    "source_descriptor": supplier_descriptor,
-    "to_own": supplier_to_own,
+    "mappings": {
+        "catalog": {
+            "source_descriptor": supplier_descriptor,
+            "mapping": supplier_to_own,
+        },
+    },
     "requests": REQUESTS,
 }
 ```
@@ -133,20 +140,25 @@ supplier_config = {
 Прикладной уровень:
 
 - `CatLAV.fetch()` — загрузить и декодировать любой запрос;
-- `CatLAV.fetch_and_parse()` — загрузить и разобрать `catalog` или `groups`;
-- `CatLAV.fetch_catalog()` — получить own-каталог;
-- `CatLAV.parse()` и `CatLAV.parse_catalog()` — работать с уже загруженными
-  данными.
+- `CatLAV.fetch_and_parse()` — загрузить и применить настроенный parser;
+- `CatLAV.fetch_and_map()` — загрузить, разобрать и применить mapping;
+- `CatLAV.parse()` и `CatLAV.parse_and_map()` — работать с уже загруженными
+  данными;
+- catalog-oriented методы сохранены как временные compatibility wrappers.
 
 Низкоуровневый уровень:
 
 - `fetch_response()`;
 - `fetch_and_parse_response()`;
-- `fetch_catalog_to_own()`;
+- `fetch_and_map_response()`;
 - `parse_response()`;
-- `parse_catalog_to_own()`;
-- `convert_products_to_own()`;
+- `parse_and_map_response()`;
+- `map_records()`;
 - `validate_response()`.
+
+`fetch_catalog_to_own()`, `parse_catalog_to_own()` и
+`convert_products_to_own()` временно делегируют generic API; условия удаления
+указаны в их docstring.
 
 Регистрация и диагностика:
 
@@ -161,7 +173,8 @@ supplier_config = {
 - Общие правила выполнения и обработки ошибок — `catlav/engine.py`.
 - URL, HTTP method, file path, credentials placeholders и response format —
   `transport.py` конкретного поставщика.
-- JSONPath и преобразование категорий — `supplier_config["parsers"]`.
+- JSONPath и parsing transforms — `supplier_config["parsers"][response_kind]`.
+- Descriptor и field mapping — `supplier_config["mappings"][response_kind]`.
 - Приведение полей поставщика к Python-типам — `schema.py`.
 - Бизнес-правила формирования own-полей — `mapping.py` и `helpers.py`.
 - Состав целевой own-схемы — `application/supplier_config/common.py`.
@@ -203,7 +216,8 @@ python -m application.web_smoke_test --only mti.groups
 - HTTP API синхронный.
 - Поддерживаются четыре семантических вида ответа: `catalog`, `groups`,
   `currency`, `extended`.
-- Parser pipeline существует только для `catalog` и `groups`.
+- Любой из этих kinds может иметь parser и mapping; наличие стадий определяется
+  supplier config.
 - Если настроено несколько catalog requests, нужный `request_id` требуется
   указать явно.
 - XLSX требует optional dependency `openpyxl`.
@@ -227,4 +241,3 @@ python -m application.web_smoke_test --only mti.groups
 
 Для настройки транспорта, форматов файлов, DumpingClient и добавления
 поставщика используйте подробный [README.md](README.md).
-

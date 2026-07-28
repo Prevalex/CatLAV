@@ -64,15 +64,15 @@ Application-level dependencies may include:
 Low-level code can use the engine at three levels:
 
 1. `fetch_response()` - download and decode the supplier response.
-2. `fetch_and_parse_response()` - download and extract supplier products/groups.
-3. `fetch_catalog_to_own()` - download, parse, and convert a product catalog to own format.
+2. `fetch_and_parse_response()` - download and run the configured parser.
+3. `fetch_and_map_response()` - download, parse, and run the configured mapping.
 
 Example:
 
 ```python
 from catlav import (
+    fetch_and_map_response,
     fetch_and_parse_response,
-    fetch_catalog_to_own,
     fetch_response,
 )
 from application.settings import catlav
@@ -89,7 +89,11 @@ supplier_products = fetch_and_parse_response(
     config,
     variables=secrets,
 )
-own_products = fetch_catalog_to_own(config, variables=secrets)
+own_products = fetch_and_map_response(
+    "catalog",
+    config,
+    variables=secrets,
+)
 ```
 
 Normally application code uses the configured facade:
@@ -97,8 +101,9 @@ Normally application code uses the configured facade:
 ```python
 from application.settings import catlav
 
-own_products = catlav.fetch_catalog(
+own_products = catlav.fetch_and_map(
     "erc",
+    "catalog",
     variables=secrets,
 )
 ```
@@ -108,9 +113,10 @@ own_products = catlav.fetch_catalog(
 - prepare and execute configured HTTP requests;
 - decode JSON and XML responses;
 - check supplier error responses;
-- extract catalog and group data using JSONPath;
+- select parser and mapping stages by `response_kind`;
+- extract configured records using JSONPath;
 - run configured transforms;
-- convert parsed supplier products to the own product format when the supplier config provides that mapping.
+- map parsed records when the supplier config provides that stage.
 
 `application/supplier_config/` contains data and supplier-specific rules.
 
@@ -137,11 +143,17 @@ The temporary application uses descriptive request IDs:
 
 An application may instead use IDs such as `daily_price`,
 `category_taxonomy`, or `rates`. The request ID selects a transport rule;
-high-level behavior depends only on the required `response_kind`.
+the required `response_kind` links that request to optional parser and mapping
+stages in the supplier config.
 
 ### Request Rule Fields
 
 Each value in `REQUESTS` is one request rule:
+
+CatLAV exports the `RequestRule` `TypedDict` for IDE assistance and optional
+static checking. Supplier configs can declare
+`REQUESTS: dict[str, RequestRule]`; runtime validation remains authoritative
+for configs loaded dynamically.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
@@ -178,28 +190,19 @@ Request IDs select transport rules:
 raw_data = fetch_response("daily_price", supplier_config)
 ```
 
-`response_kind` selects semantic processing:
+`response_kind` is a semantic key, not an engine mode. All four current kinds
+are equal from the engine's perspective. The requested API level determines
+which configured stages are required:
 
-- `catalog` uses the product parser and can be converted to own format;
-- `groups` uses the category/group parser;
-- `currency` and `extended` are decoded and returned as transport-only data.
+- `fetch_response()` requires only a request rule;
+- `fetch_and_parse_response()` additionally requires
+  `parsers[response_kind]`;
+- `fetch_and_map_response()` additionally requires
+  `mappings[response_kind]`.
 
-`fetch_and_parse_response(request_id, ...)` reads `response_kind` from the
-request rule. `fetch_catalog_to_own()` automatically finds the only configured
-`catalog` request:
-
-```python
-products = fetch_catalog_to_own(supplier_config)
-```
-
-When a supplier has several catalog requests, select one explicitly:
-
-```python
-products = fetch_catalog_to_own(
-    supplier_config,
-    request_id="w600_price",
-)
-```
+The catalog-oriented `fetch_catalog_to_own()` and facade helpers remain
+temporary compatibility wrappers. Their docstrings define the migration and
+removal condition; new code should use the generic APIs.
 
 Parser schemas are independent from request IDs:
 
@@ -217,12 +220,24 @@ supplier_config = {
             "transform": {...},
         },
     },
+    "mappings": {
+        "catalog": {
+            "source_descriptor": supplier_descriptor,
+            "mapping": supplier_to_own,
+        },
+    },
     "requests": REQUESTS,
 }
 ```
 
-Every request rule must declare `response_kind`. Parser schemas must be placed
-under `supplier_config["parsers"]`; request IDs are never used as parser keys.
+Every request rule must declare `response_kind`. Parser and mapping stages are
+optional, are keyed by that semantic kind, and are never keyed by request ID.
+For example, an `extended` response may use the same `"items"` parser
+implementation and field-mapping mechanism as a catalog.
+
+CatLAV exports `MappingRule` for IDE assistance. Supplier configs may annotate
+a separate `MAPPINGS: dict[ResponseKind, MappingRule]` before placing it under
+the top-level `"mappings"` key.
 
 ### Simple Request Template
 
@@ -284,7 +299,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Mapping
 
 if TYPE_CHECKING:
-    from catlav import RequestContext
+    from catlav import RequestContext, RequestRule
 
 
 def prepare_catalog_variables(context: RequestContext) -> Mapping[str, Any]:
@@ -298,7 +313,7 @@ def prepare_catalog_variables(context: RequestContext) -> Mapping[str, Any]:
     }
 
 
-REQUESTS = {
+REQUESTS: dict[str, RequestRule] = {
     "catalog": {
         "response_kind": "catalog",
         "method": "POST",
@@ -317,6 +332,18 @@ REQUESTS = {
     },
 }
 ```
+
+The `TYPE_CHECKING` block only makes `RequestContext` and `RequestRule` visible
+to static type checkers and IDEs. It does not control when the request is built.
+Because the module enables postponed annotations with
+`from __future__ import annotations`, the import is not needed while the
+application is running.
+
+`RequestContext` is a runtime value container, not a credential or command-line
+loader. The application reads those external sources and passes their values to
+`fetch_response()` through `variables=`, `warehouse=`, `now=`, or `base_path=`.
+Immediately before resolving the request rule, the engine creates the context
+and passes it to the configured `prepare_variables` callable.
 
 `prepare_variables` receives a `RequestContext`:
 
@@ -425,7 +452,8 @@ Relative file names are resolved against the runtime `base_path=` argument,
 then the configured `base_path`, and finally the current working directory:
 
 ```python
-products = fetch_catalog_to_own(
+products = fetch_and_map_response(
+    "catalog",
     supplier_config,
     base_path=Path("D:/catalogs"),
 )
@@ -590,7 +618,7 @@ import truststore
 
 truststore.inject_into_ssl()
 
-from catlav import fetch_catalog_to_own
+from catlav import fetch_and_map_response
 ```
 
 Another application may instead pass a configured `requests.Session` through
@@ -723,8 +751,12 @@ supplier_config = {
             "transform": {...},
         },
     },
-    "source_descriptor": supplier_descriptor,
-    "to_own": supplier_to_own,
+    "mappings": {
+        "catalog": {
+            "source_descriptor": supplier_descriptor,
+            "mapping": supplier_to_own,
+        },
+    },
     "requests": REQUESTS,
 }
 ```
@@ -756,8 +788,9 @@ from dotenv import dotenv_values
 from application.settings import catlav
 
 secrets = dotenv_values(".env")
-own_products = catlav.fetch_catalog(
+own_products = catlav.fetch_and_map(
     "erc",
+    "catalog",
     variables=secrets,
 )
 ```

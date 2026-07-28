@@ -12,10 +12,12 @@ from catlav import (
     ProductDescriptor,
     SupplierParseError,
     SupplierRequestError,
+    fetch_and_map_response,
     fetch_catalog_to_own,
     fetch_and_parse_response,
     fetch_response,
     get_response_kind,
+    parse_and_map_response,
     parse_response,
     resolve_request_id,
 )
@@ -172,10 +174,14 @@ def test_csv_dict_runs_through_catalog_conversion(tmp_path: Path) -> None:
         "parsers": {
             "catalog": {"kind": "items", "path": "$[*]"},
         },
-        "source_descriptor": descriptor,
-        "to_own": {
-            "PartNum": lambda row: row[SourceKey.code],
-            "PartName": lambda row: row[SourceKey.name],
+        "mappings": {
+            "catalog": {
+                "source_descriptor": descriptor,
+                "mapping": {
+                    "PartNum": lambda row: row[SourceKey.code],
+                    "PartName": lambda row: row[SourceKey.name],
+                },
+            },
         },
         "requests": {
             "daily_price": {
@@ -187,9 +193,10 @@ def test_csv_dict_runs_through_catalog_conversion(tmp_path: Path) -> None:
         },
     }
 
-    products = fetch_catalog_to_own(config, base_path=tmp_path)
+    products = fetch_and_map_response("daily_price", config, base_path=tmp_path)
 
     assert products == [{"PartNum": "A-1", "PartName": "Alpha"}]
+    assert fetch_catalog_to_own(config, base_path=tmp_path) == products
 
 
 def test_request_id_is_independent_from_response_kind() -> None:
@@ -271,11 +278,12 @@ def test_multiple_catalog_requests_require_explicit_request_id() -> None:
     )
 
 
-def test_transport_only_kind_is_not_sent_to_parser(tmp_path: Path) -> None:
+def test_response_kind_without_parser_cannot_run_parse_stage(tmp_path: Path) -> None:
     path = tmp_path / "currency.json"
     path.write_text('{"USD": 42}', encoding="utf-8")
     config = {
         "name": "fixture",
+        "parsers": {},
         "requests": {
             "rates": {
                 "response_kind": "currency",
@@ -286,8 +294,86 @@ def test_transport_only_kind_is_not_sent_to_parser(tmp_path: Path) -> None:
         },
     }
 
-    with pytest.raises(SupplierParseError, match="не имеет parser pipeline"):
+    with pytest.raises(
+        SupplierParseError,
+        match="parser для response_kind='currency' не настроен",
+    ):
         fetch_and_parse_response("rates", config)
+
+
+def test_extended_kind_can_run_configured_parse_and_mapping_stages(
+    tmp_path: Path,
+) -> None:
+    class ContentKey(StrEnum):
+        sku = "sku"
+        weight = "weight"
+
+    path = tmp_path / "content.json"
+    path.write_text(
+        '{"content": [{"sku": "A-1", "weight": "2"}]}',
+        encoding="utf-8",
+    )
+    descriptor = ProductDescriptor({
+        ContentKey.sku: FieldSpec(ContentKey.sku, str, None, ""),
+        ContentKey.weight: FieldSpec(ContentKey.weight, int, int, ""),
+    })
+    config = {
+        "name": "fixture",
+        "error": None,
+        "parsers": {
+            "extended": {"kind": "items", "path": "$.content[*]"},
+        },
+        "mappings": {
+            "extended": {
+                "source_descriptor": descriptor,
+                "mapping": {
+                    "PartNum": lambda row: row[ContentKey.sku],
+                    "Weight": lambda row: row[ContentKey.weight],
+                },
+            },
+        },
+        "requests": {
+            "content": {
+                "response_kind": "extended",
+                "source": "file",
+                "path": path,
+                "response_format": "json",
+            },
+        },
+    }
+
+    records = fetch_and_map_response("content", config)
+    decoded = json.loads(path.read_text(encoding="utf-8"))
+
+    assert records == [{"PartNum": "A-1", "Weight": 2}]
+    assert parse_and_map_response(decoded, "extended", config) == records
+    assert decoded["content"][0]["weight"] == "2"
+
+
+def test_mapping_stage_requires_mapping_for_response_kind(tmp_path: Path) -> None:
+    path = tmp_path / "rates.json"
+    path.write_text('[{"code": "USD"}]', encoding="utf-8")
+    config = {
+        "name": "fixture",
+        "parsers": {
+            "currency": {"kind": "items", "path": "$[*]"},
+        },
+        "mappings": {},
+        "requests": {
+            "rates": {
+                "response_kind": "currency",
+                "source": "file",
+                "path": path,
+                "response_format": "json",
+            },
+        },
+    }
+
+    with pytest.raises(
+        SupplierParseError,
+        match="mapping для response_kind='currency' не настроен",
+    ):
+        fetch_and_map_response("rates", config)
 
 
 def create_xlsx(path: Path) -> None:

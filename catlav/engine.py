@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any, Callable, Literal, Mapping, Protocol, cast
+from typing import Any, Callable, Literal, Mapping, Protocol, TypedDict, cast
 
 import jsonpath
 import xmltodict
@@ -46,15 +46,20 @@ _RESPONSE_FORMATS = _TEXT_FORMATS | _BINARY_FORMATS
 _RESPONSE_KINDS = {"catalog", "groups", "currency", "extended"}
 
 __all__ = [
+    "MappingRule",
     "RequestContext",
+    "RequestRule",
     "ResponseKind",
     "SupplierParseError",
     "SupplierRequestError",
     "convert_products_to_own",
+    "fetch_and_map_response",
     "fetch_and_parse_response",
     "fetch_catalog_to_own",
     "fetch_response",
     "get_response_kind",
+    "map_records",
+    "parse_and_map_response",
     "parse_catalog_to_own",
     "parse_response",
     "resolve_request_id",
@@ -198,6 +203,41 @@ class RequestContext:
     warehouse: str | None = None
     now: datetime | None = None
     base_path: str | Path | None = None
+
+
+class _RequiredRequestRule(TypedDict):
+    response_kind: ResponseKind
+
+
+class RequestRule(_RequiredRequestRule, total=False):
+    """Static shape of one configured transport rule."""
+
+    source: Literal["http", "file"]
+    method: str
+    url: str | Path
+    path: str | Path
+    response_format: ResponseFormat | Literal["txt", "bin", "xlsx"]
+    params: Any
+    data: Any
+    json: Any
+    headers: Mapping[str, Any]
+    base_path: str | Path
+    open_options: Mapping[str, Any]
+    reader_options: Mapping[str, Any]
+    load_options: Mapping[str, Any]
+    sheet_name: str | int
+    header_row: int
+    skip_blank_rows: bool
+    required_variables: tuple[str, ...]
+    prepare_variables: Callable[[RequestContext], Mapping[str, Any]]
+    timeout: float
+
+
+class MappingRule(TypedDict):
+    """Static shape of a configured parsed-record mapping."""
+
+    source_descriptor: Any
+    mapping: Mapping[Any, Callable[[Mapping[str, Any]], Any]]
 
 
 def _require_request_variables(
@@ -674,13 +714,25 @@ def fetch_and_parse_response(
     Keyword arguments are forwarded to `fetch_response`.
     """
     response_kind = get_response_kind(request_id, supplier_config)
-    if response_kind not in {"catalog", "groups"}:
-        raise SupplierParseError(
-            f"{supplier_config['name']}: response_kind={response_kind!r} "
-            "не имеет parser pipeline; используйте fetch_response()."
-        )
     data = fetch_response(request_id, supplier_config, **fetch_kwargs)
     return parse_response(data, response_kind, supplier_config)
+
+
+def fetch_and_map_response(
+    request_id: str,
+    supplier_config: dict[str, Any],
+    **fetch_kwargs: Any,
+) -> list[dict[str, Any]]:
+    """
+    Fetch, parse, and map one response using stages configured for its kind.
+
+    The request rule selects `response_kind`; the matching entries in
+    ``parsers`` and ``mappings`` select the processing stages. Keyword
+    arguments are forwarded to :func:`fetch_response`.
+    """
+    response_kind = get_response_kind(request_id, supplier_config)
+    data = fetch_response(request_id, supplier_config, **fetch_kwargs)
+    return parse_and_map_response(data, response_kind, supplier_config)
 
 
 def fetch_catalog_to_own(
@@ -690,20 +742,27 @@ def fetch_catalog_to_own(
     **fetch_kwargs: Any,
 ) -> list[dict[str, Any]]:
     """
-    Fetch a configured product catalog and convert it to the own catalog format.
+    Temporarily fetch and map the configured ``catalog`` response.
 
-    When exactly one request declares ``response_kind="catalog"``, its ID is
-    resolved automatically. Pass ``request_id`` when multiple catalog requests
-    are configured. Remaining keyword arguments are forwarded to
-    :func:`fetch_response`.
+    This compatibility wrapper remains while application code and documented
+    examples migrate to :func:`fetch_and_map_response`. It may be removed after
+    that migration and its compatibility window, in the next explicitly
+    coordinated breaking release.
+
+    When exactly one request declares ``response_kind="catalog"``, its request
+    ID is resolved automatically. Pass ``request_id`` when multiple catalog
+    requests are configured.
     """
     catalog_request_id = resolve_request_id(
         supplier_config,
         "catalog",
         request_id=request_id,
     )
-    data = fetch_response(catalog_request_id, supplier_config, **fetch_kwargs)
-    return parse_catalog_to_own(data, supplier_config)
+    return fetch_and_map_response(
+        catalog_request_id,
+        supplier_config,
+        **fetch_kwargs,
+    )
 
 
 def _first_match(data: Any, path: str, default: Any = None) -> Any:
@@ -745,11 +804,7 @@ def _ensure_success_response(data: Any, config: dict[str, Any]) -> None:
 
 
 def validate_response(data: Any, supplier_config: dict[str, Any]) -> None:
-    """Raise :class:`SupplierParseError` when a decoded response reports an error.
-
-    This is useful for ``currency`` and ``extended`` requests, which have
-    transport rules but no catalog/group parser pipeline.
-    """
+    """Raise :class:`SupplierParseError` when a decoded response reports an error."""
     _ensure_success_response(data, supplier_config)
 
 
@@ -886,8 +941,8 @@ def parse_response(
 
     Args:
         data: Server response already loaded as Python data.
-        response_kind: Semantic result kind. Only ``catalog`` and ``groups``
-            have parser pipelines.
+        response_kind: Semantic key used to select
+            ``supplier_config["parsers"][response_kind]``.
         supplier_config: Supplier config with error schema and parser schemas.
 
     Returns:
@@ -903,11 +958,6 @@ def parse_response(
         response_kind,
         error_type=SupplierParseError,
     )
-    if normalized_kind not in {"catalog", "groups"}:
-        raise SupplierParseError(
-            f"{supplier_config['name']}: response_kind={normalized_kind!r} "
-            "не имеет parser pipeline; используйте fetch_response()."
-        )
 
     schema = _parser_schema(normalized_kind, supplier_config)
     kind = schema["kind"]
@@ -929,59 +979,126 @@ def _stringify_keys(dic: Mapping[Any, Any]) -> dict[str, Any]:
     return {_key_to_str(key): value for key, value in dic.items()}
 
 
+def map_records(
+    records: list[dict[str, Any]],
+    source_descriptor: Any,
+    mapping: Mapping[Any, Callable[[Mapping[str, Any]], Any]],
+) -> list[dict[str, Any]]:
+    """
+    Convert parsed record dictionaries using a descriptor and field mapping.
+
+    Args:
+        records: Parsed supplier records.
+        source_descriptor: ProductDescriptor-like object that provides source
+            field type conversion functions through `dict_view()`.
+        mapping: Target keys mapped to callables that compute values from one
+            typed supplier record.
+
+    Returns:
+        New mapped dictionaries with plain string keys. Input records are
+        copied before type conversion.
+    """
+    typed_records = [record.copy() for record in records]
+    type_map = source_descriptor.dict_view(key="key", value="fun")
+    apply_cvt_dict_to_dicts(typed_records, type_map)
+
+    return [
+        _stringify_keys(map_dic_to_dic(record, mapping))
+        for record in typed_records
+    ]
+
+
+def _mapping_rule(
+    response_kind: ResponseKind,
+    supplier_config: Mapping[str, Any],
+) -> MappingRule:
+    supplier_name = str(supplier_config.get("name", "supplier"))
+    mappings = supplier_config.get("mappings")
+    if not isinstance(mappings, Mapping):
+        raise SupplierParseError(
+            f"{supplier_name}: mappings должен быть Mapping."
+        )
+
+    rule = mappings.get(response_kind)
+    if rule is None:
+        raise SupplierParseError(
+            f"{supplier_name}: mapping для response_kind="
+            f"{response_kind!r} не настроен."
+        )
+    if not isinstance(rule, Mapping):
+        raise SupplierParseError(
+            f"{supplier_name}: mapping для response_kind="
+            f"{response_kind!r} должен быть Mapping."
+        )
+
+    source_descriptor = rule.get("source_descriptor")
+    mapping = rule.get("mapping")
+    if source_descriptor is None:
+        raise SupplierParseError(
+            f"{supplier_name}: mapping для response_kind={response_kind!r} "
+            "не определяет source_descriptor."
+        )
+    if not isinstance(mapping, Mapping):
+        raise SupplierParseError(
+            f"{supplier_name}: mapping для response_kind={response_kind!r} "
+            "не определяет Mapping в поле mapping."
+        )
+    return {
+        "source_descriptor": source_descriptor,
+        "mapping": mapping,
+    }
+
+
+def parse_and_map_response(
+    data: Any,
+    response_kind: ResponseKind | str,
+    supplier_config: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Parse and map decoded data using stages configured for `response_kind`."""
+    normalized_kind = _normalize_response_kind(
+        response_kind,
+        error_type=SupplierParseError,
+    )
+    mapping_rule = _mapping_rule(normalized_kind, supplier_config)
+    records = parse_response(data, normalized_kind, supplier_config)
+    if not all(isinstance(record, dict) for record in records):
+        raise SupplierParseError(
+            f"{supplier_config['name']}: mapping для response_kind="
+            f"{normalized_kind!r} требует словари после parsing."
+        )
+    return map_records(
+        records,
+        mapping_rule["source_descriptor"],
+        mapping_rule["mapping"],
+    )
+
+
 def convert_products_to_own(
     products: list[dict[str, Any]],
     source_descriptor: Any,
     mapping: Mapping[Any, Callable[[Mapping[str, Any]], Any]],
 ) -> list[dict[str, Any]]:
     """
-    Convert parsed supplier product dictionaries to the own catalog format.
+    Temporarily map catalog products through the legacy low-level API.
 
-    Args:
-        products: Parsed supplier products, usually returned by
-            `parse_response(data, "catalog", supplier_config)`.
-        source_descriptor: ProductDescriptor-like object that provides source
-            field type conversion functions through `dict_view()`.
-        mapping: Mapping from own-catalog keys to callables that compute values
-            from one typed supplier product dictionary.
-
-    Returns:
-        A new list of own-catalog product dictionaries with plain string keys.
-        Input product dictionaries are copied before type conversion.
+    This compatibility wrapper remains while callers migrate to
+    :func:`map_records`. It may be removed in the next explicitly coordinated
+    breaking release after application code and documented examples use the
+    generic name and the compatibility window has ended.
     """
-    typed_products = [product.copy() for product in products]
-    type_map = source_descriptor.dict_view(key="key", value="fun")
-    apply_cvt_dict_to_dicts(typed_products, type_map)
-
-    return [
-        _stringify_keys(map_dic_to_dic(product, mapping))
-        for product in typed_products
-    ]
+    return map_records(products, source_descriptor, mapping)
 
 
-def parse_catalog_to_own(data: Any, supplier_config: dict[str, Any]) -> list[dict[str, Any]]:
+def parse_catalog_to_own(
+    data: Any,
+    supplier_config: dict[str, Any],
+) -> list[dict[str, Any]]:
     """
-    Parse an already loaded supplier catalog response and convert it to own format.
+    Temporarily parse and map the configured ``catalog`` response.
 
-    Args:
-        data: Server catalog response already loaded as Python data.
-        supplier_config: Supplier config that includes a ``catalog`` parser,
-            ``source_descriptor``, and ``to_own`` entries.
-
-    Returns:
-        A list of own-catalog product dictionaries.
-
-    Raises:
-        SupplierParseError: If catalog parsing fails or the supplier config does
-        not define conversion to own format.
+    This compatibility wrapper remains while application code and documented
+    examples migrate to :func:`parse_and_map_response`. It may be removed after
+    that migration and its compatibility window, in the next explicitly
+    coordinated breaking release.
     """
-    source_descriptor = supplier_config.get("source_descriptor")
-    mapping = supplier_config.get("to_own")
-
-    if source_descriptor is None or mapping is None:
-        raise SupplierParseError(
-            f"{supplier_config['name']}: не настроено преобразование каталога в own."
-        )
-
-    products = parse_response(data, "catalog", supplier_config)
-    return convert_products_to_own(products, source_descriptor, mapping)
+    return parse_and_map_response(data, "catalog", supplier_config)

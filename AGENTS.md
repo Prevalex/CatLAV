@@ -130,7 +130,8 @@ git diff --check
 5. Request ID выбирает transport rule; response kind выбирает семантическую
    обработку.
 6. HTTP и file sources используют общие decoders.
-7. Parser pipeline существует только для `catalog` и `groups`.
+7. Наличие parser и mapping определяется секциями
+   `parsers[response_kind]` и `mappings[response_kind]`, а не именем kind.
 8. `fetch_response()` возвращает decoded response; supplier-level error
    проверяется parsing API или явным `validate_response()`.
 9. Входные supplier products не изменяются conversion pipeline.
@@ -146,4 +147,3 @@ git diff --check
 - Не оставлять важное архитектурное объяснение только в истории чата.
 - Не добавлять документы, которые дублируют существующие без определения
   канонического источника.
-

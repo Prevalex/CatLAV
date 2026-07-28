@@ -7,9 +7,11 @@ from typing import Any, Mapping
 
 from .engine import (
     ResponseKind,
+    fetch_and_map_response,
     fetch_and_parse_response,
     fetch_catalog_to_own,
     fetch_response,
+    parse_and_map_response,
     parse_catalog_to_own,
     parse_response,
     resolve_request_id,
@@ -67,6 +69,19 @@ class CatLAV:
             **kwargs,
         )
 
+    def fetch_and_map(
+        self,
+        supplier: str,
+        request_id: str,
+        **kwargs: Any,
+    ) -> list[dict[str, Any]]:
+        """Fetch, parse, and map a request through its configured response kind."""
+        return fetch_and_map_response(
+            request_id,
+            self.config(supplier),  # type: ignore[arg-type]
+            **kwargs,
+        )
+
     def fetch_catalog(
         self,
         supplier: str,
@@ -74,6 +89,14 @@ class CatLAV:
         request_id: str | None = None,
         **kwargs: Any,
     ) -> list[dict[str, Any]]:
+        """
+        Temporarily fetch and map the configured ``catalog`` response.
+
+        This compatibility wrapper may be removed after application code and
+        documented examples migrate to :meth:`fetch_and_map` and its
+        compatibility window ends, in the next explicitly coordinated breaking
+        release.
+        """
         return fetch_catalog_to_own(
             self.config(supplier),  # type: ignore[arg-type]
             request_id=request_id,
@@ -105,7 +128,28 @@ class CatLAV:
             self.config(supplier),  # type: ignore[arg-type]
         )
 
+    def parse_and_map(
+        self,
+        supplier: str,
+        data: Any,
+        response_kind: ResponseKind | str,
+    ) -> list[dict[str, Any]]:
+        """Parse and map decoded data through the configured response pipeline."""
+        return parse_and_map_response(
+            data,
+            response_kind,
+            self.config(supplier),  # type: ignore[arg-type]
+        )
+
     def parse_catalog(self, supplier: str, data: Any) -> list[dict[str, Any]]:
+        """
+        Temporarily parse and map the configured ``catalog`` response.
+
+        This compatibility wrapper may be removed after application code and
+        documented examples migrate to :meth:`parse_and_map` and its
+        compatibility window ends, in the next explicitly coordinated breaking
+        release.
+        """
         return parse_catalog_to_own(
             data,
             self.config(supplier),  # type: ignore[arg-type]

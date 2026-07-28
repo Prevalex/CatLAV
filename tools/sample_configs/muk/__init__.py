@@ -18,8 +18,12 @@ supplier_config = {
             "transform": {},
         },
     },
-    "source_descriptor": supplier_descriptor,
-    "to_own": supplier_to_own,
+    "mappings": {
+        "catalog": {
+            "source_descriptor": supplier_descriptor,
+            "mapping": supplier_to_own,
+        },
+    },
 }
 
 

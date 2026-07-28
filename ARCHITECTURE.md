@@ -42,8 +42,9 @@ catlav = CatLAV(settings)
 После настройки приложение обращается к поставщику по имени:
 
 ```python
-products = catlav.fetch_catalog(
+products = catlav.fetch_and_map(
     "erc",
+    "catalog",
     variables={"erc_email": "...", "erc_pass": "..."},
 )
 ```
@@ -52,8 +53,8 @@ products = catlav.fetch_catalog(
 
 1. `CatLAV` — прикладной фасад с выбором поставщика по имени.
 2. `SupplierRegistry` — явная регистрация и обнаружение конфигураций.
-3. Функции `fetch_*`, `parse_*`, `convert_products_to_own` — низкоуровневый
-   API движка для прямой работы с конфигурационным mapping.
+3. Функции `fetch_*`, `parse_*`, `map_records` — низкоуровневый API движка
+   для прямой работы с конфигурационным mapping.
 4. `FieldSpec`, `ProductDescriptor` и `catlav.converters` — строительные блоки
    конфигураций.
 5. `DumpingClient` — необязательная диагностическая обёртка над синхронным
@@ -74,6 +75,10 @@ products = catlav.fetch_catalog(
   отдельный `response_kind`: `catalog`, `groups`, `currency` или `extended`.
 - Parser-схемы находятся в `supplier_config["parsers"]` и адресуются по
   `response_kind`, а не по transport request ID.
+- Mapping-схемы находятся в `supplier_config["mappings"]` и также адресуются
+  по `response_kind`.
+- `response_kind` не выбирает алгоритм engine: доступная глубина обработки
+  определяется наличием parser и mapping для этого kind.
 - Диагностическая запись HTTP не встроена в конфигурации поставщиков:
   приложение явно передаёт `DumpingClient` через аргумент `client`.
 

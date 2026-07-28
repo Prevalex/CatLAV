@@ -38,9 +38,9 @@ Mapping, полностью описывающий интеграцию с од�
 - `name` — имя поставщика;
 - `requests` — способы получения данных;
 - `error` — как распознать ошибку внутри decoded response;
-- `parsers` — как извлечь catalog или groups;
-- `source_descriptor` — как привести поля поставщика к Python-типам;
-- `to_own` — как сформировать own product.
+- `parsers` — как извлечь records для конкретного `response_kind`;
+- `mappings` — как привести и отобразить parsed records для конкретного
+  `response_kind`.
 
 Собирается в `application/supplier_config/<supplier>/__init__.py`.
 
@@ -80,9 +80,10 @@ high-level API требует явно выбрать нужный request ID.
 - `currency` — курсы валют;
 - `extended` — сопутствующие данные.
 
-`catalog` и `groups` имеют parser pipeline. `currency` и `extended` загружаются
-и декодируются, но для них вызывающий код сам использует `validate_response()`
-и интерпретирует результат.
+Kind сам по себе не выбирает алгоритм engine. Для любого из четырёх kinds
+supplier config может определить parser и mapping. Если parser отсутствует,
+kind остаётся transport-only, а вызывающий код может отдельно использовать
+`validate_response()`.
 
 Не путать с `response_format`: kind отвечает на вопрос «что это за данные»,
 format — «как они закодированы».
@@ -162,11 +163,12 @@ message или code внутри decoded response.
 Запись `supplier_config["parsers"][response_kind]`, описывающая извлечение
 supplier records из decoded response.
 
-- Catalog parser использует JSONPath и возвращает словари товаров.
-- Groups parser дополнительно применяет один из настроенных transforms и
-  возвращает group rows.
+- Parser kind `items` использует JSONPath и возвращает словари records.
+- Parser kind `groups` дополнительно применяет один из настроенных transforms
+  и возвращает group rows.
 
-Parser schema не адресуется через request ID.
+Parser schema не адресуется через request ID и не выбирается ветвлением engine
+по имени `response_kind`.
 
 ## Supplier product
 
@@ -181,7 +183,8 @@ Parser schema не адресуется через request ID.
 Форма зависит от transform и может содержать путь идентификаторов и имя
 категории.
 
-Group rows не проходят через `source_descriptor` и `to_own`.
+Текущие group configs не определяют mapping; их конечным результатом остаются
+group rows.
 
 ## FieldSpec
 
@@ -193,18 +196,23 @@ Group rows не проходят через `source_descriptor` и `to_own`.
 
 ## Source descriptor
 
-`ProductDescriptor`, принадлежащий supplier config. Предоставляет mapping
-field key → converter.
+`ProductDescriptor` внутри одного
+`supplier_config["mappings"][response_kind]`. Предоставляет mapping field key →
+converter.
 
 Во время conversion применяется к копиям supplier products; исходные словари
 не должны изменяться.
 
-## `to_own` mapping
+## Mapping rule
 
-Mapping из own keys в функции, вычисляющие значения по одному уже
-преобразованному supplier product.
+Запись `supplier_config["mappings"][response_kind]`, содержащая:
 
-Он описывает прикладную семантику преобразования и находится в
+- `source_descriptor` — converters исходных полей;
+- `mapping` — target keys и функции, вычисляющие их значения по одному
+  преобразованному record.
+
+Mapping rule применяется только после parser schema для того же
+`response_kind`. Конкретные field mappings находятся в
 `application/supplier_config/<supplier>/mapping.py`, а не в общем engine.
 
 ## Own product
@@ -218,8 +226,8 @@ Mapping из own keys в функции, вычисляющие значения
 
 ## Own catalog
 
-Список own products, возвращаемый `fetch_catalog_to_own()` или
-`CatLAV.fetch_catalog()`.
+Список own products, возвращаемый generic mapping pipeline для настроенного
+catalog request.
 
 Это конечный результат catalog pipeline.
 

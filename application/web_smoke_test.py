@@ -18,7 +18,7 @@ from urllib.parse import quote, quote_plus
 from application.settings import catlav
 from catlav import (
     get_response_kind,
-    parse_catalog_to_own,
+    parse_and_map_response,
     parse_response,
     validate_response,
 )
@@ -237,18 +237,28 @@ def validate_case(
     validate_response(data, config)  # type: ignore[arg-type]
     require_non_empty(data)
     response_kind = get_response_kind(request_id, config)
+    mappings = config.get("mappings", {})
+    parsers = config.get("parsers", {})
 
-    if response_kind == "catalog":
-        products = parse_catalog_to_own(data, config)  # type: ignore[arg-type]
-        if not products:
-            raise ValueError("Parsed own catalog is empty.")
-        return f"{payload_summary(data)}; {len(products)} own product(s)"
+    if isinstance(mappings, Mapping) and response_kind in mappings:
+        mapped = parse_and_map_response(
+            data,
+            response_kind,
+            config,  # type: ignore[arg-type]
+        )
+        if not mapped:
+            raise ValueError("Mapped response is empty.")
+        return f"{payload_summary(data)}; {len(mapped)} mapped record(s)"
 
-    if response_kind == "groups":
-        groups = parse_response(data, "groups", config)  # type: ignore[arg-type]
-        if not groups:
-            raise ValueError("Parsed group catalog is empty.")
-        return f"{payload_summary(data)}; {len(groups)} group row(s)"
+    if isinstance(parsers, Mapping) and response_kind in parsers:
+        parsed = parse_response(
+            data,
+            response_kind,
+            config,  # type: ignore[arg-type]
+        )
+        if not parsed:
+            raise ValueError("Parsed response is empty.")
+        return f"{payload_summary(data)}; {len(parsed)} parsed record(s)"
 
     return payload_summary(data)
 
