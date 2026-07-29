@@ -35,9 +35,17 @@ settings = CatLAVSettings(
 catlav = CatLAV(settings)
 ```
 
-Каждый непосредственный подпакет, экспортирующий `supplier_config`, автоматически
-регистрируется под значением `supplier_config["name"]`. Для единичных
-конфигураций можно использовать `supplier_modules`.
+`supplier_packages` содержит dotted Python import names, а не абсолютные или
+относительные пути файловой системы; значение выше соответствует
+`import application.supplier_config`.
+
+Регистрация синхронно выполняется внутри `CatLAV(settings)`: для каждого явно
+указанного `supplier_packages` импортируются его непосредственные подпакеты и
+их `supplier_config` помещаются в in-memory registry под нормализованным
+`supplier_config["name"]`. `supplier_modules` вместо discovery импортирует
+только перечисленные точные пути модулей. Полный порядок запуска и примеры
+описаны в
+[README: Application Startup And Supplier Registration](README.md#application-startup-and-supplier-registration).
 
 После настройки приложение обращается к поставщику по имени:
 
@@ -51,8 +59,12 @@ products = catlav.fetch_and_map(
 
 ## Публичные уровни API
 
-1. `CatLAV` — прикладной фасад с выбором поставщика по имени.
-2. `SupplierRegistry` — явная регистрация и обнаружение конфигураций.
+1. `CatLAV` — создаваемый приложением фасад над engine и registry. Он принимает
+   имя поставщика, находит его config и делегирует операции `fetch`, `parse` и
+   `map` общему движку.
+2. `SupplierRegistry` — in-memory mapping `supplier name → supplier_config`.
+   Он наполняется явно или через import-based discovery, нормализует имена и
+   запрещает повторную регистрацию одного поставщика.
 3. Функции `fetch_*`, `parse_*`, `map_records` — низкоуровневый API движка
    для прямой работы с конфигурационным mapping.
 4. `FieldSpec`, `ProductDescriptor` и `catlav.converters` — строительные блоки

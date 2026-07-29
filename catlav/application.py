@@ -21,7 +21,14 @@ from .registry import SupplierRegistry
 
 @dataclass(frozen=True, slots=True)
 class CatLAVSettings:
-    """Declare where an application keeps its supplier config packages."""
+    """
+    Declare the import sources used to build an application's supplier registry.
+
+    `supplier_packages` contains dotted names of parent packages whose immediate
+    child packages are discovered. `supplier_modules` contains exact module
+    names to import directly. Pass the settings to :class:`CatLAV` during
+    application startup; registry construction is synchronous and in memory.
+    """
 
     supplier_packages: tuple[str, ...] = ()
     supplier_modules: tuple[str, ...] = ()
@@ -36,7 +43,14 @@ class CatLAVSettings:
 
 
 class CatLAV:
-    """Bind the generic engine to the suppliers selected by an application."""
+    """
+    Provide a supplier-name facade over the generic CatLAV engine.
+
+    Create one instance during application startup from `CatLAVSettings` or an
+    explicitly prepared `SupplierRegistry`. Fetch, parse, and mapping methods
+    resolve the requested supplier config and delegate to the engine. Creating
+    the facade registers configs but does not contact supplier endpoints.
+    """
 
     def __init__(
         self,

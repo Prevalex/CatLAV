@@ -667,14 +667,88 @@ application/supplier_config/<supplier>/
   transport.py  # request URLs, methods, formats, templates, credentials names
 ```
 
-The application declares its configuration package folders in:
+The application declares its importable Python configuration package names in:
 
 ```text
 application/settings.py
 ```
 
-`CatLAVSettings` discovers immediate child packages that export
-`supplier_config`. The library itself does not know any supplier names.
+### Application Startup And Supplier Registration
+
+The application starts by creating settings and one `CatLAV` facade, normally
+in its own `settings.py`:
+
+```python
+from catlav import CatLAV, CatLAVSettings
+
+
+settings = CatLAVSettings(
+    supplier_packages=("application.supplier_config",),
+)
+catlav = CatLAV(settings)
+```
+
+`CatLAV(settings)` is the point at which registration happens. Its constructor
+creates an in-memory `SupplierRegistry` and processes the configured sources
+synchronously. It does not search the filesystem globally, contact suppliers,
+or maintain a persistent registry.
+
+For each entry in `supplier_packages`, CatLAV:
+
+1. imports the explicitly named parent package;
+2. enumerates its immediate child packages, without recursive discovery;
+3. imports each child package;
+4. registers the exported `supplier_config`, when present, under the normalized
+   value of `supplier_config["name"]`.
+
+For the current application, importing `application.settings` therefore turns:
+
+```text
+application.supplier_config.asb  → registry["asb"]
+application.supplier_config.erc  → registry["erc"]
+application.supplier_config.mti  → registry["mti"]
+application.supplier_config.muk  → registry["muk"]
+```
+
+After that import, the facade is ready to use:
+
+```python
+from application.settings import catlav
+
+data = catlav.fetch("erc", "currency", variables=secrets)
+```
+
+Use `supplier_modules` for explicitly named standalone modules instead of
+discovering every child of a shared package. Each module must directly export
+`supplier_config`:
+
+```python
+settings = CatLAVSettings(
+    supplier_modules=(
+        "my_application.erc_config",
+        "my_application.mti_config",
+    ),
+)
+catlav = CatLAV(settings)
+```
+
+Both settings can be combined: `supplier_packages` discovers a group of child
+packages, while `supplier_modules` imports only the exact module paths listed.
+Duplicate normalized supplier names raise `DuplicateSupplierError`.
+
+Tests or applications that already have config objects can bypass import-based
+discovery and build the registry explicitly:
+
+```python
+from catlav import CatLAV, SupplierRegistry
+
+
+registry = SupplierRegistry().register(supplier_config)
+catlav = CatLAV(registry=registry)
+```
+
+The library itself never hard-codes supplier names; the application chooses
+all registration sources.
 
 ## Adding A Supplier
 
@@ -761,8 +835,9 @@ supplier_config = {
 }
 ```
 
-7. No manual registry edit is needed when the package is inside a folder named
-   by `CatLAVSettings.supplier_packages`.
+7. No manual registry edit is needed when the supplier package is an immediate
+   child of a package listed in `CatLAVSettings.supplier_packages`; see
+   [Application Startup And Supplier Registration](#application-startup-and-supplier-registration).
 8. Add samples under `application/samples/` and extend the tests.
 
 ## Credentials
