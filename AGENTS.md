@@ -75,9 +75,9 @@
 ```powershell
 python -m pytest
 python -m application.smoke_test
-python -m ruff check catlav application tests tools --select E9,F
-python -m mypy catlav tests\test_file_sources.py tests\test_dumping_client.py --ignore-missing-imports
-python -m compileall -q catlav application tests tools
+python -m ruff check catlav application tests tools examples --select E9,F
+python -m mypy catlav application\response_kinds.py application\settings.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports
+python -m compileall -q catlav application tests tools examples
 git diff --check
 ```
 
@@ -99,8 +99,23 @@ git diff --check
   точное значение существующего.
 - Обновлять `docs/data-flow.md`, если добавлен/удалён этап pipeline, изменился
   формат промежуточных данных, обработка ошибок или побочный эффект.
-- Обновлять `README.md`, если изменились installation, public usage,
-  configuration contract или пользовательские команды.
+- Обновлять `README.md`, если изменились installation, quick start, главные
+  public entry points или базовые пользовательские команды.
+- Обновлять `docs/configuration.md`, если изменился transport/request,
+  parser или mapping contract.
+- Обновлять `docs/application-setup.md`, если изменились registration,
+  credentials handling или команды временного приложения.
+- Обновлять `docs/debugging.md`, если изменились diagnostic dumps, masking,
+  offline replay или порядок поиска ошибок.
+- Обновлять `docs/adding-supplier.md`, если изменились layout supplier package,
+  codegen или рекомендуемый порядок добавления поставщика.
+- Добавлять новый ADR в `docs/decisions/`, если изменяется принятое
+  архитектурное решение; старый ADR не переписывать как будто прежнего решения
+  не существовало.
+- Обновлять `docs/code-tours/`, если переименованы или переставлены ключевые
+  runtime-переходы описанного сценария.
+- Обновлять `examples/` и их тесты вместе, если изменился показанный public
+  контракт.
 - Обновлять `ARCHITECTURE.md`, если изменилась разрешённая зависимость между
   library и application или план их разделения.
 - Не обновлять документацию механически, если поведение и ментальная модель не
@@ -123,12 +138,14 @@ git diff --check
 ## Архитектурные инварианты
 
 1. `catlav/` не импортирует `application/`.
-2. Library не знает имён конкретных поставщиков.
-3. Application владеет supplier configs, secrets loading и own schema.
-4. Каждый request rule явно задаёт один из текущих response kinds:
-   `catalog`, `groups`, `currency`, `extended`.
+2. Library не знает имён конкретных поставщиков и конкретных response kinds.
+3. Application владеет supplier configs, response kind vocabulary, secrets
+   loading и own schema.
+4. Каждый request rule явно задаёт kind, объявленный приложением через
+   `CatLAVSettings.response_kinds`.
 5. Request ID выбирает transport rule; response kind выбирает семантическую
-   обработку.
+   обработку. Оба имени задаёт application независимо; одно нельзя выводить
+   из другого даже при совпадении строк.
 6. HTTP и file sources используют общие decoders.
 7. Наличие parser и mapping определяется секциями
    `parsers[response_kind]` и `mappings[response_kind]`, а не именем kind.

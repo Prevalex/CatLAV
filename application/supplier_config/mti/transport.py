@@ -5,6 +5,8 @@ import hashlib
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Mapping
 
+from application.response_kinds import ResponseKind
+
 if TYPE_CHECKING:
     from catlav import RequestContext, RequestRule
 
@@ -44,7 +46,7 @@ def prepare_catalog_variables(context: RequestContext) -> Mapping[str, Any]:
 
 REQUESTS: dict[str, RequestRule] = {
     "catalog": {
-        "response_kind": "catalog",
+        "response_kind": ResponseKind.catalog,
         "source": "http",
         "method": "POST",
         "url": "https://api.mti.ua",
@@ -56,7 +58,7 @@ REQUESTS: dict[str, RequestRule] = {
         "timeout": 120,
     },
     "groups": {
-        "response_kind": "groups",
+        "response_kind": ResponseKind.groups,
         "source": "http",
         "method": "GET",
         "url": "https://products.mti.ua/api/",

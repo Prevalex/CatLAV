@@ -1,5 +1,5 @@
 """
-Generic supplier response loading, parsing, and catalog conversion engine.
+Generic supplier response loading, parsing, and record-mapping engine.
 
 Supplier-specific request rules, response paths, error formats, field
 descriptors, and mapping rules live in supplier config modules.
@@ -20,10 +20,10 @@ from typing import Any, Callable, Literal, Mapping, Protocol, TypedDict, cast
 import jsonpath
 import xmltodict
 
+from .kinds import normalize_response_kind
 from .utils import apply_cvt_dict_to_dicts, map_dic_to_dic
 
 
-ResponseKind = Literal["catalog", "groups", "currency", "extended"]
 ResponseFormat = Literal[
     "json",
     "xml",
@@ -43,24 +43,19 @@ _FORMAT_ALIASES = {
 _TEXT_FORMATS = {"json", "xml", "text", "csv_dict", "csv_list"}
 _BINARY_FORMATS = {"bytes", "xlsx_dict", "xlsx_list"}
 _RESPONSE_FORMATS = _TEXT_FORMATS | _BINARY_FORMATS
-_RESPONSE_KINDS = {"catalog", "groups", "currency", "extended"}
 
 __all__ = [
     "MappingRule",
     "RequestContext",
     "RequestRule",
-    "ResponseKind",
     "SupplierParseError",
     "SupplierRequestError",
-    "convert_products_to_own",
     "fetch_and_map_response",
     "fetch_and_parse_response",
-    "fetch_catalog_to_own",
     "fetch_response",
     "get_response_kind",
     "map_records",
     "parse_and_map_response",
-    "parse_catalog_to_own",
     "parse_response",
     "resolve_request_id",
     "validate_response",
@@ -79,25 +74,33 @@ class HttpClient(Protocol):
 
 
 class SupplierParseError(Exception):
-    pass
+    """Decoded supplier data cannot satisfy the configured processing contract.
+
+    Raised for supplier-reported errors, missing or invalid parser/mapping
+    rules, and decoded shapes that do not match those rules. Transport and
+    decoding failures use :class:`SupplierRequestError` instead.
+    """
 
 
 class SupplierRequestError(Exception):
-    pass
+    """A configured request cannot be prepared, loaded, or decoded.
+
+    Raised for invalid request rules, missing runtime variables, HTTP/file
+    failures, unsupported sources or formats, and diagnostic recording errors.
+    A supplier error encoded inside a successfully decoded body is normally a
+    :class:`SupplierParseError`.
+    """
 
 
 def _normalize_response_kind(
     value: Any,
     *,
     error_type: type[SupplierRequestError] | type[SupplierParseError],
-) -> ResponseKind:
-    response_kind = str(value).lower()
-    if response_kind not in _RESPONSE_KINDS:
-        raise error_type(
-            f"Неизвестное назначение ответа: {value!r}. "
-            f"Доступны: {', '.join(sorted(_RESPONSE_KINDS))}."
-        )
-    return cast(ResponseKind, response_kind)
+) -> str:
+    try:
+        return normalize_response_kind(value)
+    except ValueError as exc:
+        raise error_type(f"Некорректный response_kind {value!r}: {exc}") from exc
 
 
 def _requests_config(
@@ -133,8 +136,22 @@ def _request_config(
 def get_response_kind(
     request_id: str,
     supplier_config: Mapping[str, Any],
-) -> ResponseKind:
-    """Return the semantic response kind declared for a request ID."""
+) -> str:
+    """Return the normalized semantic kind declared by one request rule.
+
+    Args:
+        request_id: Application-defined key in ``supplier_config["requests"]``.
+        supplier_config: Config containing a valid requests mapping.
+
+    Returns:
+        Canonical non-empty kind name declared by the application config.
+
+    Raises:
+        SupplierRequestError: If the requests mapping or selected rule is
+            missing/invalid, or ``response_kind`` is absent or malformed.
+
+    This lookup performs no I/O and does not mutate the config.
+    """
     request_config = _request_config(request_id, supplier_config)
     configured_kind = request_config.get("response_kind")
     if configured_kind is None:
@@ -150,11 +167,28 @@ def get_response_kind(
 
 def resolve_request_id(
     supplier_config: Mapping[str, Any],
-    response_kind: ResponseKind | str,
+    response_kind: str,
     *,
     request_id: str | None = None,
 ) -> str:
-    """Resolve one configured request ID by semantic response kind."""
+    """Resolve exactly one request ID for a semantic response kind.
+
+    Args:
+        supplier_config: Config containing request rules.
+        response_kind: Supported semantic kind to match.
+        request_id: Explicit ID to validate instead of searching.
+
+    Returns:
+        The explicit ID when it has the requested kind, otherwise the sole
+        configured ID whose rule declares that kind.
+
+    Raises:
+        SupplierRequestError: If the kind/config is invalid, the explicit ID
+            has another kind, or automatic resolution finds zero or multiple
+            matches.
+
+    The function performs no I/O and does not mutate the config.
+    """
     expected_kind = _normalize_response_kind(
         response_kind,
         error_type=SupplierRequestError,
@@ -195,8 +229,10 @@ class RequestContext:
     Runtime values used to resolve a configured supplier request.
 
     `variables` normally contains credentials loaded by the application from
-    environment variables or another secret store. The library does not read
-    `.env` files and does not keep credentials in supplier configs.
+    environment variables or another secret store. `warehouse`, `now`, and
+    `base_path` are optional runtime overrides used by configured request
+    preparation. The value is immutable; the library does not read `.env`
+    files or keep credentials in supplier configs.
     """
 
     variables: Mapping[str, Any]
@@ -206,11 +242,17 @@ class RequestContext:
 
 
 class _RequiredRequestRule(TypedDict):
-    response_kind: ResponseKind
+    response_kind: str
 
 
 class RequestRule(_RequiredRequestRule, total=False):
-    """Static shape of one configured transport rule."""
+    """Type-checking shape of one declarative HTTP or file request.
+
+    ``response_kind`` is the only required key. Runtime validation in
+    :func:`fetch_response` remains authoritative because configs may be loaded
+    dynamically and because required fields depend on ``source`` and
+    ``response_format``.
+    """
 
     source: Literal["http", "file"]
     method: str
@@ -234,7 +276,12 @@ class RequestRule(_RequiredRequestRule, total=False):
 
 
 class MappingRule(TypedDict):
-    """Static shape of a configured parsed-record mapping."""
+    """Type-checking shape of one parsed-record mapping stage.
+
+    ``source_descriptor`` supplies source-field converters and ``mapping``
+    maps target keys to callables. Runtime validation occurs when
+    :func:`parse_and_map_response` selects the rule by ``response_kind``.
+    """
 
     source_descriptor: Any
     mapping: Mapping[Any, Callable[[Mapping[str, Any]], Any]]
@@ -666,6 +713,11 @@ def fetch_response(
     Raises:
         SupplierRequestError: If request configuration, credentials, transport,
         HTTP status, or response decoding fails.
+
+    Side effects:
+        Performs one synchronous HTTP request or one file read. A client that
+        implements ``record_decoded`` may also write diagnostic artifacts.
+        The supplier config and runtime variables are not mutated.
     """
     supplier_name = str(supplier_config.get("name", "supplier"))
     request_config = _request_config(request_id, supplier_config)
@@ -711,7 +763,14 @@ def fetch_and_parse_response(
     """
     Fetch a request and parse it according to its declared ``response_kind``.
 
-    Keyword arguments are forwarded to `fetch_response`.
+    ``fetch_kwargs`` are forwarded to :func:`fetch_response`. The function
+    returns the configured parser's normalized records and performs the same
+    I/O as ``fetch_response``.
+
+    Raises:
+        SupplierRequestError: If request selection, loading, or decoding fails.
+        SupplierParseError: If the decoded response reports a supplier error
+            or no valid parser exists for the declared kind.
     """
     response_kind = get_response_kind(request_id, supplier_config)
     data = fetch_response(request_id, supplier_config, **fetch_kwargs)
@@ -729,40 +788,23 @@ def fetch_and_map_response(
     The request rule selects `response_kind`; the matching entries in
     ``parsers`` and ``mappings`` select the processing stages. Keyword
     arguments are forwarded to :func:`fetch_response`.
+
+    Returns:
+        Newly allocated target dictionaries with string keys.
+
+    Raises:
+        SupplierRequestError: If request selection, loading, or decoding fails.
+        SupplierParseError: If parser/mapping configuration or decoded data is
+            incompatible with the declared response kind.
+        Exception: Conversion and mapping callables may propagate their own
+            exceptions unchanged.
+
+    The function performs the same I/O as :func:`fetch_response`; it does not
+    mutate decoded supplier records.
     """
     response_kind = get_response_kind(request_id, supplier_config)
     data = fetch_response(request_id, supplier_config, **fetch_kwargs)
     return parse_and_map_response(data, response_kind, supplier_config)
-
-
-def fetch_catalog_to_own(
-    supplier_config: dict[str, Any],
-    *,
-    request_id: str | None = None,
-    **fetch_kwargs: Any,
-) -> list[dict[str, Any]]:
-    """
-    Temporarily fetch and map the configured ``catalog`` response.
-
-    This compatibility wrapper remains while application code and documented
-    examples migrate to :func:`fetch_and_map_response`. It may be removed after
-    that migration and its compatibility window, in the next explicitly
-    coordinated breaking release.
-
-    When exactly one request declares ``response_kind="catalog"``, its request
-    ID is resolved automatically. Pass ``request_id`` when multiple catalog
-    requests are configured.
-    """
-    catalog_request_id = resolve_request_id(
-        supplier_config,
-        "catalog",
-        request_id=request_id,
-    )
-    return fetch_and_map_response(
-        catalog_request_id,
-        supplier_config,
-        **fetch_kwargs,
-    )
 
 
 def _first_match(data: Any, path: str, default: Any = None) -> Any:
@@ -804,7 +846,18 @@ def _ensure_success_response(data: Any, config: dict[str, Any]) -> None:
 
 
 def validate_response(data: Any, supplier_config: dict[str, Any]) -> None:
-    """Raise :class:`SupplierParseError` when a decoded response reports an error."""
+    """Validate only the configured supplier-level success/error contract.
+
+    Args:
+        data: Already decoded response.
+        supplier_config: Config whose optional top-level ``error`` rule is used.
+
+    Raises:
+        SupplierParseError: If configured paths indicate a supplier error.
+
+    Returns ``None`` for success. It performs no parsing, mapping, I/O, or
+    mutation and is useful for transport-only response kinds.
+    """
     _ensure_success_response(data, supplier_config)
 
 
@@ -907,7 +960,7 @@ def _parse_groups(data: Any, schema: dict[str, Any], config: dict[str, Any]) -> 
 
 
 def _parser_schema(
-    response_kind: ResponseKind,
+    response_kind: str,
     supplier_config: Mapping[str, Any],
 ) -> dict[str, Any]:
     supplier_name = str(supplier_config.get("name", "supplier"))
@@ -933,7 +986,7 @@ def _parser_schema(
 
 def parse_response(
     data: Any,
-    response_kind: ResponseKind | str,
+    response_kind: str,
     supplier_config: dict[str, Any],
 ) -> list[Any]:
     """
@@ -946,12 +999,16 @@ def parse_response(
         supplier_config: Supplier config with error schema and parser schemas.
 
     Returns:
-        For ``catalog``: a list of supplier product dictionaries.
-        For ``groups``: a list of category/group rows.
+        Records produced by the configured parser implementation. The current
+        ``items`` parser returns supplier dictionaries; ``groups`` returns
+        category/group rows. The semantic response kind itself does not choose
+        the implementation.
 
     Raises:
         SupplierParseError: If the supplier response is an error, the response
         kind is not parsable, or the response shape does not match the config.
+
+    The function performs no I/O and does not mutate ``data``.
     """
     _ensure_success_response(data, supplier_config)
     normalized_kind = _normalize_response_kind(
@@ -997,6 +1054,15 @@ def map_records(
     Returns:
         New mapped dictionaries with plain string keys. Input records are
         copied before type conversion.
+
+    Raises:
+        TypeError: If records or configured converters do not satisfy the
+            conversion helper contract.
+        Exception: Source converters and target mapping callables propagate
+            their own exceptions unchanged.
+
+    The input dictionaries are not mutated. Only their shallow copies are
+    type-converted before mapping.
     """
     typed_records = [record.copy() for record in records]
     type_map = source_descriptor.dict_view(key="key", value="fun")
@@ -1009,7 +1075,7 @@ def map_records(
 
 
 def _mapping_rule(
-    response_kind: ResponseKind,
+    response_kind: str,
     supplier_config: Mapping[str, Any],
 ) -> MappingRule:
     supplier_name = str(supplier_config.get("name", "supplier"))
@@ -1051,10 +1117,27 @@ def _mapping_rule(
 
 def parse_and_map_response(
     data: Any,
-    response_kind: ResponseKind | str,
+    response_kind: str,
     supplier_config: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    """Parse and map decoded data using stages configured for `response_kind`."""
+    """Parse decoded data and apply the mapping configured for its kind.
+
+    Args:
+        data: Already decoded supplier response.
+        response_kind: Semantic key selecting both parser and mapping rules.
+        supplier_config: Config containing ``parsers`` and ``mappings``.
+
+    Returns:
+        Newly allocated target dictionaries with string keys.
+
+    Raises:
+        SupplierParseError: If the kind, parser, mapping, supplier response, or
+            intermediate record shape is invalid.
+        Exception: Converter and mapping callables may propagate their own
+            exceptions unchanged.
+
+    The function performs no I/O and does not mutate decoded supplier records.
+    """
     normalized_kind = _normalize_response_kind(
         response_kind,
         error_type=SupplierParseError,
@@ -1071,34 +1154,3 @@ def parse_and_map_response(
         mapping_rule["source_descriptor"],
         mapping_rule["mapping"],
     )
-
-
-def convert_products_to_own(
-    products: list[dict[str, Any]],
-    source_descriptor: Any,
-    mapping: Mapping[Any, Callable[[Mapping[str, Any]], Any]],
-) -> list[dict[str, Any]]:
-    """
-    Temporarily map catalog products through the legacy low-level API.
-
-    This compatibility wrapper remains while callers migrate to
-    :func:`map_records`. It may be removed in the next explicitly coordinated
-    breaking release after application code and documented examples use the
-    generic name and the compatibility window has ended.
-    """
-    return map_records(products, source_descriptor, mapping)
-
-
-def parse_catalog_to_own(
-    data: Any,
-    supplier_config: dict[str, Any],
-) -> list[dict[str, Any]]:
-    """
-    Temporarily parse and map the configured ``catalog`` response.
-
-    This compatibility wrapper remains while application code and documented
-    examples migrate to :func:`parse_and_map_response`. It may be removed after
-    that migration and its compatibility window, in the next explicitly
-    coordinated breaking release.
-    """
-    return parse_and_map_response(data, "catalog", supplier_config)

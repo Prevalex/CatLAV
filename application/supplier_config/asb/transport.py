@@ -2,13 +2,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from application.response_kinds import ResponseKind
+
 if TYPE_CHECKING:
     from catlav import RequestRule
 
 
 REQUESTS: dict[str, RequestRule] = {
     "catalog": {
-        "response_kind": "catalog",
+        "response_kind": ResponseKind.catalog,
         "source": "http",
         "method": "GET",
         "url": "https://services.it4profit.com/product/ru/508/PriceAvail.xml",
@@ -21,7 +23,7 @@ REQUESTS: dict[str, RequestRule] = {
         "timeout": 120,
     },
     #"extended": {
-    #    "response_kind": "extended",
+    #    "response_kind": ResponseKind.extended,
     #    "source": "http",
     #    "method": "GET",
     #    "url": "https://services.it4profit.com/product/ru/508/ProductList.xml",

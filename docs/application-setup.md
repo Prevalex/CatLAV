@@ -1,0 +1,234 @@
+# Настройка приложения
+
+Этот документ описывает ответственность приложения: выбор supplier configs,
+их регистрация, загрузка credentials и команды временного приложения.
+Граница между приложением и библиотекой зафиксирована в
+[ARCHITECTURE.md](../ARCHITECTURE.md).
+
+Порядок вызовов в runtime-коде показан в
+[code tour регистрации](code-tours/registration.md).
+
+## Создание facade и регистрация
+
+Обычно приложение создаёт settings и один facade в своём `settings.py`:
+
+```python
+from application.response_kinds import RESPONSE_KINDS
+from catlav import CatLAV, CatLAVSettings
+
+
+settings = CatLAVSettings(
+    response_kinds=RESPONSE_KINDS,
+    supplier_packages=("application.supplier_config",),
+)
+catlav = CatLAV(settings)
+```
+
+Значения `supplier_packages` — dotted Python import names, а не пути файловой
+системы.
+
+## Application response kinds
+
+Приложение один раз объявляет свой semantic vocabulary:
+
+```python
+# application/response_kinds.py
+from enum import StrEnum
+
+
+class ResponseKind(StrEnum):
+    catalog = "catalog"
+    groups = "groups"
+    extended = "extended"
+    rate = "rate"
+
+
+RESPONSE_KINDS: tuple[ResponseKind, ...] = tuple(ResponseKind)
+```
+
+Enum принадлежит application и не экспортируется библиотекой. Имена должны
+быть непустыми canonical lowercase strings. Один supplier реализует только
+нужное ему подмножество.
+
+Этот enum объявляет только семантические виды ответов. Имена конкретных
+запросов объявляются независимо как ключи `supplier_config["requests"]` и не
+обязаны входить в enum. Например, request ID `currency` текущего приложения
+имеет `ResponseKind.rate`; несколько request IDs также могут иметь один kind.
+Совпадение `catalog → catalog` не является контрактом библиотеки.
+
+`SupplierRegistry` при регистрации проверяет:
+
+- `requests[request_id]["response_kind"]`;
+- ключи `parsers`;
+- ключи `mappings`.
+
+Undeclared, пустой или неканонический kind приводит к `SupplierConfigError`
+при startup, до сетевого запроса. Зарегистрированные config mappings после
+этого считаются неизменяемыми.
+
+Регистрация синхронно происходит в `CatLAV(settings)`. Конструктор создаёт
+in-memory `SupplierRegistry` и обрабатывает только явно перечисленные sources.
+Он не сканирует весь filesystem, не обращается к поставщикам и не сохраняет
+registry между запусками.
+
+Для каждого `supplier_packages` CatLAV:
+
+1. импортирует названный parent package;
+2. перечисляет его непосредственные child packages без рекурсии;
+3. импортирует каждый child package;
+4. регистрирует экспортированный `supplier_config` под нормализованным
+   `supplier_config["name"]`.
+
+Временное приложение получает:
+
+```text
+application.supplier_config.asb  → registry["asb"]
+application.supplier_config.erc  → registry["erc"]
+application.supplier_config.mti  → registry["mti"]
+application.supplier_config.muk  → registry["muk"]
+```
+
+После импорта facade готов:
+
+```python
+from application.settings import catlav
+
+data = catlav.fetch("erc", "currency", variables=secrets)
+```
+
+## Явно перечисленные modules
+
+`supplier_modules` импортирует только точные module paths. Каждый такой
+модуль должен непосредственно экспортировать `supplier_config`:
+
+```python
+settings = CatLAVSettings(
+    response_kinds=RESPONSE_KINDS,
+    supplier_modules=(
+        "my_application.erc_config",
+        "my_application.mti_config",
+    ),
+)
+catlav = CatLAV(settings)
+```
+
+`supplier_packages` и `supplier_modules` можно сочетать. Повтор одного
+нормализованного supplier name приводит к `DuplicateSupplierError`.
+
+Для тестов или приложения с уже созданными config objects discovery можно
+обойти:
+
+```python
+from application.response_kinds import RESPONSE_KINDS
+from catlav import CatLAV, SupplierRegistry
+
+
+registry = SupplierRegistry(response_kinds=RESPONSE_KINDS).register(
+    supplier_config
+)
+catlav = CatLAV(registry=registry)
+```
+
+Библиотека не содержит имён поставщиков: все registration sources выбирает
+приложение.
+
+## Credentials
+
+Supplier configs содержат только имена credential variables и placeholders.
+Приложение само читает `.env`, environment variables или secret store и
+передаёт mapping через `variables=`.
+
+Текущему временному приложению нужны:
+
+| Supplier | Request ID | Variables |
+| --- | --- | --- |
+| ERC | `catalog`, `groups`, `currency` | `erc_email`, `erc_pass` |
+| MTI | `catalog` | `mti_id`, `mti_key`; optional `mti_warehouse` |
+| MTI | `groups` | `mti_categories_key` |
+| MUK | `catalog`, `groups`, `currency` | `muk_sid` |
+| ASB | `catalog` | `asbis_user`, `asbis_pass` |
+
+Пример application-owned загрузки:
+
+```python
+from dotenv import dotenv_values
+
+from application.settings import catlav
+
+
+secrets = dotenv_values("application/.env")
+own_products = catlav.fetch_and_map(
+    "erc",
+    "catalog",
+    variables=secrets,
+)
+```
+
+`catlav/` не читает `.env` и не должен зависеть от `python-dotenv`.
+
+## Локальные команды
+
+Editable install:
+
+```powershell
+python -m pip install -e .
+```
+
+Установить application-only helpers и подготовить credentials:
+
+```powershell
+python -m pip install -r application\requirements.txt
+Copy-Item application\.env.example application\.env
+```
+
+Безопасная точка входа только показывает зарегистрированных поставщиков:
+
+```powershell
+python -m application
+```
+
+Локальный smoke test не обращается к supplier endpoints:
+
+```powershell
+python -m application.smoke_test
+```
+
+## Реальный web smoke test
+
+`application/web_smoke_test.py` последовательно выполняет заявленные web
+requests четырёх supplier configs:
+
+- ASB: `catalog`; `extended` можно включить в transport config;
+- ERC: `catalog`, `currency`, `groups`;
+- MTI: `catalog`, `groups`;
+- MUK: `catalog`, `currency`, `groups`.
+
+После заполнения `application/.env`:
+
+```powershell
+python -m application.web_smoke_test
+```
+
+Другой credentials file:
+
+```powershell
+python -m application.web_smoke_test --env-file D:\path\to\.env
+```
+
+Полезные варианты:
+
+```powershell
+python -m application.web_smoke_test --only erc.catalog --only mti.groups
+python -m application.web_smoke_test --timeout 300
+python -m application.web_smoke_test --system-trust
+python -m application.web_smoke_test --fail-fast
+```
+
+Catalog responses проходят configured parse/map pipeline; groups парсятся в
+group rows. Transport-only kind `rate` (request ID `currency`) и `extended`
+декодируются, проверяются на supplier error и должны быть непустыми.
+
+Скрипт не печатает request variables и маскирует загруженные secret values в
+сообщениях об ошибках. Тем не менее реальный web smoke следует запускать
+отдельно и только осознанно: supplier endpoints бывают медленными и
+нестабильными.

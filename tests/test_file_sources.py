@@ -13,7 +13,6 @@ from catlav import (
     SupplierParseError,
     SupplierRequestError,
     fetch_and_map_response,
-    fetch_catalog_to_own,
     fetch_and_parse_response,
     fetch_response,
     get_response_kind,
@@ -196,7 +195,6 @@ def test_csv_dict_runs_through_catalog_conversion(tmp_path: Path) -> None:
     products = fetch_and_map_response("daily_price", config, base_path=tmp_path)
 
     assert products == [{"PartNum": "A-1", "PartName": "Alpha"}]
-    assert fetch_catalog_to_own(config, base_path=tmp_path) == products
 
 
 def test_request_id_is_independent_from_response_kind() -> None:
@@ -252,12 +250,22 @@ def test_parser_schemas_must_be_nested_under_parsers() -> None:
         parse_response([{"code": "A-1"}], "catalog", config)
 
 
-@pytest.mark.parametrize("legacy_kind", ["cat", "grp", "cur", "ext"])
-def test_legacy_response_kinds_are_rejected(legacy_kind: str) -> None:
-    config = {"name": "fixture", "parsers": {}}
+def test_engine_accepts_an_application_defined_response_kind() -> None:
+    config = {
+        "name": "fixture",
+        "parsers": {
+            "availability": {
+                "kind": "items",
+                "path": "$.rows[*]",
+            },
+        },
+    }
 
-    with pytest.raises(SupplierParseError, match="Неизвестное назначение"):
-        parse_response({}, legacy_kind, config)
+    assert parse_response(
+        {"rows": [{"sku": "A-1", "stock": 3}]},
+        "availability",
+        config,
+    ) == [{"sku": "A-1", "stock": 3}]
 
 
 def test_multiple_catalog_requests_require_explicit_request_id() -> None:

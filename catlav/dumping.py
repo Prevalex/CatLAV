@@ -159,6 +159,14 @@ class DumpingClient:
             known values from ``secrets`` replaced.
         secrets: Secret values, or a mapping whose values are secret.
         overwrite: Allow a later request to replace files with the same prefix.
+
+    Raises:
+        ValueError: If ``prefix`` is empty or contains a path.
+        ImportError: If no client is supplied and ``requests`` is unavailable.
+
+    Construction does not create files. Each request writes into ``path`` and
+    may replace artifacts with the same prefix. Masking is a safety aid, not a
+    guarantee that dumps contain no supplier-specific secrets.
     """
 
     def __init__(
@@ -191,14 +199,17 @@ class DumpingClient:
 
     @property
     def request_path(self) -> Path:
+        """Path of the prepared/sent request JSON artifact."""
         return self.path / f"{self.prefix}.rq.json"
 
     @property
     def response_path(self) -> Path:
+        """Path of the raw response-body artifact."""
         return self.path / f"{self.prefix}.dmp"
 
     @property
     def response_metadata_path(self) -> Path:
+        """Path of the response and CatLAV decoding metadata artifact."""
         return self.path / f"{self.prefix}.response.json"
 
     def _prepare_path(self) -> None:
@@ -244,6 +255,25 @@ class DumpingClient:
         return _redact_value(value, self.secrets)
 
     def request(self, method: str, url: str, **kwargs: Any) -> Any:
+        """Record and delegate one requests-compatible synchronous call.
+
+        Args:
+            method: Prepared HTTP method.
+            url: Prepared URL.
+            **kwargs: Request options forwarded unchanged to the wrapped client.
+
+        Returns:
+            The wrapped client's response object.
+
+        Raises:
+            FileExistsError: If artifacts exist and ``overwrite`` is false.
+            OSError: If diagnostic files cannot be created or written.
+            Exception: The wrapped client's request exception is propagated.
+
+        The request artifact is written before delegation. Raw body and
+        metadata are written after a response is returned; HTTP status checking
+        remains the caller's responsibility.
+        """
         self._begin_capture()
         request_dump = {
             "method": method,
@@ -296,7 +326,23 @@ class DumpingClient:
         supplier_name: str,
         request_id: str,
     ) -> Path:
-        """Save data decoded by CatLAV and return the resulting file path."""
+        """Save a decoded value and add CatLAV metadata to the capture.
+
+        Args:
+            data: Value produced by the CatLAV decoder.
+            response_format: Normalized format used for decoding.
+            supplier_name: Supplier label written to metadata.
+            request_id: Application request ID written to metadata.
+
+        Returns:
+            Path of the created JSON, text, or binary decoded artifact.
+
+        Raises:
+            OSError: If the artifact or metadata cannot be written.
+
+        The value is masked before writing when enabled. ``decoded_path`` is
+        updated to the returned path.
+        """
         value = self._masked(data)
 
         if isinstance(value, bytes):
@@ -331,6 +377,10 @@ class DumpingClient:
         return path
 
     def close(self) -> None:
+        """Close only a client created and owned by this wrapper.
+
+        A client supplied by the application is deliberately left open.
+        """
         if self._owns_client:
             self.client.close()
 

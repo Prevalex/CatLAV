@@ -7,6 +7,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from application.response_kinds import ResponseKind
+from application.settings import catlav
 from catlav import (
     SupplierParseError,
     SupplierRequestError,
@@ -16,7 +18,6 @@ from catlav import (
     parse_and_map_response,
     parse_response,
 )
-from application.settings import catlav
 
 SAMPLE_DIR = Path(__file__).with_name("samples")
 supplier_configs = catlav.suppliers
@@ -174,7 +175,7 @@ def run_conversion_cases() -> int:
         data = load_json_file(
             SAMPLE_DIR / Path(f"{supplier_name}.catalog.in.json")
         )
-        products = parse_and_map_response(data, "catalog", config)
+        products = parse_and_map_response(data, ResponseKind.catalog, config)
 
         if products:
             print(f"{supplier_name}.own: OK ({len(products)})")

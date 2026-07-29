@@ -6,15 +6,19 @@
 Определения терминов находятся в [glossary.md](glossary.md), краткая карта
 проекта — в [../PROJECT_MAP.md](../PROJECT_MAP.md).
 
+Маршрут по конкретным функциям engine:
+[code tour fetch → parse → map](code-tours/fetch-parse-map.md).
+
 ## Полный настроенный pipeline
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 35, "rankSpacing": 45}}}%%
 flowchart TB
     A["Application: supplier + variables"] --> B["CatLAV facade"]
-    B --> C["SupplierRegistry"]
+    R["Application: declared response kinds"] --> C["SupplierRegistry"]
+    B --> C
     C --> D["supplier_config"]
-    D --> E["request rule by request ID"]
+    D --> E["request rule by application request ID"]
     E --> F["prepare request"]
     F --> G{"source"}
     G -->|http| H["HTTP client"]
@@ -23,7 +27,7 @@ flowchart TB
     I --> J
     J --> K["decoded response"]
     K --> L["supplier error check"]
-    L --> M["parsers[response_kind]"]
+    L --> M["parsers[semantic response_kind]"]
     M --> N["parsed records"]
     N --> O["source descriptor converters"]
     O --> P["mappings[response_kind]"]
@@ -41,6 +45,9 @@ products = catlav.fetch_and_map("erc", "catalog", variables=secrets)
 `CatLAV` получает config из `SupplierRegistry` и передаёт его вместе с
 `request_id` в `fetch_and_map_response()`.
 
+До первого вызова registry уже проверил request/parser/mapping kinds каждого
+supplier config по vocabulary из `CatLAVSettings.response_kinds`.
+
 Вход:
 
 - supplier name;
@@ -51,6 +58,7 @@ products = catlav.fetch_and_map("erc", "catalog", variables=secrets)
 Ошибка:
 
 - неизвестный supplier → `SupplierNotFoundError`.
+- undeclared или некорректный kind при startup → `SupplierConfigError`.
 
 Код:
 
@@ -65,15 +73,18 @@ Generic API получает точный `request_id`, выбирает
 `response_kind`.
 
 `resolve_request_id()` остаётся отдельной вспомогательной функцией.
-Временный `fetch_catalog_to_own()` использует её для совместимого
-автоматического выбора catalog request.
 
 Инварианты:
 
 - каждый request rule явно определяет `response_kind`;
-- request ID и response kind — разные понятия;
-- response kind пока должен быть одним из `catalog`, `groups`, `currency`,
-  `extended`.
+- request ID и response kind — разные, независимо именуемые application
+  координаты;
+- request ID выбирает конкретный transport rule, response kind группирует
+  ответы по семантике;
+- несколько request IDs могут иметь один response kind, а совпадение их строк
+  ничего не меняет;
+- допустимые response kinds объявляет application;
+- engine проверяет форму имени, registry — принадлежность vocabulary.
 
 Ошибка конфигурации → `SupplierRequestError`.
 
@@ -279,7 +290,7 @@ decoded response
 Текущие groups configs не имеют mapping, поэтому pipeline заканчивается на
 parsed group rows.
 
-## Currency и extended
+## Rate и extended
 
 Сейчас application configs не задают для этих kinds parser или mapping:
 
@@ -302,10 +313,11 @@ request preparation
 ```
 
 Интерпретация структуры результата остаётся ответственностью application.
-Если supplier config добавит `parsers["currency"]` или
-`parsers["extended"]`, generic parsing API начнёт работать без изменения
-engine. При наличии соответствующего `mappings[response_kind]` доступен и
-полный mapping pipeline.
+Request ID `currency` здесь объявляет application kind `rate`. Если supplier
+config добавит `parsers[ResponseKind.rate]` или
+`parsers[ResponseKind.extended]`, generic parsing API начнёт работать без
+изменения engine. При наличии соответствующего `mappings[response_kind]`
+доступен и полный mapping pipeline.
 
 ## DumpingClient
 
@@ -349,7 +361,7 @@ Decoded dump подключается новым transport rule:
 
 ```python
 REQUESTS = {
-    "catalog": {
+    "catalog_replay": {
         "response_kind": "catalog",
         "source": "file",
         "path": "dumps/mti.catalog.decoded.json",
@@ -363,6 +375,10 @@ REQUESTS = {
 - `error`;
 - `parsers`;
 - `mappings`.
+
+Для запуска replay вызывающий код передаёт новый request ID
+`"catalog_replay"`. Parser и mapping продолжают выбираться по прежнему
+response kind `"catalog"`.
 
 Путь после чтения файла полностью совпадает с online pipeline:
 
@@ -382,6 +398,7 @@ decoded dump
 
 | Этап | Исключение | Начать проверку |
 | --- | --- | --- |
+| Supplier registration | `SupplierConfigError` | `response_kinds.py`, request/parser/mapping keys |
 | Supplier lookup | `SupplierNotFoundError` | `application/settings.py`, registry contents |
 | Request config и variables | `SupplierRequestError` | `transport.py`, `required_variables`, placeholders |
 | HTTP/file I/O | `SupplierRequestError` | URL/path, timeout, credentials, network, encoding |
@@ -393,14 +410,18 @@ decoded dump
 
 ## Инварианты pipeline
 
-1. Library не знает имён поставщиков и не читает application `.env`.
-2. Каждый request rule явно определяет `response_kind`.
-3. Source и response format независимы.
-4. Parser schema выбирается по response kind, а не по request ID.
-5. Response kind не выбирает алгоритм; parser kind выбирает parser
+1. Library не знает имён поставщиков и конкретных response kinds, не читает
+   application `.env`.
+2. Каждый request rule явно определяет `response_kind`; request ID и
+   response kind принадлежат application, именуются независимо и не выводятся
+   друг из друга.
+3. Registry до runtime I/O проверяет config kinds по application vocabulary.
+4. Source и response format независимы.
+5. Parser schema выбирается по response kind, а не по request ID.
+6. Response kind не выбирает алгоритм; parser kind выбирает parser
    implementation.
-6. Mapping schema выбирается по response kind и требует parser для того же
+7. Mapping schema выбирается по response kind и требует parser для того же
    kind.
-7. Parsed dictionaries копируются перед преобразованием типов.
-8. Own schema и supplier mappings принадлежат application.
-9. Реальный HTTP не нужен для parsing, conversion и offline replay tests.
+8. Parsed dictionaries копируются перед преобразованием типов.
+9. Own schema и supplier mappings принадлежат application.
+10. Реальный HTTP не нужен для parsing, conversion и offline replay tests.

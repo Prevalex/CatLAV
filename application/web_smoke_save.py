@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote, quote_plus
 
+from application.response_kinds import ResponseKind
 from application.settings import catlav
 from catlav import (
     get_response_kind,
@@ -291,7 +292,10 @@ def run_case(
         kwargs["timeout"] = timeout
     if (
         supplier_name == "mti"
-        and get_response_kind(request_id, catlav.config(supplier_name)) == "catalog"
+        and (
+            get_response_kind(request_id, catlav.config(supplier_name))
+            == ResponseKind.catalog
+        )
         and mti_warehouse
     ):
         kwargs["warehouse"] = mti_warehouse

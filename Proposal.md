@@ -1,3 +1,10 @@
+# Историческое предложение о supplier config
+
+> Этот файл описывает раннюю форму проекта и не является канонической
+> документацией текущего API. Актуальные термины и контракт находятся в
+> [глоссарии](docs/glossary.md) и
+> [конфигурации](docs/configuration.md).
+
 папка supplier\_config/ содержит конфигурации поставщиков.
 
 
@@ -37,7 +44,15 @@ prepare\_catalog\_variables() - специфичная только для mti �
 
 
 
-REQUESTS - словарь с ключами "catalog", "groups"  (всего возможны 4 значения: ResponseKind = Literal\["catalog", "groups", "currency", "extended"])
+`REQUESTS` — словарь request rules. Его ключи являются свободно выбранными
+application request IDs, например `"catalog"`, `"daily_price"` или
+`"categories_tree"`. Внутри каждого rule отдельно указывается
+`response_kind`.
+
+Request ID и response kind — независимые имена: первое выбирает конкретный
+transport rule, второе описывает семантику ответа и адресует parser/mapping.
+Response vocabulary также принадлежит application и не ограничен старым
+library `Literal`.
 
 &#x20;
 

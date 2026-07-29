@@ -1,7 +1,8 @@
 # Карта проекта CatLAV
 
 Этот файл — краткий навигатор по проекту. Он отвечает на вопрос «где искать
-нужную логику» и не заменяет подробный справочник в [README.md](README.md).
+нужную логику». Тематические руководства перечислены в
+[индексе документации](docs/index.md).
 
 ## Назначение
 
@@ -26,7 +27,8 @@ catlav
 - `catlav/` — устанавливаемая библиотека. Она не импортирует `application` и
   не знает поставщиков ASB, ERC, MTI и MUK.
 - `application/` — временное приложение. Оно владеет конфигурациями четырёх
-  поставщиков, секретами окружения и целевой схемой `OwnKey`.
+  поставщиков, response vocabulary, секретами окружения и целевой схемой
+  `OwnKey`.
 - `application/` не входит в пакет, устанавливаемый через `pip`.
 
 Подробные правила зависимости находятся в
@@ -71,6 +73,13 @@ supplier config
 - Kind без parser остаётся transport-only; supplier-level error для него можно
   проверить явным `validate_response()`.
 
+Второй аргумент fetch-методов — `request_id`, а не `response_kind`.
+Application свободно и независимо именует конкретные запросы и семантические
+виды ответов: например, request `currency` может иметь kind `rate`, а
+`daily_price` и `warehouse_stock` — общий kind `catalog`. Совпадение имён
+request ID и response kind является только соглашением конкретной
+конфигурации.
+
 ### Воспроизвести сохранённый ответ
 
 `DumpingClient` может сохранить raw-ответ и decoded-результат. Затем тот же
@@ -91,11 +100,15 @@ pipeline запускается без сети с `source="file"`. Это ос�
 | `catlav/schema.py` | `FieldSpec` и `ProductDescriptor` |
 | `catlav/dumping.py` | Диагностическая запись request/raw/decoded и offline replay |
 | `application/settings.py` | Выбор пакетов конфигураций для временного приложения |
+| `application/response_kinds.py` | Application-owned semantic response vocabulary |
 | `application/supplier_config/` | Own-схема и конфигурации ASB, ERC, MTI, MUK |
 | `application/samples/` | Реальные сокращённые ответы для локальных проверок |
 | `application/smoke_test.py` | Локальная проверка parsing, conversion и fake HTTP |
 | `application/web_smoke_test.py` | Последовательные реальные запросы к поставщикам |
-| `tests/` | Контракты библиотеки, application facade, file sources и dumps |
+| `tests/` | Контракты API/docstring, facade, file sources, dumps и examples |
+| `examples/` | Исполняемые offline-сценарии public API |
+| `docs/decisions/` | ADR: мотивы и последствия устойчивых решений |
+| `docs/code-tours/` | Маршруты по runtime-коду основных сценариев |
 | `tools/codegen.py` | Начальная генерация supplier config из JSON-каталога |
 | `proposals/` | Материалы и старые предложения, не участвующие в runtime |
 
@@ -115,15 +128,18 @@ application/supplier_config/<supplier>/
 Главная структура — `supplier_config`:
 
 ```python
+from application.response_kinds import ResponseKind
+
+
 supplier_config = {
     "name": SUPPLIER_NAME,
     "error": {...},
     "parsers": {
-        "catalog": {...},
-        "groups": {...},
+        ResponseKind.catalog: {...},
+        ResponseKind.groups: {...},
     },
     "mappings": {
-        "catalog": {
+        ResponseKind.catalog: {
             "source_descriptor": supplier_descriptor,
             "mapping": supplier_to_own,
         },
@@ -143,8 +159,7 @@ supplier_config = {
 - `CatLAV.fetch_and_parse()` — загрузить и применить настроенный parser;
 - `CatLAV.fetch_and_map()` — загрузить, разобрать и применить mapping;
 - `CatLAV.parse()` и `CatLAV.parse_and_map()` — работать с уже загруженными
-  данными;
-- catalog-oriented методы сохранены как временные compatibility wrappers.
+  данными.
 
 Низкоуровневый уровень:
 
@@ -155,10 +170,6 @@ supplier_config = {
 - `parse_and_map_response()`;
 - `map_records()`;
 - `validate_response()`.
-
-`fetch_catalog_to_own()`, `parse_catalog_to_own()` и
-`convert_products_to_own()` временно делегируют generic API; условия удаления
-указаны в их docstring.
 
 Регистрация и диагностика:
 
@@ -180,6 +191,10 @@ supplier_config = {
 - Состав целевой own-схемы — `application/supplier_config/common.py`.
 - Чтение `.env` и выбор поставщиков — ответственность приложения, не
   библиотеки.
+- Объявление допустимых response kinds —
+  `application/response_kinds.py`; registry проверяет их при регистрации.
+- Имена конкретных запросов — ключи `supplier_config["requests"]`; они не
+  объявляются в response vocabulary и не обязаны совпадать с response kinds.
 
 ## Состояние и побочные эффекты
 
@@ -198,7 +213,7 @@ python -m pip install -e .
 python -m application
 python -m application.smoke_test
 python -m pytest
-python -m mypy catlav tests\test_file_sources.py tests\test_dumping_client.py --ignore-missing-imports
+python -m mypy catlav application\response_kinds.py application\settings.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports
 ```
 
 Реальные запросы выполняются отдельно и могут быть долгими:
@@ -214,12 +229,9 @@ python -m application.web_smoke_test --only mti.groups
 ## Текущие ограничения
 
 - HTTP API синхронный.
-- Поддерживаются четыре семантических вида ответа: `catalog`, `groups`,
-  `currency`, `extended`.
-- Любой из этих kinds может иметь parser и mapping; наличие стадий определяется
+- Количество и имена response kinds определяет application.
+- Любой declared kind может иметь parser и mapping; наличие стадий определяется
   supplier config.
-- Если настроено несколько catalog requests, нужный `request_id` требуется
-  указать явно.
 - XLSX требует optional dependency `openpyxl`.
 - Резервирование, счета, отгрузка и другие транзакционные операции пока не
   входят в задачу библиотеки.
@@ -238,6 +250,13 @@ python -m application.web_smoke_test --only mti.groups
    [application/supplier_config/mti/](application/supplier_config/mti/).
 7. Контрактные тесты в
    [tests/test_application_contract.py](tests/test_application_contract.py).
+8. [Code tours](docs/code-tours/README.md) и один
+   [исполняемый example](examples/README.md).
 
-Для настройки транспорта, форматов файлов, DumpingClient и добавления
-поставщика используйте подробный [README.md](README.md).
+Практические руководства:
+
+- [transport, parser и mapping configuration](docs/configuration.md);
+- [настройка приложения и регистрация](docs/application-setup.md);
+- [добавление поставщика](docs/adding-supplier.md);
+- [diagnostic dumps и offline replay](docs/debugging.md);
+- [архитектурные решения](docs/decisions/README.md).

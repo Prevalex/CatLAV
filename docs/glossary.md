@@ -16,8 +16,9 @@
 Код, который выбирает supplier configs, получает секреты и определяет целевой
 формат данных. В этом репозитории это каталог `application/`.
 
-Именно application владеет конфигурациями ASB, ERC, MTI, MUK и схемой
-`OwnKey`. Каталог временный и не устанавливается вместе с библиотекой.
+Именно application владеет конфигурациями ASB, ERC, MTI, MUK, схемой
+`OwnKey` и vocabulary `ResponseKind`. Каталог временный и не устанавливается
+вместе с библиотекой.
 
 ## Supplier
 
@@ -53,12 +54,17 @@ path, метод, формат ответа, шаблоны параметров
 Пример:
 
 ```python
-"catalog": {
-    "response_kind": "catalog",
-    "source": "http",
-    "method": "GET",
-    "url": "https://supplier.example/catalog",
-    "response_format": "json",
+from application.response_kinds import ResponseKind
+
+
+REQUESTS = {
+    "daily_price": {
+        "response_kind": ResponseKind.catalog,
+        "source": "http",
+        "method": "GET",
+        "url": "https://supplier.example/catalog",
+        "response_format": "json",
+    },
 }
 ```
 
@@ -67,26 +73,59 @@ path, метод, формат ответа, шаблоны параметров
 Ключ request rule внутри `supplier_config["requests"]`, например `"catalog"`
 или `"daily_price"`.
 
-Request ID выбирает конкретный transport rule. Он не задаёт семантику ответа.
-Несколько request IDs могут иметь одинаковый `response_kind`; тогда
-high-level API требует явно выбрать нужный request ID.
+Application свободно выбирает request IDs отдельно для каждого supplier
+config. Это имя конкретного способа получения данных: endpoint, файла,
+варианта параметров или другого transport rule. Request ID не задаёт
+семантику ответа и не обязан входить в `ResponseKind`.
+
+Если в обсуждении используется неформальное выражение «тип запроса», в
+контрактах CatLAV ему соответствует `request_id` либо сам request rule.
+Отдельного `RequestKind`, связанного с `ResponseKind`, библиотека не вводит.
 
 ## Response kind
 
-Обязательное семантическое назначение ответа:
+Обязательное семантическое назначение ответа. Количество и имена kinds
+определяет application в собственном `StrEnum` и передаёт через
+`CatLAVSettings.response_kinds`.
+
+Текущее приложение объявляет:
 
 - `catalog` — товары;
 - `groups` — таксономия категорий;
-- `currency` — курсы валют;
+- `rate` — курсы валют;
 - `extended` — сопутствующие данные.
 
-Kind сам по себе не выбирает алгоритм engine. Для любого из четырёх kinds
+Kind сам по себе не выбирает алгоритм engine. Для любого declared kind
 supplier config может определить parser и mapping. Если parser отсутствует,
 kind остаётся transport-only, а вызывающий код может отдельно использовать
 `validate_response()`.
 
+Registry проверяет request/parser/mapping kinds при регистрации. Прямой
+low-level engine call проверяет только то, что имя является непустой строкой.
+
 Не путать с `response_format`: kind отвечает на вопрос «что это за данные»,
 format — «как они закодированы».
+
+## Request ID и response kind
+
+Это два независимых пространства имён, которыми владеет application:
+
+| Координата | Что именует | Где объявляется |
+| --- | --- | --- |
+| `request_id` | Конкретный transport rule: откуда и как получить данные | Ключ в `supplier_config["requests"]` |
+| `response_kind` | Семантический вид decoded результата | Application vocabulary и поле request rule |
+
+Один request rule всегда указывает ровно один `response_kind`. При этом:
+
+- `daily_price` и `warehouse_stock` могут оба возвращать kind `catalog`;
+- request ID `currency` может возвращать kind `rate`;
+- `catalog → catalog` допустимо, но совпадение не имеет специального смысла;
+- parser и mapping выбираются только по `response_kind`, transport — только по
+  `request_id`.
+
+CatLAV никогда не вычисляет одно имя из другого. Если несколько requests имеют
+один kind, вызывающий код передаёт нужный `request_id` явно либо
+`resolve_request_id()` требует однозначного соответствия.
 
 ## Source
 
@@ -237,13 +276,14 @@ catalog request.
 
 Он может зарегистрировать config явно, импортировать один модуль или обнаружить
 непосредственные подпакеты configuration package. Повторяющиеся имена
-запрещены.
+запрещены. Registry также хранит application response vocabulary и проверяет
+все kinds supplier config до выполнения запросов.
 
 ## CatLAV facade
 
 Класс `CatLAV`, связывающий registry с high-level методами по имени
-поставщика: `fetch`, `fetch_and_parse`, `fetch_catalog`, `parse`,
-`parse_catalog`.
+поставщика: `fetch`, `fetch_and_parse`, `fetch_and_map`, `parse`,
+`parse_and_map`.
 
 Фасад не добавляет supplier-specific поведение; он делегирует общему engine.
 

@@ -6,13 +6,10 @@ from dataclasses import dataclass
 from typing import Any, Mapping
 
 from .engine import (
-    ResponseKind,
     fetch_and_map_response,
     fetch_and_parse_response,
-    fetch_catalog_to_own,
     fetch_response,
     parse_and_map_response,
-    parse_catalog_to_own,
     parse_response,
     resolve_request_id,
 )
@@ -26,15 +23,30 @@ class CatLAVSettings:
 
     `supplier_packages` contains dotted names of parent packages whose immediate
     child packages are discovered. `supplier_modules` contains exact module
-    names to import directly. Pass the settings to :class:`CatLAV` during
-    application startup; registry construction is synchronous and in memory.
+    names to import directly. `response_kinds` is the application-wide
+    vocabulary accepted in request, parser, and mapping configs. Pass the
+    settings to :class:`CatLAV` during application startup. Values are
+    immutable and contain no credentials.
     """
 
+    response_kinds: tuple[str, ...] = ()
     supplier_packages: tuple[str, ...] = ()
     supplier_modules: tuple[str, ...] = ()
 
     def create_registry(self) -> SupplierRegistry:
-        registry = SupplierRegistry()
+        """Import configured sources and return a new in-memory registry.
+
+        Packages are processed before exact modules and entries keep their
+        configured order within each group.
+
+        Raises:
+            SupplierConfigError: If an import source does not expose valid
+                supplier configs.
+            DuplicateSupplierError: If two sources normalize to the same name.
+
+        Importing modules is the only side effect; no supplier request is made.
+        """
+        registry = SupplierRegistry(response_kinds=self.response_kinds)
         for package in self.supplier_packages:
             registry.register_package(package)
         for module in self.supplier_modules:
@@ -50,6 +62,16 @@ class CatLAV:
     explicitly prepared `SupplierRegistry`. Fetch, parse, and mapping methods
     resolve the requested supplier config and delegate to the engine. Creating
     the facade registers configs but does not contact supplier endpoints.
+
+    Args:
+        settings: Declarative import sources. Omit when passing ``registry``.
+        registry: Already populated registry, useful for explicit setup/tests.
+
+    Raises:
+        ValueError: If both ``settings`` and ``registry`` are supplied.
+        SupplierConfigError: If settings cannot build a valid registry.
+
+    Construction imports configured modules and stores only in-memory state.
     """
 
     def __init__(
@@ -66,9 +88,28 @@ class CatLAV:
         )
 
     def config(self, supplier: str) -> Mapping[str, Any]:
+        """Return one registered supplier config without copying it.
+
+        Raises:
+            SupplierNotFoundError: If ``supplier`` is not registered.
+
+        The returned mapping is the application-owned object in the registry;
+        callers should treat it as read-only.
+        """
         return self.suppliers[supplier]
 
+    @property
+    def response_kinds(self) -> tuple[str, ...]:
+        """Return canonical kinds declared by the application registry."""
+        return self.suppliers.response_kinds
+
     def fetch(self, supplier: str, request_id: str, **kwargs: Any) -> Any:
+        """Fetch and decode one request for a registered supplier.
+
+        ``kwargs`` are forwarded to :func:`catlav.fetch_response`. The method
+        performs its synchronous HTTP/file I/O and propagates
+        ``SupplierNotFoundError`` or ``SupplierRequestError`` unchanged.
+        """
         return fetch_response(request_id, self.config(supplier), **kwargs)
 
     def fetch_and_parse(
@@ -77,6 +118,12 @@ class CatLAV:
         request_id: str,
         **kwargs: Any,
     ) -> list[Any]:
+        """Fetch, decode, and parse one configured supplier request.
+
+        ``kwargs`` are forwarded to :func:`catlav.fetch_and_parse_response`.
+        The method performs synchronous I/O and propagates registry, request,
+        and parse errors unchanged.
+        """
         return fetch_and_parse_response(
             request_id,
             self.config(supplier),  # type: ignore[arg-type]
@@ -89,41 +136,31 @@ class CatLAV:
         request_id: str,
         **kwargs: Any,
     ) -> list[dict[str, Any]]:
-        """Fetch, parse, and map a request through its configured response kind."""
+        """Fetch, parse, and map a request through its configured response kind.
+
+        ``kwargs`` are forwarded to :func:`catlav.fetch_and_map_response`.
+        The method returns new target dictionaries, performs synchronous I/O,
+        and propagates registry/request/parse or mapping-callable errors.
+        """
         return fetch_and_map_response(
             request_id,
             self.config(supplier),  # type: ignore[arg-type]
             **kwargs,
         )
 
-    def fetch_catalog(
-        self,
-        supplier: str,
-        *,
-        request_id: str | None = None,
-        **kwargs: Any,
-    ) -> list[dict[str, Any]]:
-        """
-        Temporarily fetch and map the configured ``catalog`` response.
-
-        This compatibility wrapper may be removed after application code and
-        documented examples migrate to :meth:`fetch_and_map` and its
-        compatibility window ends, in the next explicitly coordinated breaking
-        release.
-        """
-        return fetch_catalog_to_own(
-            self.config(supplier),  # type: ignore[arg-type]
-            request_id=request_id,
-            **kwargs,
-        )
-
     def resolve_request(
         self,
         supplier: str,
-        response_kind: ResponseKind | str,
+        response_kind: str,
         *,
         request_id: str | None = None,
     ) -> str:
+        """Return the sole request ID matching a response kind.
+
+        An explicit ``request_id`` is validated against the kind. The method
+        performs no I/O and propagates ``SupplierNotFoundError`` or
+        ``SupplierRequestError`` for unknown/ambiguous configuration.
+        """
         return resolve_request_id(
             self.config(supplier),
             response_kind,
@@ -134,8 +171,14 @@ class CatLAV:
         self,
         supplier: str,
         data: Any,
-        response_kind: ResponseKind | str,
+        response_kind: str,
     ) -> list[Any]:
+        """Parse already decoded supplier data without performing I/O.
+
+        The method selects ``parsers[response_kind]`` and propagates
+        ``SupplierNotFoundError`` or ``SupplierParseError``. Input data is not
+        mutated.
+        """
         return parse_response(
             data,
             response_kind,
@@ -146,28 +189,18 @@ class CatLAV:
         self,
         supplier: str,
         data: Any,
-        response_kind: ResponseKind | str,
+        response_kind: str,
     ) -> list[dict[str, Any]]:
-        """Parse and map decoded data through the configured response pipeline."""
+        """Parse and map decoded data through the configured response pipeline.
+
+        Returns newly allocated target dictionaries without I/O or input
+        mutation. Registry, parse, conversion, and mapping-callable errors are
+        propagated unchanged.
+        """
         return parse_and_map_response(
             data,
             response_kind,
             self.config(supplier),  # type: ignore[arg-type]
         )
-
-    def parse_catalog(self, supplier: str, data: Any) -> list[dict[str, Any]]:
-        """
-        Temporarily parse and map the configured ``catalog`` response.
-
-        This compatibility wrapper may be removed after application code and
-        documented examples migrate to :meth:`parse_and_map` and its
-        compatibility window ends, in the next explicitly coordinated breaking
-        release.
-        """
-        return parse_catalog_to_own(
-            data,
-            self.config(supplier),  # type: ignore[arg-type]
-        )
-
 
 __all__ = ["CatLAV", "CatLAVSettings"]

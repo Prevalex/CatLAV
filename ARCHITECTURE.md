@@ -7,6 +7,7 @@ CatLAV/
 ├── catlav/                 # устанавливаемая библиотека
 ├── application/            # временное приложение и его конфигурации
 │   ├── settings.py
+│   ├── response_kinds.py
 │   ├── samples/
 │   └── supplier_config/
 │       ├── asb/
@@ -19,7 +20,10 @@ CatLAV/
 
 Библиотека не импортирует `application` и не знает имён поставщиков. Приложение
 зависит от `catlav`, владеет целевой схемой `OwnKey`, сетевыми настройками,
-mapping-функциями и четырьмя конфигурациями поставщиков.
+mapping-функциями, response vocabulary и четырьмя конфигурациями поставщиков.
+
+Причины выбора этой границы и отклонённые варианты зафиксированы в
+[ADR-0001](docs/decisions/0001-library-application-boundary.md).
 
 ## Декларативная настройка
 
@@ -27,9 +31,11 @@ mapping-функциями и четырьмя конфигурациями по
 подпакеты поставщиков:
 
 ```python
+from application.response_kinds import ResponseKind
 from catlav import CatLAV, CatLAVSettings
 
 settings = CatLAVSettings(
+    response_kinds=tuple(ResponseKind),
     supplier_packages=("application.supplier_config",),
 )
 catlav = CatLAV(settings)
@@ -44,8 +50,7 @@ catlav = CatLAV(settings)
 их `supplier_config` помещаются в in-memory registry под нормализованным
 `supplier_config["name"]`. `supplier_modules` вместо discovery импортирует
 только перечисленные точные пути модулей. Полный порядок запуска и примеры
-описаны в
-[README: Application Startup And Supplier Registration](README.md#application-startup-and-supplier-registration).
+описаны в [настройке приложения](docs/application-setup.md).
 
 После настройки приложение обращается к поставщику по имени:
 
@@ -84,7 +89,12 @@ products = catlav.fetch_and_map(
 - Источник данных и его формат независимы: `source` выбирает HTTP или файл,
   `response_format` выбирает JSON/XML/text/bytes/CSV/XLSX decoder.
 - Идентификатор запроса принадлежит приложению; семантику результата задаёт
-  отдельный `response_kind`: `catalog`, `groups`, `currency` или `extended`.
+  отдельный application-owned `response_kind`.
+- Эти имена образуют независимые пространства: request IDs являются ключами
+  конкретных transport rules, response kinds — ключами семантических parser и
+  mapping stages. Совпадение имён допустимо, но не создаёт неявной связи.
+- Допустимые kinds объявляются в `application/response_kinds.py`, передаются
+  через `CatLAVSettings` и проверяются registry при startup.
 - Parser-схемы находятся в `supplier_config["parsers"]` и адресуются по
   `response_kind`, а не по transport request ID.
 - Mapping-схемы находятся в `supplier_config["mappings"]` и также адресуются
@@ -94,12 +104,16 @@ products = catlav.fetch_and_map(
 - Диагностическая запись HTTP не встроена в конфигурации поставщиков:
   приложение явно передаёт `DumpingClient` через аргумент `client`.
 
+Связанные решения о request semantics, decoders и replay перечислены в
+[индексе ADR](docs/decisions/README.md).
+
 ## Этапы миграции
 
 - [x] Создать устанавливаемый пакет `catlav`.
 - [x] Перенести общий движок, схемы, конвертеры и утилиты.
 - [x] Перенести четыре прикладные конфигурации в `application`.
 - [x] Добавить декларативную регистрацию конфигурационных пакетов.
+- [x] Передать application владение response kind vocabulary.
 - [x] Перевести smoke-проверки на новый публичный API.
 - [x] Добавить packaging-конфигурацию и контрактные тесты.
 - [ ] После стабилизации библиотеки вынести `application/` в отдельный проект.
