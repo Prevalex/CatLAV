@@ -132,7 +132,7 @@ catlav = CatLAV(registry=registry)
 Библиотека не содержит имён поставщиков: все registration sources выбирает
 приложение.
 
-## Credentials
+## Runtime variables и credentials
 
 Supplier configs содержат только имена credential variables и placeholders.
 Приложение само читает `.env`, environment variables или secret store и
@@ -142,11 +142,24 @@ Supplier configs содержат только имена credential variables �
 
 | Supplier | Request ID | Variables |
 | --- | --- | --- |
-| ERC | `catalog`, `groups`, `currency` | `erc_email`, `erc_pass` |
-| MTI | `catalog` | `mti_id`, `mti_key`; optional `mti_warehouse` |
-| MTI | `groups` | `mti_categories_key` |
-| MUK | `catalog`, `groups`, `currency` | `muk_sid` |
-| ASB | `catalog` | `asbis_user`, `asbis_pass` |
+| ERC | `catalog` | `erc_email`, `erc_pass`, `erc_catalog_url` |
+| ERC | `currency` | `erc_email`, `erc_pass`, `erc_currency_url` |
+| ERC | `groups` | `erc_email`, `erc_pass`, `erc_groups_url` |
+| MTI | `catalog` | `mti_id`, `mti_key`, `mti_catalog_url`; optional `mti_warehouse` |
+| MTI | `groups` | `mti_categories_key`, `mti_groups_url` |
+| MUK | `catalog` | `muk_sid`, `muk_catalog_url` |
+| MUK | `currency` | `muk_sid`, `muk_currency_url` |
+| MUK | `groups` | `muk_sid`, `muk_groups_url` |
+| ASB | `catalog` | `asbis_user`, `asbis_pass`, `asb_catalog_url` |
+
+Текущее приложение считает supplier endpoints приватной конфигурацией, хотя
+сама библиотека этого не требует. Поэтому tracked `transport.py` содержит
+только URL placeholders, `.env.example` — пустые имена переменных, а реальные
+адреса находятся в ignored `application/.env`.
+
+MUK URL variables являются шаблонами и могут содержать `{muk_sid}`.
+Supplier-owned URL preparation functions разрешают этот внутренний placeholder
+до общей подстановки request rule.
 
 Пример application-owned загрузки:
 

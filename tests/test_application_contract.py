@@ -67,6 +67,25 @@ def test_application_requests_declare_semantic_kinds() -> None:
     assert catlav.resolve_request("mti", ResponseKind.groups) == "groups"
 
 
+def test_supplier_request_urls_are_application_runtime_variables() -> None:
+    expected = {
+        ("asb", "catalog"): "asb_catalog_url",
+        ("erc", "catalog"): "erc_catalog_url",
+        ("erc", "currency"): "erc_currency_url",
+        ("erc", "groups"): "erc_groups_url",
+        ("mti", "catalog"): "mti_catalog_url",
+        ("mti", "groups"): "mti_groups_url",
+        ("muk", "catalog"): "muk_catalog_url",
+        ("muk", "currency"): "muk_currency_url",
+        ("muk", "groups"): "muk_groups_url",
+    }
+
+    for (supplier, request_id), variable_name in expected.items():
+        request = catlav.config(supplier)["requests"][request_id]
+        assert request["url"] == f"{{{variable_name}}}"
+        assert variable_name in request["required_variables"]
+
+
 def test_web_smoke_discovers_current_request_ids_without_network() -> None:
     assert configured_cases() == [
         ("asb", "catalog"),

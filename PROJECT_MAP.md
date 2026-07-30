@@ -47,6 +47,7 @@ products = catlav.fetch_and_map(
     variables={
         "erc_email": "...",
         "erc_pass": "...",
+        "erc_catalog_url": "...",
     },
 )
 ```
@@ -107,6 +108,7 @@ pipeline запускается без сети с `source="file"`. Это ос�
 | `application/web_smoke_test.py` | Последовательные реальные запросы к поставщикам |
 | `tests/` | Контракты API/docstring, facade, file sources, dumps и examples |
 | `examples/` | Исполняемые offline-сценарии public API |
+| `SUPPLIER_CONFIG.md` | Самостоятельное англоязычное руководство для авторов own- и supplier-конфигураций |
 | `docs/decisions/` | ADR: мотивы и последствия устойчивых решений |
 | `docs/code-tours/` | Маршруты по runtime-коду основных сценариев |
 | `tools/codegen.py` | Начальная генерация supplier config из JSON-каталога |
@@ -255,6 +257,7 @@ python -m application.web_smoke_test --only mti.groups
 
 Практические руководства:
 
+- [полный путь от установки до собственной supplier configuration](SUPPLIER_CONFIG.md);
 - [transport, parser и mapping configuration](docs/configuration.md);
 - [настройка приложения и регистрация](docs/application-setup.md);
 - [добавление поставщика](docs/adding-supplier.md);

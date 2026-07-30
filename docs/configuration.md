@@ -206,6 +206,21 @@ data = fetch_response(
 )
 ```
 
+Тем же механизмом application может вынести endpoint URL в private runtime
+configuration:
+
+```python
+"url": "{supplier_catalog_url}",
+"required_variables": (
+    "supplier_catalog_url",
+    "supplier_token",
+),
+```
+
+Для CatLAV URL, credential и остальные placeholders являются одинаковыми
+runtime variables. Решение считать публичный supplier endpoint приватным
+принадлежит приложению.
+
 Используйте либо `data`, либо `json` для одного request body.
 
 ## Вычисляемые значения

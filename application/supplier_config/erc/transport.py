@@ -13,7 +13,7 @@ REQUESTS: dict[str, RequestRule] = {
         "response_kind": ResponseKind.catalog,
         "source": "http",
         "method": "POST",
-        "url": "https://connect.erc.ua/connectservice/api/specprice/DoExport",
+        "url": "{erc_catalog_url}",
         "response_format": "json",
         "data": {
             "Email": "{erc_email}",
@@ -22,14 +22,14 @@ REQUESTS: dict[str, RequestRule] = {
             "IsJson": 1,
             "Infotype": 6,
         },
-        "required_variables": ("erc_email", "erc_pass"),
+        "required_variables": ("erc_email", "erc_pass", "erc_catalog_url"),
         "timeout": 120,
     },
     "currency": {
         "response_kind": ResponseKind.rate,
         "source": "http",
         "method": "POST",
-        "url": "https://connect.erc.ua/connectservice/api/specprice/DoExport",
+        "url": "{erc_currency_url}",
         "response_format": "json",
         "data": {
             "Email": "{erc_email}",
@@ -38,14 +38,14 @@ REQUESTS: dict[str, RequestRule] = {
             "IsJson": 1,
             "Infotype": 7,
         },
-        "required_variables": ("erc_email", "erc_pass"),
+        "required_variables": ("erc_email", "erc_pass", "erc_currency_url"),
         "timeout": 120,
     },
     "groups": {
         "response_kind": ResponseKind.groups,
         "source": "http",
         "method": "POST",
-        "url": "https://connect.erc.ua/connectservice/api/SpecPrice/GetCategories",
+        "url": "{erc_groups_url}",
         "response_format": "json",
         "data": {
             "Email": "{erc_email}",
@@ -53,7 +53,7 @@ REQUESTS: dict[str, RequestRule] = {
             "lang": "ua-uk",
             "IsJson": 1,
         },
-        "required_variables": ("erc_email", "erc_pass"),
+        "required_variables": ("erc_email", "erc_pass", "erc_groups_url"),
         "timeout": 120,
     },
 }

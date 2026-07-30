@@ -194,13 +194,18 @@ def run_transport_cases() -> int:
     erc_products = fetch_and_map_response(
         "catalog",
         supplier_configs["erc"],
-        variables={"erc_email": "user@example.test", "erc_pass": "secret"},
+        variables={
+            "erc_email": "user@example.test",
+            "erc_pass": "secret",
+            "erc_catalog_url": "https://supplier.example/erc/catalog",
+        },
         client=erc_client,
     )
-    method, _, kwargs = erc_client.calls[0]
+    method, erc_url, kwargs = erc_client.calls[0]
     if (
         len(erc_products) == 10
         and method == "POST"
+        and erc_url == "https://supplier.example/erc/catalog"
         and kwargs["data"]["Infotype"] == 6
         and kwargs["data"]["Email"] == "user@example.test"
     ):
@@ -213,15 +218,20 @@ def run_transport_cases() -> int:
     mti_data = fetch_response(
         "catalog",
         supplier_configs["mti"],
-        variables={"mti_id": "123", "mti_key": "key"},
+        variables={
+            "mti_id": "123",
+            "mti_key": "key",
+            "mti_catalog_url": "https://supplier.example/mti/catalog",
+        },
         warehouse="W300",
         now=datetime(2026, 7, 18, 12, 34, 56),
         client=mti_client,
     )
-    method, _, kwargs = mti_client.calls[0]
+    method, mti_url, kwargs = mti_client.calls[0]
     request_body = kwargs["data"]
     if (
         method == "POST"
+        and mti_url == "https://supplier.example/mti/catalog"
         and mti_data["response"]["status"] == "1"
         and "<time>2026.07.18 12:34:56</time>" in request_body
         and "<company>123</company>" in request_body
@@ -237,12 +247,17 @@ def run_transport_cases() -> int:
     asb_data = fetch_response(
         "catalog",
         supplier_configs["asb"],
-        variables={"asbis_user": "user", "asbis_pass": "pass"},
+        variables={
+            "asbis_user": "user",
+            "asbis_pass": "pass",
+            "asb_catalog_url": "https://supplier.example/asb/catalog",
+        },
         client=asb_client,
     )
-    method, _, kwargs = asb_client.calls[0]
+    method, asb_url, kwargs = asb_client.calls[0]
     if (
         method == "GET"
+        and asb_url == "https://supplier.example/asb/catalog"
         and "CONTENT" in asb_data
         and kwargs["params"]["USERNAME"] == "user"
         and kwargs["params"]["PASSWORD"] == "pass"
@@ -256,7 +271,12 @@ def run_transport_cases() -> int:
     muk_data = fetch_response(
         "catalog",
         supplier_configs["muk"],
-        variables={"muk_sid": "session-id"},
+        variables={
+            "muk_sid": "session-id",
+            "muk_catalog_url": (
+                "https://supplier.example/{muk_sid}/JSON/PRICE"
+            ),
+        },
         client=muk_client,
     )
     method, url, _ = muk_client.calls[0]

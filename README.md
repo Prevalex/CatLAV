@@ -51,6 +51,7 @@ from application.settings import catlav
 secrets = {
     "erc_email": "...",
     "erc_pass": "...",
+    "erc_catalog_url": "...",
 }
 
 products = catlav.fetch_and_map(
@@ -210,8 +211,12 @@ Credentials и options web smoke описаны в
 
 ## Документация
 
-Начните с [PROJECT_MAP.md](PROJECT_MAP.md), затем используйте
-[docs/index.md](docs/index.md) как индекс подробных документов:
+Если ваша задача — установить библиотеку и с нуля описать own-каталог и своих
+поставщиков, начните с англоязычного
+[SUPPLIER_CONFIG.md](SUPPLIER_CONFIG.md).
+
+Для изучения самого проекта начните с [PROJECT_MAP.md](PROJECT_MAP.md), затем
+используйте [docs/index.md](docs/index.md) как индекс подробных документов:
 
 - [термины](docs/glossary.md);
 - [data flow и ошибки](docs/data-flow.md);

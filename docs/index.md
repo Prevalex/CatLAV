@@ -21,6 +21,7 @@
 | Задача | Канонический документ |
 | --- | --- |
 | Установить библиотеку и сделать первый вызов | [README](../README.md) |
+| С нуля описать own-каталог и своих поставщиков | [Supplier configuration guide](../SUPPLIER_CONFIG.md) |
 | Описать HTTP- или file-запрос | [Конфигурация](configuration.md) |
 | Различить request ID и response kind | [Глоссарий](glossary.md#request-id-и-response-kind) |
 | Настроить parser и mapping | [Конфигурация](configuration.md) |

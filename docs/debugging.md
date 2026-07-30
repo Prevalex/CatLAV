@@ -49,6 +49,7 @@ from catlav import DumpingClient, fetch_response
 variables = {
     "mti_id": "...",
     "mti_key": "...",
+    "mti_catalog_url": "...",
 }
 
 with requests.Session() as session:

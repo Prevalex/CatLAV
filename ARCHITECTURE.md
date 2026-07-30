@@ -58,7 +58,11 @@ catlav = CatLAV(settings)
 products = catlav.fetch_and_map(
     "erc",
     "catalog",
-    variables={"erc_email": "...", "erc_pass": "..."},
+    variables={
+        "erc_email": "...",
+        "erc_pass": "...",
+        "erc_catalog_url": "...",
+    },
 )
 ```
 
