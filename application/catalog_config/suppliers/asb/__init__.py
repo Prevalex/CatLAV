@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from application.response_kinds import ResponseKind
+from ...response_kinds import ResponseKind
 
 from .mapping import supplier_to_own
 from .schema import SUPPLIER_FIELDS, SUPPLIER_NAME, SupplierKey, supplier_descriptor
@@ -22,23 +22,12 @@ MAPPINGS: dict[ResponseKind, MappingRule] = {
 
 supplier_config = {
     "name": SUPPLIER_NAME,
-    "error": {
-        "status_path": "$.response.status",
-        "ok_value": "1",
-        "message_path": "$.response.error",
-    },
+    # ASB request errors are handled at the requests layer, not inside catalog JSON.
+    "error": None,
     "parsers": {
         ResponseKind.catalog: {
             "kind": "items",
-            "path": "$.response.result.productgroup[*].products.product",
-        },
-        ResponseKind.groups: {
-            "kind": "groups",
-            "path": "$.root.categorieslist.category[*]",
-            "transform": {
-                "kind": "fields",
-                "fields": ["@parentID", "@id", "#text"],
-            },
+            "path": "$.CONTENT.PRICES.PRICE[*]",
         },
     },
     "mappings": MAPPINGS,

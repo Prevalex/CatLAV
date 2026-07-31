@@ -8,8 +8,10 @@ Goto :EOF
 :Gen
 set $tag=%~1
 set $tag=%$tag:~4,3%
-echo python codegen.py --tag %$tag% --input "%~2" --out .\sample_configs
-	 python codegen.py --tag %$tag% --input "%~2" --out .\sample_configs
+set $own=%~2
+set $own=%$own:SRC_=DST_%
+echo python config_scaffold.py supplier --tag %$tag% --input "%~2" --own-input "%$own%" --own-module application.catalog_config.schema --out .\sample_configs
+::	 python config_scaffold.py supplier --tag %$tag% --input "%~2" --own-input "%$own%" --own-module application.catalog_config.schema --out .\sample_configs
 goto :EOF
 
 :help

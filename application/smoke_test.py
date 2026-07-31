@@ -7,8 +7,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from application.response_kinds import ResponseKind
-from application.settings import catlav
+from application.catalog_config.response_kinds import ResponseKind
+from application.runtime import catlav
 from catlav import (
     SupplierParseError,
     SupplierRequestError,

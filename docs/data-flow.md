@@ -64,7 +64,7 @@ supplier config по vocabulary из `CatLAVSettings.response_kinds`.
 
 - `catlav/application.py`;
 - `catlav/registry.py`;
-- `application/settings.py`.
+- `application/runtime.py` и `application/catalog_config/settings.py`.
 
 ### 2. Выбирается request rule и response kind
 
@@ -399,7 +399,7 @@ decoded dump
 | Этап | Исключение | Начать проверку |
 | --- | --- | --- |
 | Supplier registration | `SupplierConfigError` | `response_kinds.py`, request/parser/mapping keys |
-| Supplier lookup | `SupplierNotFoundError` | `application/settings.py`, registry contents |
+| Supplier lookup | `SupplierNotFoundError` | `application/runtime.py`, catalog settings, registry contents |
 | Request config и variables | `SupplierRequestError` | `transport.py`, `required_variables`, placeholders |
 | HTTP/file I/O | `SupplierRequestError` | URL/path, timeout, credentials, network, encoding |
 | JSON/XML/CSV/XLSX decoding | `SupplierRequestError` | Raw body или `.dmp`, `response_format` |

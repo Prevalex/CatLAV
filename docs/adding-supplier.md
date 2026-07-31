@@ -6,7 +6,7 @@
 ## Обычная структура
 
 ```text
-application/supplier_config/<supplier>/
+application/catalog_config/suppliers/<supplier>/
 ├── __init__.py    # собирает и экспортирует supplier_config
 ├── transport.py   # источники, request rules и credential placeholders
 ├── schema.py      # supplier keys, FieldSpec и descriptor
@@ -15,35 +15,103 @@ application/supplier_config/<supplier>/
 ```
 
 Общая целевая схема временного приложения находится в
-`application/supplier_config/common.py`.
+`application/catalog_config/schema.py`.
 
 ## Порядок работы
 
-### 1. Создать package
+### 1. Создать или обновить own-модель
 
-Создайте package вручную либо сгенерируйте начальную заготовку:
+Own-модель принадлежит приложению и создаётся один раз независимо от числа
+поставщиков. Начальную заготовку можно получить из JSON-каталога, уже
+преобразованного в own format:
 
 ```powershell
-python tools\codegen.py --tag supplier --input path\to\products.json --out application\supplier_config
+python tools\config_scaffold.py own --input path\to\own-catalog.json --out catalog_app\catalog_config\schema.py
 ```
 
-Input должен быть JSON list товаров или object с ключом `prod_list`.
-Supplier tag нормализуется в lowercase. Существующие файлы не перезаписываются
-без `--force`.
+Input может быть JSON list товаров либо object с ключом `prod_list`.
+Генератор создаёт `OwnKey`, `OWN_FIELDS` и `own_descriptor`.
 
-Значения `0`/`1` по умолчанию выводятся как integers. Поля, которые должны
+Каждый inferred type намеренно помечается английским комментарием
+`TODO: inferred type; verify against the data contract.`. Образец данных не
+является полным контрактом, поэтому автор приложения обязан проверить типы,
+optional semantics и metadata.
+
+Числоподобные строки остаются строками: генератор не превращает коды, EAN/UPC
+и другие identifiers в числа без явного `--field-type FIELD=TYPE`.
+
+Если рабочий `catalog_config/schema.py` уже существует, command `own` повторно
+не запускается. Supplier generation не изменяет этот module; ему нужны только
+его dotted import name и совпадающий own-format sample.
+
+### 2. Создать supplier package
+
+Для генерации supplier package нужны исходный supplier catalog и его
+преобразованная own-версия:
+
+```powershell
+python tools\config_scaffold.py supplier `
+    --tag supplier `
+    --input path\to\source-catalog.json `
+    --own-input path\to\own-catalog.json `
+    --own-module catalog_app.catalog_config.schema `
+    --out catalog_app\catalog_config\suppliers
+```
+
+Supplier tag нормализуется в lowercase. Генератор создаёт `__init__.py`,
+`schema.py`, `mapping.py` и `transport.py`. Существующие файлы не
+перезаписываются без `--force`.
+
+Generated transport содержит исполняемый file request с runtime placeholder
+`{supplier_catalog_file}`. Это позволяет сначала проверить полный pipeline на
+том же сохранённом каталоге, а затем осознанно заменить transport на HTTP или
+другой file source.
+
+Без `--join` все own mappings получают комментарий
+`TODO: mapping requires implementation.` и функцию, явно поднимающую
+`NotImplementedError` при преждевременном использовании.
+
+Если товары в source и own catalog можно связать устойчивым уникальным ключом,
+передайте его явно:
+
+```powershell
+python tools\config_scaffold.py supplier `
+    --tag supplier `
+    --input path\to\source-catalog.json `
+    --own-input path\to\own-catalog.json `
+    --join SupplierCode=OwnCode `
+    --own-module catalog_app.catalog_config.schema `
+    --out catalog_app\catalog_config\suppliers
+```
+
+Порядок строк может различаться, а source catalog может содержать товары,
+отфильтрованные из own catalog. Но каждый own product должен найти ровно один
+source product; значения join fields должны быть непустыми и уникальными.
+
+Генератор записывает direct mapping только когда ровно одно source field имеет
+точно такие же Python values во всех связанных парах. Даже такая строка
+помечается `TODO: inferred mapping; verify against the business rules.`.
+Неоднозначные, вычисляемые и нормализуемые mappings остаются незаполненными.
+Если устойчивого уникального join нет, не подбирайте его искусственно:
+запустите генератор без `--join` и заполните mappings вручную.
+
+Поля верхнего уровня рядом с `prod_list` читаются как header metadata, но не
+участвуют в генерации product descriptor или mapping. Текущий mapping contract
+получает один product record, а не заголовок каталога.
+
+JSON numbers `0`/`1` выводятся как integers. Строковые поля, которые должны
 стать boolean, перечисляются явно:
 
 ```powershell
-python tools\codegen.py --tag supplier --input path\to\products.json --out application\supplier_config --bool-fields monitor,stock
+python tools\config_scaffold.py supplier ... --bool-fields monitor,stock
 ```
 
-Генератор создаёт начальные `__init__.py`, `schema.py`, `mapping.py` и request
-stub с application-owned `ResponseKind.catalog` и `ResponseKind.groups`.
-Эти members должны быть объявлены приложением. Результат нужно проверить по
-реальному контракту поставщика.
+`--response-kind` и `--request-id` задают независимые application-owned имена
+generated request. По умолчанию используются `catalog` и `catalog_file`.
+Generated config не предполагает наличие `groups`: category request и parser
+добавляются только при наличии соответствующего источника и контракта.
 
-### 2. Описать supplier schema
+### 3. Проверить supplier schema
 
 ```python
 SUPPLIER_NAME = "supplier"
@@ -78,7 +146,7 @@ supplier_descriptor = ProductDescriptor(SUPPLIER_FIELDS)
 
 Используйте явное `SUPPLIER_NAME`, а не историческое неоднозначное имя `TAG`.
 
-### 3. Описать mapping
+### 4. Завершить mapping
 
 ```python
 supplier_to_own = {
@@ -90,10 +158,10 @@ supplier_to_own = {
 Простые правила остаются в mapping dictionary. Нетривиальные business rules
 оформляются именованными функциями в `mapping.py` или `helpers.py`.
 
-### 4. Описать transport
+### 5. Описать production transport
 
 ```python
-from application.response_kinds import ResponseKind
+from application.catalog_config.response_kinds import ResponseKind
 
 
 REQUESTS = {
@@ -114,10 +182,10 @@ REQUESTS = {
 находится в [configuration.md](configuration.md). Не переносите credentials,
 `.env`, TLS или retry policy в supplier package.
 
-### 5. Собрать supplier config
+### 6. Проверить собранный supplier config
 
 ```python
-from application.response_kinds import ResponseKind
+from application.catalog_config.response_kinds import ResponseKind
 
 from .mapping import supplier_to_own
 from .schema import SUPPLIER_NAME, supplier_descriptor
@@ -158,7 +226,7 @@ Request ID в этот vocabulary не входит: назовите его п�
 endpoint или file source. Он может совпасть с kind, отличаться от него либо
 разделять один kind с другими request IDs.
 
-### 6. Зарегистрировать
+### 7. Зарегистрировать
 
 Ручная правка registry не нужна, если package является непосредственным child
 пакета из `CatLAVSettings.supplier_packages` и экспортирует
@@ -167,7 +235,7 @@ endpoint или file source. Он может совпасть с kind, отли�
 Для standalone config используйте `supplier_modules`. Полный lifecycle
 регистрации описан в [application-setup.md](application-setup.md).
 
-### 7. Добавить samples и tests
+### 8. Добавить samples и tests
 
 Добавьте минимальные сокращённые ответы в `application/samples/` и тесты,
 которые отдельно фиксируют:

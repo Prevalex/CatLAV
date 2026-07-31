@@ -6,14 +6,17 @@
 CatLAV/
 ├── catlav/                 # устанавливаемая библиотека
 ├── application/            # временное приложение и его конфигурации
-│   ├── settings.py
-│   ├── response_kinds.py
+│   ├── runtime.py          # создаёт facade из declarative settings
 │   ├── samples/
-│   └── supplier_config/
-│       ├── asb/
-│       ├── erc/
-│       ├── mti/
-│       └── muk/
+│   └── catalog_config/
+│       ├── schema.py
+│       ├── response_kinds.py
+│       ├── settings.py
+│       └── suppliers/
+│           ├── asb/
+│           ├── erc/
+│           ├── mti/
+│           └── muk/
 ├── tests/
 └── pyproject.toml
 ```
@@ -31,21 +34,31 @@ mapping-функциями, response vocabulary и четырьмя конфиг
 подпакеты поставщиков:
 
 ```python
-from application.response_kinds import ResponseKind
-from catlav import CatLAV, CatLAVSettings
+from application.catalog_config.response_kinds import ResponseKind
+from catlav import CatLAVSettings
 
-settings = CatLAVSettings(
+catlav_settings = CatLAVSettings(
     response_kinds=tuple(ResponseKind),
-    supplier_packages=("application.supplier_config",),
+    supplier_packages=("application.catalog_config.suppliers",),
 )
-catlav = CatLAV(settings)
+```
+
+Runtime composition остаётся в application code:
+
+```python
+from catlav import CatLAV
+
+from application.catalog_config.settings import catlav_settings
+
+
+catlav = CatLAV(catlav_settings)
 ```
 
 `supplier_packages` содержит dotted Python import names, а не абсолютные или
 относительные пути файловой системы; значение выше соответствует
-`import application.supplier_config`.
+`import application.catalog_config.suppliers`.
 
-Регистрация синхронно выполняется внутри `CatLAV(settings)`: для каждого явно
+Регистрация синхронно выполняется внутри `CatLAV(catlav_settings)`: для каждого явно
 указанного `supplier_packages` импортируются его непосредственные подпакеты и
 их `supplier_config` помещаются в in-memory registry под нормализованным
 `supplier_config["name"]`. `supplier_modules` вместо discovery импортирует
@@ -87,6 +100,8 @@ products = catlav.fetch_and_map(
   `pyproject.toml`.
 - `catlav/` никогда не импортирует `application/`.
 - `application/` может импортировать публичный API `catlav`.
+- `application/catalog_config/` содержит декларации и не импортирует
+  `application/runtime.py`; создание facade принадлежит runtime composition.
 - Секреты передаются приложением через `variables`; библиотека не читает `.env`.
 - Новый поставщик добавляется как новый подпакет конфигураций, без ветвления в
   движке.
@@ -97,7 +112,8 @@ products = catlav.fetch_and_map(
 - Эти имена образуют независимые пространства: request IDs являются ключами
   конкретных transport rules, response kinds — ключами семантических parser и
   mapping stages. Совпадение имён допустимо, но не создаёт неявной связи.
-- Допустимые kinds объявляются в `application/response_kinds.py`, передаются
+- Допустимые kinds объявляются в
+  `application/catalog_config/response_kinds.py`, передаются
   через `CatLAVSettings` и проверяются registry при startup.
 - Parser-схемы находятся в `supplier_config["parsers"]` и адресуются по
   `response_kind`, а не по transport request ID.
@@ -118,6 +134,7 @@ products = catlav.fetch_and_map(
 - [x] Перенести четыре прикладные конфигурации в `application`.
 - [x] Добавить декларативную регистрацию конфигурационных пакетов.
 - [x] Передать application владение response kind vocabulary.
+- [x] Отделить `catalog_config` declarations от application runtime composition.
 - [x] Перевести smoke-проверки на новый публичный API.
 - [x] Добавить packaging-конфигурацию и контрактные тесты.
 - [ ] После стабилизации библиотеки вынести `application/` в отдельный проект.

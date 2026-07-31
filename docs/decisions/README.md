@@ -17,6 +17,7 @@ ADR фиксируют не полный контракт, а причину у�
 3. [ADR-0003: общие decoders для HTTP и file sources](0003-shared-decoding-pipeline.md).
 4. [ADR-0004: явная диагностическая обёртка и offline replay](0004-diagnostic-wrapper-and-replay.md).
 5. [ADR-0005: application-owned response kinds](0005-application-owned-response-kinds.md).
+6. [ADR-0006: application catalog configuration boundary](0006-application-catalog-config-boundary.md).
 
 Новые ADR добавляются отдельным нумерованным файлом. Принятое решение не
 переписывается задним числом: изменение направления оформляется новым ADR со

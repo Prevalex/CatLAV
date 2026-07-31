@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from application.response_kinds import ResponseKind
+from ...response_kinds import ResponseKind
 
 from .mapping import supplier_to_own
 from .schema import SUPPLIER_FIELDS, SUPPLIER_NAME, SupplierKey, supplier_descriptor
@@ -23,31 +23,22 @@ MAPPINGS: dict[ResponseKind, MappingRule] = {
 supplier_config = {
     "name": SUPPLIER_NAME,
     "error": {
-        "flag_path": "$.IsError",
-        "error_value": True,
-        "message_path": "$.ResultMessages",
-        "code_path": "$.ErrorCode",
+        "status_path": "$.response.status",
+        "ok_value": "1",
+        "message_path": "$.response.error",
     },
     "parsers": {
         ResponseKind.catalog: {
             "kind": "items",
-            "path": "$[*]",
+            "path": "$.response.result.productgroup[*].products.product",
         },
         ResponseKind.groups: {
             "kind": "groups",
-            "path": "$.Data[*]",
+            "path": "$.root.categorieslist.category[*]",
             "transform": {
-                "kind": "split_field",
-                "id_field": "ID",
-                "separator": ".",
-                "name_field": "Name",
-                "strip_name": True,
+                "kind": "fields",
+                "fields": ["@parentID", "@id", "#text"],
             },
-            # Temporary data correction. Later this should come from an external CSV.
-            "extra_rows": [
-                ["102", "13", "01", "03", "Офісні програми для дому / малого офісу"],
-            ],
-            "sort_by_code": True,
         },
     },
     "mappings": MAPPINGS,

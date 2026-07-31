@@ -43,7 +43,7 @@ Mapping, полностью описывающий интеграцию с од�
 - `mappings` — как привести и отобразить parsed records для конкретного
   `response_kind`.
 
-Собирается в `application/supplier_config/<supplier>/__init__.py`.
+Собирается в `application/catalog_config/suppliers/<supplier>/__init__.py`.
 
 ## Request rule
 
@@ -54,7 +54,7 @@ path, метод, формат ответа, шаблоны параметров
 Пример:
 
 ```python
-from application.response_kinds import ResponseKind
+from application.catalog_config.response_kinds import ResponseKind
 
 
 REQUESTS = {
@@ -252,7 +252,7 @@ converter.
 
 Mapping rule применяется только после parser schema для того же
 `response_kind`. Конкретные field mappings находятся в
-`application/supplier_config/<supplier>/mapping.py`, а не в общем engine.
+`application/catalog_config/suppliers/<supplier>/mapping.py`, а не в общем engine.
 
 ## Own product
 
@@ -260,7 +260,7 @@ Mapping rule применяется только после parser schema для
 обычные строки, например `"PartNum"`, `"NetPrice"`, `"GroupID"`.
 
 Состав own-схемы определён `OwnKey` в
-`application/supplier_config/common.py`. Он принадлежит application, а не
+`application/catalog_config/schema.py`. Он принадлежит application, а не
 универсальному контракту библиотеки.
 
 ## Own catalog

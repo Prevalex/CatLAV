@@ -8,31 +8,57 @@
 Порядок вызовов в runtime-коде показан в
 [code tour регистрации](code-tours/registration.md).
 
-## Создание facade и регистрация
+## Разделение configuration и runtime
 
-Обычно приложение создаёт settings и один facade в своём `settings.py`:
+Рекомендуемая структура хранит все декларации CatLAV в отдельном
+application-owned package `catalog_config`, а создание facade оставляет в
+runtime-коде приложения:
 
-```python
-from application.response_kinds import RESPONSE_KINDS
-from catlav import CatLAV, CatLAVSettings
-
-
-settings = CatLAVSettings(
-    response_kinds=RESPONSE_KINDS,
-    supplier_packages=("application.supplier_config",),
-)
-catlav = CatLAV(settings)
+```text
+application/
+├── runtime.py
+└── catalog_config/
+    ├── schema.py
+    ├── response_kinds.py
+    ├── settings.py
+    └── suppliers/
+        └── <supplier>/
 ```
 
-Значения `supplier_packages` — dotted Python import names, а не пути файловой
-системы.
+`catalog_config/settings.py` только объявляет settings и не создаёт facade:
+
+```python
+from application.catalog_config.response_kinds import RESPONSE_KINDS
+from catlav import CatLAVSettings
+
+
+catlav_settings = CatLAVSettings(
+    response_kinds=RESPONSE_KINDS,
+    supplier_packages=("application.catalog_config.suppliers",),
+)
+```
+
+`application/runtime.py` выполняет runtime composition:
+
+```python
+from catlav import CatLAV
+
+from application.catalog_config.settings import catlav_settings
+
+
+catlav = CatLAV(catlav_settings)
+```
+
+Таким образом, импорт schema или response vocabulary не создаёт registry.
+Значения `supplier_packages` остаются dotted Python import names, а не путями
+файловой системы.
 
 ## Application response kinds
 
 Приложение один раз объявляет свой semantic vocabulary:
 
 ```python
-# application/response_kinds.py
+# application/catalog_config/response_kinds.py
 from enum import StrEnum
 
 
@@ -66,7 +92,7 @@ Undeclared, пустой или неканонический kind приводи
 при startup, до сетевого запроса. Зарегистрированные config mappings после
 этого считаются неизменяемыми.
 
-Регистрация синхронно происходит в `CatLAV(settings)`. Конструктор создаёт
+Регистрация синхронно происходит в `CatLAV(catlav_settings)`. Конструктор создаёт
 in-memory `SupplierRegistry` и обрабатывает только явно перечисленные sources.
 Он не сканирует весь filesystem, не обращается к поставщикам и не сохраняет
 registry между запусками.
@@ -82,16 +108,16 @@ registry между запусками.
 Временное приложение получает:
 
 ```text
-application.supplier_config.asb  → registry["asb"]
-application.supplier_config.erc  → registry["erc"]
-application.supplier_config.mti  → registry["mti"]
-application.supplier_config.muk  → registry["muk"]
+application.catalog_config.suppliers.asb  → registry["asb"]
+application.catalog_config.suppliers.erc  → registry["erc"]
+application.catalog_config.suppliers.mti  → registry["mti"]
+application.catalog_config.suppliers.muk  → registry["muk"]
 ```
 
 После импорта facade готов:
 
 ```python
-from application.settings import catlav
+from application.runtime import catlav
 
 data = catlav.fetch("erc", "currency", variables=secrets)
 ```
@@ -102,14 +128,14 @@ data = catlav.fetch("erc", "currency", variables=secrets)
 модуль должен непосредственно экспортировать `supplier_config`:
 
 ```python
-settings = CatLAVSettings(
+catlav_settings = CatLAVSettings(
     response_kinds=RESPONSE_KINDS,
     supplier_modules=(
         "my_application.erc_config",
         "my_application.mti_config",
     ),
 )
-catlav = CatLAV(settings)
+catlav = CatLAV(catlav_settings)
 ```
 
 `supplier_packages` и `supplier_modules` можно сочетать. Повтор одного
@@ -119,7 +145,7 @@ catlav = CatLAV(settings)
 обойти:
 
 ```python
-from application.response_kinds import RESPONSE_KINDS
+from application.catalog_config.response_kinds import RESPONSE_KINDS
 from catlav import CatLAV, SupplierRegistry
 
 
@@ -166,7 +192,7 @@ Supplier-owned URL preparation functions разрешают этот внутр�
 ```python
 from dotenv import dotenv_values
 
-from application.settings import catlav
+from application.runtime import catlav
 
 
 secrets = dotenv_values("application/.env")

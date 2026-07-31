@@ -15,8 +15,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote, quote_plus
 
-from application.response_kinds import ResponseKind
-from application.settings import catlav
+from application.catalog_config.response_kinds import ResponseKind
+from application.runtime import catlav
 from catlav import (
     get_response_kind,
     parse_and_map_response,

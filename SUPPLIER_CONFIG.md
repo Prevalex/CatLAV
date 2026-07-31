@@ -92,36 +92,112 @@ The names are examples; only valid Python package structure matters.
 ```text
 catalog_app/
 ├── __init__.py
-├── settings.py
-├── response_kinds.py
-├── own.py
-└── suppliers/
+├── runtime.py
+└── catalog_config/
     ├── __init__.py
-    └── example_supplier/
+    ├── settings.py
+    ├── response_kinds.py
+    ├── schema.py
+    └── suppliers/
         ├── __init__.py
-        ├── transport.py
-        ├── schema.py
-        ├── mapping.py
-        └── helpers.py          # optional
+        └── example_supplier/
+            ├── __init__.py
+            ├── transport.py
+            ├── schema.py
+            ├── mapping.py
+            └── helpers.py          # optional
 ```
 
 | File | Purpose |
 | --- | --- |
-| `response_kinds.py` | Declares the semantic response vocabulary supported by the application |
-| `own.py` | Declares output keys and optional metadata for the application's own catalog |
-| `settings.py` | Registers supplier configuration packages and creates the `CatLAV` facade |
+| `catalog_config/response_kinds.py` | Declares the semantic response vocabulary supported by the application |
+| `catalog_config/schema.py` | Declares output keys and optional metadata for the application's own catalog |
+| `catalog_config/settings.py` | Selects supplier configuration packages without creating runtime objects |
+| `runtime.py` | Creates the application `CatLAV` facade from declarative settings |
 | `transport.py` | Declares request IDs, sources, endpoint/path templates, formats, and required runtime variables |
 | `schema.py` | Declares supplier record keys and source-field converters |
 | `mapping.py` | Maps one converted supplier record to one own catalog record |
 | supplier `__init__.py` | Assembles and exports the top-level `supplier_config` mapping |
 | `helpers.py` | Contains supplier-specific calculations that do not belong in the generic engine |
 
+The `catalog_config` name is a recommended default, not a library requirement.
 The `suppliers/` package may contain any number of immediate child packages.
 Each child that participates in discovery must export `supplier_config`.
 
+### Optional scaffolding with `config_scaffold.py`
+
+The repository includes a development helper that can infer an initial own
+model from a JSON catalog containing a root product list or a top-level
+`prod_list` key:
+
+```powershell
+python tools\config_scaffold.py own `
+    --input path\to\own-catalog.json `
+    --out catalog_app\catalog_config\schema.py
+```
+
+Every generated type carries this comment:
+
+```python
+str,  # TODO: inferred type; verify against the data contract.
+```
+
+The comment is intentional. A finite data sample cannot establish the full
+application contract. Numeric-looking strings remain strings by default so
+that identifiers and leading zeroes are not destroyed. Use repeatable
+`--field-type FIELD=TYPE` options for deliberate overrides.
+
+If a reviewed own schema already exists, do not run the `own` command against
+it. Supplier scaffolding only reads the dotted `--own-module` name into its
+generated import and never modifies that module. Its `OwnKey` names must
+already match the fields present in `--own-input`; the remaining own metadata
+may still be refined later.
+
+Generate one supplier package from a source catalog and a paired own-format
+catalog:
+
+```powershell
+python tools\config_scaffold.py supplier `
+    --tag example_supplier `
+    --input path\to\source-catalog.json `
+    --own-input path\to\own-catalog.json `
+    --own-module catalog_app.catalog_config.schema `
+    --out catalog_app\catalog_config\suppliers
+```
+
+This creates `__init__.py`, `schema.py`, `mapping.py`, and `transport.py`.
+The initial transport is an executable file request whose path is supplied at
+runtime. It provides a local vertical test before production HTTP details are
+added.
+
+Without a join, every mapping is an explicit implementation TODO. To let the
+tool compare reordered or filtered catalogs, provide unique source and own
+fields:
+
+```powershell
+--join SupplierCode=OwnCode
+```
+
+Only a single exact source-field match across every joined pair is emitted as
+an inferred mapping. It is still marked:
+
+```python
+# TODO: inferred mapping; verify against the business rules.
+```
+
+All other fields are marked `TODO: mapping requires implementation.` and
+raise `NotImplementedError` until completed. The generator deliberately does
+not attempt to replace supplier-specific business analysis.
+
+If no stable unique join exists, omit `--join` and implement the mappings
+manually. Top-level values next to `prod_list` are retained as catalog header
+metadata during loading, but they are not used to generate product mappings:
+the current mapping contract receives one product record, not the catalog
+header.
+
 ## 4. Declare the application's response vocabulary
 
-Create `catalog_app/response_kinds.py`:
+Create `catalog_app/catalog_config/response_kinds.py`:
 
 ```python
 from enum import StrEnum
@@ -150,7 +226,8 @@ Rules:
 ## 5. Define the own catalog
 
 The own catalog is the stable application-facing representation shared by all
-suppliers. At minimum, define its output keys in `catalog_app/own.py`:
+suppliers. At minimum, define its output keys in
+`catalog_app/catalog_config/schema.py`:
 
 ```python
 from enum import StrEnum
@@ -215,7 +292,7 @@ application needs target validation, it must apply that policy itself.
 
 ## 6. Describe supplier fields
 
-Create `catalog_app/suppliers/example_supplier/schema.py`:
+Create `catalog_app/catalog_config/suppliers/example_supplier/schema.py`:
 
 ```python
 from enum import StrEnum
@@ -324,10 +401,10 @@ def to_decimal_comma(value: object) -> float:
 
 ## 7. Map supplier records to the own catalog
 
-Create `catalog_app/suppliers/example_supplier/mapping.py`:
+Create `catalog_app/catalog_config/suppliers/example_supplier/mapping.py`:
 
 ```python
-from catalog_app.own import OwnKey
+from catalog_app.catalog_config.schema import OwnKey
 
 from .schema import SupplierKey
 
@@ -366,14 +443,14 @@ Important mapping behavior:
 
 ## 8. Declare transport requests
 
-Create `catalog_app/suppliers/example_supplier/transport.py`:
+Create `catalog_app/catalog_config/suppliers/example_supplier/transport.py`:
 
 ```python
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from catalog_app.response_kinds import ResponseKind
+from catalog_app.catalog_config.response_kinds import ResponseKind
 
 if TYPE_CHECKING:
     from catlav import RequestRule
@@ -745,14 +822,14 @@ If no `error` section exists, supplier-level error validation is skipped.
 
 ## 12. Assemble `supplier_config`
 
-Create `catalog_app/suppliers/example_supplier/__init__.py`:
+Create `catalog_app/catalog_config/suppliers/example_supplier/__init__.py`:
 
 ```python
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from catalog_app.response_kinds import ResponseKind
+from catalog_app.catalog_config.response_kinds import ResponseKind
 
 from .mapping import supplier_to_own
 from .schema import SUPPLIER_NAME, supplier_descriptor
@@ -831,21 +908,34 @@ is executed.
 
 ## 13. Register suppliers and create the facade
 
-Create `catalog_app/settings.py`:
+Create declarative settings in `catalog_app/catalog_config/settings.py`:
 
 ```python
-from catlav import CatLAV, CatLAVSettings
+from catlav import CatLAVSettings
 
 from .response_kinds import RESPONSE_KINDS
 
 
-settings = CatLAVSettings(
+catlav_settings = CatLAVSettings(
     response_kinds=RESPONSE_KINDS,
-    supplier_packages=("catalog_app.suppliers",),
+    supplier_packages=("catalog_app.catalog_config.suppliers",),
 )
-
-catlav = CatLAV(settings)
 ```
+
+Create runtime composition separately in `catalog_app/runtime.py`:
+
+```python
+from catlav import CatLAV
+
+from .catalog_config.settings import catlav_settings
+
+
+catlav = CatLAV(catlav_settings)
+```
+
+Importing `catalog_config` modules therefore does not build a registry. The
+application imports `catlav` from `runtime` when it wants to execute the
+pipeline.
 
 `supplier_packages` contains dotted Python import names. Discovery:
 
@@ -859,11 +949,11 @@ It does not recursively scan the filesystem and does not contact suppliers.
 For explicit modules instead of package discovery:
 
 ```python
-settings = CatLAVSettings(
+catlav_settings = CatLAVSettings(
     response_kinds=RESPONSE_KINDS,
     supplier_modules=(
-        "catalog_app.suppliers.example_supplier",
-        "catalog_app.special_supplier_config",
+        "catalog_app.catalog_config.suppliers.example_supplier",
+        "catalog_app.catalog_config.special_supplier_config",
     ),
 )
 ```
@@ -921,7 +1011,7 @@ reduces risk but cannot prove that every supplier-specific secret was removed.
 ## 15. Fetch data through the facade
 
 ```python
-from catalog_app.settings import catlav
+from catalog_app.runtime import catlav
 
 
 decoded = catlav.fetch(
@@ -961,7 +1051,7 @@ The second argument is always a request ID.
 When data has already been loaded or replayed from a dump, use a response kind:
 
 ```python
-from catalog_app.response_kinds import ResponseKind
+from catalog_app.catalog_config.response_kinds import ResponseKind
 
 
 supplier_records = catlav.parse(

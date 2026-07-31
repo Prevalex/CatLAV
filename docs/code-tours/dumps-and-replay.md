@@ -45,7 +45,7 @@ Masking применяется отдельно к request, raw body, metadata �
 Replay не имеет специального engine branch. Новый request rule задаёт:
 
 ```python
-from application.response_kinds import ResponseKind
+from application.catalog_config.response_kinds import ResponseKind
 
 
 replay_rule = {

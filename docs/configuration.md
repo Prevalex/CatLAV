@@ -13,7 +13,7 @@ rules. Общий поток выполнения показан отдельн�
 Приложение собирает знания о поставщике в одном mapping:
 
 ```python
-from application.response_kinds import ResponseKind
+from application.catalog_config.response_kinds import ResponseKind
 
 
 supplier_config = {
@@ -116,7 +116,7 @@ Request ID `currency` специально отличается от kind `rate`
 статической проверке библиотека экспортирует `RequestRule` `TypedDict`:
 
 ```python
-from application.response_kinds import ResponseKind
+from application.catalog_config.response_kinds import ResponseKind
 from catlav import RequestRule
 
 REQUESTS: dict[str, RequestRule] = {
@@ -393,7 +393,7 @@ Parser и mapping адресуются по `response_kind`, но существ
 request IDs:
 
 ```python
-from application.response_kinds import ResponseKind
+from application.catalog_config.response_kinds import ResponseKind
 
 
 supplier_config = {

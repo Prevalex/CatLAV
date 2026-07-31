@@ -39,7 +39,7 @@ catlav
 ### Получить own-каталог
 
 ```python
-from application.settings import catlav
+from application.runtime import catlav
 
 products = catlav.fetch_and_map(
     "erc",
@@ -100,9 +100,11 @@ pipeline запускается без сети с `source="file"`. Это ос�
 | `catlav/registry.py` | Регистрация и обнаружение supplier configs |
 | `catlav/schema.py` | `FieldSpec` и `ProductDescriptor` |
 | `catlav/dumping.py` | Диагностическая запись request/raw/decoded и offline replay |
-| `application/settings.py` | Выбор пакетов конфигураций для временного приложения |
-| `application/response_kinds.py` | Application-owned semantic response vocabulary |
-| `application/supplier_config/` | Own-схема и конфигурации ASB, ERC, MTI, MUK |
+| `application/runtime.py` | Runtime composition: создание facade из declarative settings |
+| `application/catalog_config/schema.py` | Application-owned own-схема и presentation metadata |
+| `application/catalog_config/response_kinds.py` | Application-owned semantic response vocabulary |
+| `application/catalog_config/settings.py` | Декларативный выбор config packages без создания facade |
+| `application/catalog_config/suppliers/` | Конфигурации ASB, ERC, MTI и MUK |
 | `application/samples/` | Реальные сокращённые ответы для локальных проверок |
 | `application/smoke_test.py` | Локальная проверка parsing, conversion и fake HTTP |
 | `application/web_smoke_test.py` | Последовательные реальные запросы к поставщикам |
@@ -111,7 +113,7 @@ pipeline запускается без сети с `source="file"`. Это ос�
 | `SUPPLIER_CONFIG.md` | Самостоятельное англоязычное руководство для авторов own- и supplier-конфигураций |
 | `docs/decisions/` | ADR: мотивы и последствия устойчивых решений |
 | `docs/code-tours/` | Маршруты по runtime-коду основных сценариев |
-| `tools/codegen.py` | Начальная генерация supplier config из JSON-каталога |
+| `tools/config_scaffold.py` | Генерация own-модели и supplier scaffold из парных JSON-каталогов |
 | `proposals/` | Материалы и старые предложения, не участвующие в runtime |
 
 ## Конфигурация поставщика
@@ -119,7 +121,7 @@ pipeline запускается без сети с `source="file"`. Это ос�
 Один пакет поставщика обычно состоит из:
 
 ```text
-application/supplier_config/<supplier>/
+application/catalog_config/suppliers/<supplier>/
 ├── __init__.py    # собирает supplier_config
 ├── transport.py   # откуда и как получить данные
 ├── schema.py      # поля поставщика и их преобразование типов
@@ -130,7 +132,7 @@ application/supplier_config/<supplier>/
 Главная структура — `supplier_config`:
 
 ```python
-from application.response_kinds import ResponseKind
+from application.catalog_config.response_kinds import ResponseKind
 
 
 supplier_config = {
@@ -190,11 +192,11 @@ supplier_config = {
 - Descriptor и field mapping — `supplier_config["mappings"][response_kind]`.
 - Приведение полей поставщика к Python-типам — `schema.py`.
 - Бизнес-правила формирования own-полей — `mapping.py` и `helpers.py`.
-- Состав целевой own-схемы — `application/supplier_config/common.py`.
+- Состав целевой own-схемы — `application/catalog_config/schema.py`.
 - Чтение `.env` и выбор поставщиков — ответственность приложения, не
   библиотеки.
 - Объявление допустимых response kinds —
-  `application/response_kinds.py`; registry проверяет их при регистрации.
+  `application/catalog_config/response_kinds.py`; registry проверяет их при регистрации.
 - Имена конкретных запросов — ключи `supplier_config["requests"]`; они не
   объявляются в response vocabulary и не обязаны совпадать с response kinds.
 
@@ -215,7 +217,7 @@ python -m pip install -e .
 python -m application
 python -m application.smoke_test
 python -m pytest
-python -m mypy catlav application\response_kinds.py application\settings.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports
+python -m mypy catlav application\catalog_config\response_kinds.py application\catalog_config\settings.py application\runtime.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports
 ```
 
 Реальные запросы выполняются отдельно и могут быть долгими:
@@ -249,7 +251,7 @@ python -m application.web_smoke_test --only mti.groups
 4. [catlav/application.py](catlav/application.py).
 5. Публичные функции в [catlav/engine.py](catlav/engine.py).
 6. Один пакет поставщика, например
-   [application/supplier_config/mti/](application/supplier_config/mti/).
+   [application/catalog_config/suppliers/mti/](application/catalog_config/suppliers/mti/).
 7. Контрактные тесты в
    [tests/test_application_contract.py](tests/test_application_contract.py).
 8. [Code tours](docs/code-tours/README.md) и один

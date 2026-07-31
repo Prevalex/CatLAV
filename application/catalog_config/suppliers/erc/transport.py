@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from application.response_kinds import ResponseKind
+from ...response_kinds import ResponseKind
 
 if TYPE_CHECKING:
     from catlav import RequestRule

@@ -76,7 +76,7 @@
 python -m pytest
 python -m application.smoke_test
 python -m ruff check catlav application tests tools examples --select E9,F
-python -m mypy catlav application\response_kinds.py application\settings.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports
+python -m mypy catlav application\catalog_config\response_kinds.py application\catalog_config\settings.py application\runtime.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports
 python -m compileall -q catlav application tests tools examples
 git diff --check
 ```

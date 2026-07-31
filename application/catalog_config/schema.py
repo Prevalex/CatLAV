@@ -77,6 +77,3 @@ OWN_FIELDS = {
 }
 
 own_descriptor = ProductDescriptor(OWN_FIELDS)
-
-# Backward-compatible short name.
-own = own_descriptor

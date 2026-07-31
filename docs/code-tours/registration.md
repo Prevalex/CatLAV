@@ -2,15 +2,21 @@
 
 ## Точка входа
 
-Временное приложение создаёт единственный facade в
-[`application/settings.py`](../../application/settings.py):
+Временное приложение объявляет settings в
+[`application/catalog_config/settings.py`](../../application/catalog_config/settings.py):
 
 ```python
-settings = CatLAVSettings(
+catlav_settings = CatLAVSettings(
     response_kinds=RESPONSE_KINDS,
-    supplier_packages=("application.supplier_config",),
+    supplier_packages=("application.catalog_config.suppliers",),
 )
-catlav = CatLAV(settings)
+```
+
+Единственный facade создаётся в
+[`application/runtime.py`](../../application/runtime.py):
+
+```python
+catlav = CatLAV(catlav_settings)
 ```
 
 Создание facade выполняет import-based регистрацию, но не обращается к

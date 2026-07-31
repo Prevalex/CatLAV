@@ -15,7 +15,7 @@ from catlav.converters import (
 
 from catlav.schema import FieldSpec, ProductDescriptor
 
-from application.supplier_config.common import (
+from application.catalog_config.schema import (
     xl_cell_type_float,
     xl_cell_type_gen,
     xl_cell_type_int,

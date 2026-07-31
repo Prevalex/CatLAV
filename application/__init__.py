@@ -1,6 +1,5 @@
-"""Temporary CatLAV example application."""
+"""Temporary CatLAV example application.
 
-from .settings import catlav, settings
-
-__all__ = ["catlav", "settings"]
-
+Runtime objects are created explicitly in :mod:`application.runtime`; package
+import alone has no registration or supplier-I/O side effects.
+"""

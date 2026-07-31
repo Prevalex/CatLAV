@@ -1,6 +1,6 @@
 """Safe application entry point: show the configured suppliers."""
 
-from .settings import catlav
+from .runtime import catlav
 
 
 def main() -> int:
@@ -12,4 +12,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

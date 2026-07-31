@@ -5,7 +5,7 @@ import hashlib
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Mapping
 
-from application.response_kinds import ResponseKind
+from ...response_kinds import ResponseKind
 
 if TYPE_CHECKING:
     from catlav import RequestContext, RequestRule

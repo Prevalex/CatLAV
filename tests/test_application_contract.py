@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 import catlav as catlav_library
-from application.response_kinds import RESPONSE_KINDS, ResponseKind
-from application.settings import catlav, settings
+from application.catalog_config.response_kinds import RESPONSE_KINDS, ResponseKind
+from application.catalog_config.settings import catlav_settings
+from application.runtime import catlav
 from application.web_smoke_test import configured_cases
 from catlav import (
     DuplicateSupplierError,
@@ -28,8 +31,34 @@ def test_application_registers_selected_suppliers() -> None:
 
 
 def test_application_declares_its_response_kind_vocabulary() -> None:
-    assert settings.response_kinds == RESPONSE_KINDS
+    assert catlav_settings.response_kinds == RESPONSE_KINDS
+    assert catlav_settings.supplier_packages == (
+        "application.catalog_config.suppliers",
+    )
     assert catlav.response_kinds == ("catalog", "groups", "extended", "rate")
+
+
+def test_catalog_config_import_does_not_construct_runtime() -> None:
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys; "
+                "import application.catalog_config.settings; "
+                "assert 'application.runtime' not in sys.modules; "
+                "assert not any("
+                "name.startswith('application.catalog_config.suppliers.') "
+                "for name in sys.modules)"
+            ),
+        ],
+        cwd=Path(__file__).parents[1],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
 
 
 def test_library_does_not_define_application_response_semantics() -> None:

@@ -4,7 +4,7 @@ from catlav.helpers import _str, gen_part_uid, is_ean, is_upc
 
 from catlav.converters import to_bool
 
-from ..common import OwnKey
+from ...schema import OwnKey
 
 from .helpers import _mti_n, mti_avail_str, MTI_NO_MIN_ORDER_CATEGORY_LIST, MTI_NOTEBOOK_CAT
 from .schema import SUPPLIER_NAME, SupplierKey

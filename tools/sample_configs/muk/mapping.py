@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from application.supplier_config.common import OwnKey
+from application.catalog_config.schema import OwnKey
 
 
 supplier_to_own = {

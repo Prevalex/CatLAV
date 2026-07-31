@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from catlav.helpers import _str, gen_part_uid, is_ean, is_upc
 
-from ..common import OwnKey
+from ...schema import OwnKey
 
 from .helpers import (
     ERC_NO_MIN_ORDER_CATEGORY_LIST,

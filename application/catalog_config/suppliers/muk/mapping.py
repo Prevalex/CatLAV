@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from catlav.helpers import gen_part_uid, is_ean, is_upc
 
-from ..common import OwnKey
+from ...schema import OwnKey
 
 from .helpers import (
     MUK_PLACEHOLDER_URL,
