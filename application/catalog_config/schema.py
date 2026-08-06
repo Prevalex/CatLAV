@@ -1,3 +1,10 @@
+"""Application-owned schema of normalized catalog records.
+
+Supplier mappings produce dictionaries keyed by :class:`OwnKey`. ``OWN_FIELDS``
+is the canonical source for their Python types, converters, and presentation
+metadata; CatLAV itself does not prescribe this schema.
+"""
+
 from __future__ import annotations
 
 from enum import StrEnum
@@ -15,6 +22,27 @@ xl_cell_type_url = xl_cell_type_gen
 
 
 class OwnKey(StrEnum):
+    """Name the fields of this application's base catalog record.
+
+    ``DistName``, ``DistCode`` and ``ShortUID`` identify the supplier product;
+    ``PartNum``, ``PartName``, ``Vendor``, ``EAN`` and ``UPC`` describe it.
+    ``OnStock``, ``OnTheWay``, ``Discount`` and ``Avail`` describe availability.
+
+    ``NetPrice`` is the supplier price and ``RrpPrice`` is the recommended
+    retail price. Their ``*IsUAH`` flags describe the source currency;
+    ``UahPrice`` and ``DistRate`` are application enrichment fields rather than
+    values calculated by CatLAV's generic mapping stage.
+
+    ``WarrTerm``/``WarrUnit`` form the warranty, ``NoMinOrd`` marks products
+    exempt from a minimum-order rule, and ``GroupID``/``GroupNam`` carry the
+    supplier category path. ``WrHouse`` and ``SrcIndex`` are reserved for
+    downstream application context. URL and group-name values may remain
+    supplier placeholders unless downstream application enrichment replaces them.
+
+    The mapping pipeline returns these base values as-is; it does not validate
+    the result against ``own_descriptor`` or fill enrichment fields.
+    """
+
     SrcIndex = "SrcIndex"
     Avail = "Avail"
     UahPrice = "UahPrice"

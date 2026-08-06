@@ -63,6 +63,13 @@ supplier config
 → own product dictionaries
 ```
 
+`own product` на этом этапе — базовая запись приложения, а не обязательно
+полностью обогащённый товар. Generic mapping не рассчитывает `UahPrice`, не
+подставляет application warehouse/source index и не заменяет supplier
+placeholders в URL или предварительные названия групп. Точные значения полей и
+слоты последующего enrichment описаны рядом с `OwnKey` в
+[`application/catalog_config/schema.py`](application/catalog_config/schema.py).
+
 ### Выбрать глубину обработки любого ответа
 
 - `catlav.fetch_and_parse(supplier, "groups", ...)` возвращает строки
@@ -193,6 +200,8 @@ supplier_config = {
 - Приведение полей поставщика к Python-типам — `schema.py`.
 - Бизнес-правила формирования own-полей — `mapping.py` и `helpers.py`.
 - Состав целевой own-схемы — `application/catalog_config/schema.py`.
+- Заполнение application enrichment fields после base mapping не входит в
+  текущий pipeline CatLAV.
 - Чтение `.env` и выбор поставщиков — ответственность приложения, не
   библиотеки.
 - Объявление допустимых response kinds —

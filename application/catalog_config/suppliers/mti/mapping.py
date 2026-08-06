@@ -31,9 +31,9 @@ supplier_to_own = {
         if dic[SupplierKey.productgroup_id] == MTI_NOTEBOOK_CAT
         else _str(dic[SupplierKey.prodname])
     ),
-    OwnKey.Vendor: lambda dic: dic[SupplierKey.brand].strip(),  # .split(maxsplit=1)[0],
+    OwnKey.Vendor: lambda dic: dic[SupplierKey.brand].strip(),
     OwnKey.NetPrice: lambda dic: float(dic[SupplierKey.price_uah_order]),
-    OwnKey.UahPrice: lambda dic: None,  # заполняется позже
+    OwnKey.UahPrice: lambda dic: None,
     OwnKey.NetIsUAH: lambda dic: True,
     OwnKey.RrpPrice: lambda dic: float(dic[SupplierKey.rrp]),
     OwnKey.RrpIsUAH: lambda dic: True,
@@ -51,6 +51,6 @@ supplier_to_own = {
     OwnKey.GroupID: lambda dic: (
         [dic[SupplierKey.productgroup_id]] if dic[SupplierKey.productgroup_id] else []
     ),
-    OwnKey.GroupNam: lambda dic: "N/A",  # Будет заполнен при применении extended info
+    OwnKey.GroupNam: lambda dic: "N/A",
     OwnKey.SrcIndex: lambda dic: "",
 }

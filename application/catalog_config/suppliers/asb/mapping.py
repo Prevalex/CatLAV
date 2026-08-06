@@ -19,7 +19,7 @@ supplier_to_own = {
     OwnKey.PartName: asb_part_name,
     OwnKey.Vendor: lambda dic: dic[SupplierKey.VENDOR_NAME].strip(),
     OwnKey.NetPrice: lambda dic: dic[SupplierKey.MY_PRICE] or 0.0,
-    OwnKey.UahPrice: lambda dic: None,  # заполняется позже
+    OwnKey.UahPrice: lambda dic: None,
     OwnKey.NetIsUAH: lambda dic: dic[SupplierKey.CURRENCY_CODE] == "UAH",
     OwnKey.RrpPrice: lambda dic: dic[SupplierKey.RETAIL_PRICE] or 0.0,
     OwnKey.RrpIsUAH: lambda dic: dic[SupplierKey.CURRENCY_CODE] == "UAH",
@@ -35,6 +35,6 @@ supplier_to_own = {
     OwnKey.PartURL: lambda dic: dic[SupplierKey.PRODUCT_CARD],
     OwnKey.PictUrl: lambda dic: dic[SupplierKey.SMALL_IMAGE],
     OwnKey.GroupID: lambda dic: [dic[SupplierKey.GROUP_ID]],
-    OwnKey.GroupNam: lambda dic: dic[SupplierKey.GROUP_NAME],  # будет перезаписан при обработке extended_info
+    OwnKey.GroupNam: lambda dic: dic[SupplierKey.GROUP_NAME],
     OwnKey.SrcIndex: lambda dic: "",
 }

@@ -14,14 +14,16 @@ MTI_NOTEBOOK_CAT = 101
 MTI_NO_MIN_ORDER_CATEGORY_LIST: set[int] = set()
 
 
-def _mti_n(part_name: str):
-    """
-    Для ноутбуков (категория 101) вычленяет размер экрана и вставляет его в формате <размер>", например 15.6
-    это необходимо для равноценного поиска по ноутбукам, потому что MTI не кодирует так размер экрана в описании
+def _mti_n(part_name: str) -> str:
+    """Normalize MTI notebook names for the application's text search.
+
+    The supplier writes a bare screen diagonal and separates AMD family/model
+    with a space. The application adds a quote-marked diagonal token and joins
+    AMD values such as ``R7 7735U`` into ``R7-7735U`` so equivalent products
+    use the same search terms.
     """
 
     def _amdr(_match):
-        """меняет форму R7 7735U на R7-7735U"""
         return _match.group(1).replace(" ", "-")
 
     match = re.search(MTI_NOTEBOOK_SCREEN_PATTERN, part_name)
@@ -36,6 +38,7 @@ def _mti_n(part_name: str):
 
 
 def mti_avail_str(dic: Mapping[Any, Any]) -> str:
+    """Append MTI's reserved quantity to its supplier availability text."""
     availability = dic[SupplierKey.store]
     reserved = dic[SupplierKey.reserved]
     if reserved > 0:

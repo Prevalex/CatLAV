@@ -43,7 +43,8 @@ supplier_config = {
                 "name_field": "Name",
                 "strip_name": True,
             },
-            # Temporary data correction. Later this should come from an external CSV.
+            # ERC's groups feed omits this known category. Remove the inline
+            # correction when the feed or an application-owned correction table supplies it.
             "extra_rows": [
                 ["102", "13", "01", "03", "Офісні програми для дому / малого офісу"],
             ],

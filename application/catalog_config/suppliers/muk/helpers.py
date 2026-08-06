@@ -16,10 +16,12 @@ def muk_part_name(dic: Mapping[Any, Any]) -> str:
 
 
 def muk_on_the_way(dic: Mapping[Any, Any]) -> bool:
+    """Treat either an expected or transit quantity as stock on the way."""
     return dic[SupplierKey.EXPECTED] != 0 or dic[SupplierKey.TRANSIT] != 0
 
 
 def muk_no_min_order(dic: Mapping[Any, Any]) -> bool:
+    """Apply MUK's minimum-order exemption to either category level."""
     return (
         dic[SupplierKey.KOD1] in MUK_NO_MIN_ORDER_CATEGORY_LIST
         or dic[SupplierKey.KOD2] in MUK_NO_MIN_ORDER_CATEGORY_LIST

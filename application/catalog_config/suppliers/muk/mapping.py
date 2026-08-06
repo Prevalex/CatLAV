@@ -25,7 +25,7 @@ supplier_to_own = {
     OwnKey.PartName: muk_part_name,
     OwnKey.Vendor: lambda dic: dic[SupplierKey.VENDOR].strip(),
     OwnKey.NetPrice: lambda dic: dic[SupplierKey.PRICE_DILER],
-    OwnKey.UahPrice: lambda dic: None,  # заполняется позже
+    OwnKey.UahPrice: lambda dic: None,
     OwnKey.NetIsUAH: lambda dic: False,
     OwnKey.RrpPrice: lambda dic: dic[SupplierKey.PRICE_RETAIL],
     OwnKey.RrpIsUAH: lambda dic: False,
