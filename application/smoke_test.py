@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from application.catalog_config.request_ids import RequestId
 from application.catalog_config.response_kinds import ResponseKind
 from application.runtime import catlav
 from catlav import (
@@ -23,20 +24,20 @@ SAMPLE_DIR = Path(__file__).with_name("samples")
 supplier_configs = catlav.suppliers
 
 TEST_CASES = [
-    ("erc", "catalog"),
-    ("erc", "groups"),
-    ("mti", "catalog"),
-    ("mti", "groups"),
-    ("muk", "catalog"),
-    ("muk", "groups"),
-    ("asb", "catalog"),
+    ("erc", RequestId.catalog),
+    ("erc", RequestId.groups),
+    ("mti", RequestId.catalog),
+    ("mti", RequestId.groups),
+    ("muk", RequestId.catalog),
+    ("muk", RequestId.groups),
+    ("asb", RequestId.catalog),
 ]
 
 
 ERROR_CASES = [
-    ("erc", "catalog", "erc.err.in.json"),
-    ("mti", "catalog", "mti.err.in.json"),
-    ("muk", "catalog", "muk.err.in.json"),
+    ("erc", RequestId.catalog, "erc.err.in.json"),
+    ("mti", RequestId.catalog, "mti.err.in.json"),
+    ("muk", RequestId.catalog, "muk.err.in.json"),
 ]
 
 CONVERSION_CASES = ["erc", "mti", "muk", "asb"]
@@ -192,7 +193,7 @@ def run_transport_cases() -> int:
     erc_data = load_json_file(SAMPLE_DIR / "erc.catalog.in.json")
     erc_client = FakeClient(FakeResponse(json.dumps(erc_data, ensure_ascii=False)))
     erc_products = fetch_and_map_response(
-        "catalog",
+        RequestId.catalog,
         supplier_configs["erc"],
         variables={
             "erc_email": "user@example.test",
@@ -216,7 +217,7 @@ def run_transport_cases() -> int:
 
     mti_client = FakeClient(FakeResponse("<response><status>1</status></response>"))
     mti_data = fetch_response(
-        "catalog",
+        RequestId.catalog,
         supplier_configs["mti"],
         variables={
             "mti_id": "123",
@@ -245,7 +246,7 @@ def run_transport_cases() -> int:
 
     asb_client = FakeClient(FakeResponse("<CONTENT><PRICES /></CONTENT>"))
     asb_data = fetch_response(
-        "catalog",
+        RequestId.catalog,
         supplier_configs["asb"],
         variables={
             "asbis_user": "user",
@@ -269,7 +270,7 @@ def run_transport_cases() -> int:
 
     muk_client = FakeClient(FakeResponse("[]"))
     muk_data = fetch_response(
-        "catalog",
+        RequestId.catalog,
         supplier_configs["muk"],
         variables={
             "muk_sid": "session-id",
@@ -288,7 +289,7 @@ def run_transport_cases() -> int:
 
     try:
         fetch_response(
-            "catalog",
+            RequestId.catalog,
             supplier_configs["muk"],
             client=FakeClient(FakeResponse("[]")),
         )

@@ -47,7 +47,7 @@ These are two independent application-defined names:
 
 | Name | Selects | Defined in |
 | --- | --- | --- |
-| `request_id` | One concrete transport rule: where and how to get data | A key in `supplier_config["requests"]` |
+| `request_id` | One concrete transport rule: where and how to get data | Application `RequestId` and a key in `supplier_config["requests"]` |
 | `response_kind` | The semantic meaning of the decoded data and its parser/mapping | The application vocabulary and each request rule |
 
 For example:
@@ -96,6 +96,7 @@ catalog_app/
 └── catalog_config/
     ├── __init__.py
     ├── settings.py
+    ├── request_ids.py
     ├── response_kinds.py
     ├── schema.py
     └── suppliers/
@@ -110,6 +111,7 @@ catalog_app/
 
 | File | Purpose |
 | --- | --- |
+| `catalog_config/request_ids.py` | Declares the transport request vocabulary used by the application |
 | `catalog_config/response_kinds.py` | Declares the semantic response vocabulary supported by the application |
 | `catalog_config/schema.py` | Declares output keys and optional metadata for the application's own catalog |
 | `catalog_config/settings.py` | Selects supplier configuration packages without creating runtime objects |
@@ -222,6 +224,25 @@ Rules:
 - a response kind does not automatically imply a parser or mapping.
 
 `catalog`, `groups`, and `availability` are examples, not library keywords.
+
+The application can also make its repeated request IDs explicit. Create
+`catalog_app/catalog_config/request_ids.py`:
+
+```python
+from enum import StrEnum
+
+
+class RequestId(StrEnum):
+    daily_price = "daily_price"
+    category_tree = "category_tree"
+
+
+REQUEST_IDS: tuple[RequestId, ...] = tuple(RequestId)
+```
+
+CatLAV does not require or store this vocabulary. It is an application-owned
+discipline: supplier configs use enum members and application contract tests
+verify that every configured request key belongs to `REQUEST_IDS`.
 
 ## 5. Define the own catalog
 
@@ -450,14 +471,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from catalog_app.catalog_config.request_ids import RequestId
 from catalog_app.catalog_config.response_kinds import ResponseKind
 
 if TYPE_CHECKING:
     from catlav import RequestRule
 
 
-REQUESTS: dict[str, RequestRule] = {
-    "daily_price": {
+REQUESTS: dict[RequestId, RequestRule] = {
+    RequestId.daily_price: {
         "response_kind": ResponseKind.catalog,
         "source": "http",
         "method": "GET",
@@ -472,7 +494,7 @@ REQUESTS: dict[str, RequestRule] = {
         ),
         "timeout": 120,
     },
-    "category_tree": {
+    RequestId.category_tree: {
         "response_kind": ResponseKind.groups,
         "source": "http",
         "method": "GET",
@@ -490,8 +512,9 @@ REQUESTS: dict[str, RequestRule] = {
 }
 ```
 
-`"daily_price"` and `"category_tree"` are request IDs. `ResponseKind.catalog`
-and `ResponseKind.groups` are their independently named response kinds.
+`RequestId.daily_price` and `RequestId.category_tree` are request IDs.
+`ResponseKind.catalog` and `ResponseKind.groups` are their independently named
+response kinds.
 
 ### Request rule fields
 
@@ -1011,12 +1034,13 @@ reduces risk but cannot prove that every supplier-specific secret was removed.
 ## 15. Fetch data through the facade
 
 ```python
+from catalog_app.catalog_config.request_ids import RequestId
 from catalog_app.runtime import catlav
 
 
 decoded = catlav.fetch(
     "example_supplier",
-    "daily_price",
+    RequestId.daily_price,
     variables=variables,
 )
 ```
@@ -1029,7 +1053,7 @@ Parse supplier records:
 ```python
 supplier_records = catlav.fetch_and_parse(
     "example_supplier",
-    "daily_price",
+    RequestId.daily_price,
     variables=variables,
 )
 ```
@@ -1039,7 +1063,7 @@ Fetch and map directly into the own catalog:
 ```python
 own_products = catlav.fetch_and_map(
     "example_supplier",
-    "daily_price",
+    RequestId.daily_price,
     variables=variables,
 )
 ```
@@ -1086,7 +1110,7 @@ requests share the kind, pass the desired request ID explicitly:
 request_id = catlav.resolve_request(
     "example_supplier",
     ResponseKind.catalog,
-    request_id="daily_price",
+    request_id=RequestId.daily_price,
 )
 ```
 
@@ -1193,7 +1217,7 @@ client = FakeClient(
 
 products = catlav.fetch_and_map(
     "example_supplier",
-    "daily_price",
+    RequestId.daily_price,
     variables=variables,
     client=client,
 )

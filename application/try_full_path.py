@@ -3,6 +3,8 @@ from pathlib import Path
 import truststore
 from dotenv import dotenv_values
 
+from application.catalog_config.request_ids import RequestId
+
 # Requests uses Windows trusted certificates, including the Norton HTTPS root.
 truststore.inject_into_ssl()
 
@@ -13,7 +15,7 @@ secrets = dotenv_values(env_path)
 
 products = catlav.fetch_and_map(
     "mti",
-    "catalog",
+    RequestId.catalog,
     variables=secrets,
 )
 

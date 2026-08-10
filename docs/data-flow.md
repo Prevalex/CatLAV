@@ -39,7 +39,10 @@ flowchart TB
 Обычная точка входа:
 
 ```python
-products = catlav.fetch_and_map("erc", "catalog", variables=secrets)
+from application.catalog_config.request_ids import RequestId
+
+
+products = catlav.fetch_and_map("erc", RequestId.catalog, variables=secrets)
 ```
 
 `CatLAV` получает config из `SupplierRegistry` и передаёт его вместе с
@@ -265,7 +268,7 @@ decoded supplier record
 ```python
 groups = catlav.fetch_and_parse(
     "mti",
-    "groups",
+    RequestId.groups,
     variables=secrets,
 )
 ```
@@ -297,7 +300,7 @@ parsed group rows.
 ```python
 data = catlav.fetch(
     "erc",
-    "currency",
+    RequestId.currency,
     variables=secrets,
 )
 validate_response(data, catlav.config("erc"))

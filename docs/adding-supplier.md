@@ -161,11 +161,12 @@ supplier_to_own = {
 ### 5. Описать production transport
 
 ```python
+from application.catalog_config.request_ids import RequestId
 from application.catalog_config.response_kinds import ResponseKind
 
 
 REQUESTS = {
-    "supplier_price": {
+    RequestId.catalog: {
         "response_kind": ResponseKind.catalog,
         "source": "http",
         "method": "GET",
@@ -222,9 +223,11 @@ supplier_config = {
 
 Kind должен находиться в application vocabulary, переданном
 `CatLAVSettings.response_kinds`. Registry проверит это при регистрации.
-Request ID в этот vocabulary не входит: назовите его по назначению конкретного
-endpoint или file source. Он может совпасть с kind, отличаться от него либо
-разделять один kind с другими request IDs.
+Request ID в response vocabulary не входит. Для текущего application выберите
+member из `RequestId`; если требуется новое имя конкретного endpoint или file
+source, сначала добавьте его в application request vocabulary. Оно может
+совпасть с kind, отличаться от него либо разделять один kind с другими request
+IDs.
 
 ### 7. Зарегистрировать
 
@@ -255,6 +258,7 @@ Real web smoke запускается отдельно; см.
 
 - `catlav/` не знает имени нового поставщика.
 - Supplier-specific правила остаются в config package приложения.
+- Request keys текущего application объявлены в `RequestId`.
 - Каждый request явно объявляет `response_kind`.
 - Request ID и response kind именуются приложением независимо; совпадение
   строк не является связью.

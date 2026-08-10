@@ -45,6 +45,7 @@ python -m application
 Обычно прикладной код использует настроенный facade:
 
 ```python
+from application.catalog_config.request_ids import RequestId
 from application.runtime import catlav
 
 
@@ -56,7 +57,7 @@ secrets = {
 
 products = catlav.fetch_and_map(
     "erc",
-    "catalog",
+    RequestId.catalog,
     variables=secrets,
 )
 ```
@@ -64,15 +65,15 @@ products = catlav.fetch_and_map(
 Доступны три уровня выполнения:
 
 ```python
-raw_data = catlav.fetch("erc", "catalog", variables=secrets)
+raw_data = catlav.fetch("erc", RequestId.catalog, variables=secrets)
 supplier_records = catlav.fetch_and_parse(
     "erc",
-    "catalog",
+    RequestId.catalog,
     variables=secrets,
 )
 own_records = catlav.fetch_and_map(
     "erc",
-    "catalog",
+    RequestId.catalog,
     variables=secrets,
 )
 ```
@@ -86,6 +87,9 @@ transport rule. `response_kind` — отдельное имя семантики
 используется внутри request rule и в методах обработки уже decoded data
 (`parse`, `parse_and_map`).
 
+Текущее application объявляет допустимые имена в собственном `RequestId`.
+Generic library по-прежнему принимает строки и не содержит этот vocabulary.
+
 Оба пространства имён задаёт приложение независимо. Например,
 `request_id="daily_price"` может объявлять `response_kind="catalog"`, а
 `request_id="currency"` — `response_kind="rate"`. Совпадение вроде
@@ -95,13 +99,14 @@ transport rule. `response_kind` — отдельное имя семантики
 Низкоуровневые функции принимают `supplier_config` напрямую:
 
 ```python
-from catlav import fetch_and_map_response
+from application.catalog_config.request_ids import RequestId
 from application.runtime import catlav
+from catlav import fetch_and_map_response
 
 
 config = catlav.config("erc")
 products = fetch_and_map_response(
-    "catalog",
+    RequestId.catalog,
     config,
     variables=secrets,
 )

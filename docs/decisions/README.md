@@ -18,6 +18,7 @@ ADR фиксируют не полный контракт, а причину у�
 4. [ADR-0004: явная диагностическая обёртка и offline replay](0004-diagnostic-wrapper-and-replay.md).
 5. [ADR-0005: application-owned response kinds](0005-application-owned-response-kinds.md).
 6. [ADR-0006: application catalog configuration boundary](0006-application-catalog-config-boundary.md).
+7. [ADR-0007: application-owned request IDs](0007-application-owned-request-ids.md).
 
 Новые ADR добавляются отдельным нумерованным файлом. Принятое решение не
 переписывается задним числом: изменение направления оформляется новым ADR со

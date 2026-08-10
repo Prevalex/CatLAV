@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Mapping
 
+from ...request_ids import RequestId
 from ...response_kinds import ResponseKind
 
 if TYPE_CHECKING:
@@ -32,8 +33,8 @@ def prepare_groups_url(context: RequestContext) -> Mapping[str, Any]:
     return _prepare_url_variable(context, "muk_groups_url")
 
 
-REQUESTS: dict[str, RequestRule] = {
-    "catalog": {
+REQUESTS: dict[RequestId, RequestRule] = {
+    RequestId.catalog: {
         "response_kind": ResponseKind.catalog,
         "source": "http",
         "method": "POST",
@@ -43,7 +44,7 @@ REQUESTS: dict[str, RequestRule] = {
         "prepare_variables": prepare_catalog_url,
         "timeout": 120,
     },
-    "currency": {
+    RequestId.currency: {
         "response_kind": ResponseKind.rate,
         "source": "http",
         "method": "POST",
@@ -54,7 +55,7 @@ REQUESTS: dict[str, RequestRule] = {
         "prepare_variables": prepare_currency_url,
         "timeout": 120,
     },
-    "groups": {
+    RequestId.groups: {
         "response_kind": ResponseKind.groups,
         "source": "http",
         "method": "POST",

@@ -53,7 +53,7 @@ supplier_config = {
 ## Два пространства имён: request ID и response kind
 
 Ключи `REQUESTS` — прикладные request IDs. CatLAV не придаёт им встроенного
-смысла и не требует объявлять их в общем enum:
+смысла и не требует от произвольного приложения объявлять их в общем enum:
 
 ```python
 raw_data = fetch_response("daily_price", supplier_config)
@@ -61,7 +61,10 @@ raw_data = fetch_response("daily_price", supplier_config)
 
 Каждое правило отдельно объявляет один из response kinds, заданных приложением
 через `CatLAVSettings.response_kinds`. Library не содержит фиксированного
-списка ни request IDs, ни response kinds.
+списка ни request IDs, ни response kinds. Текущее application поддерживает
+собственный `RequestId`, чтобы supplier configs и прикладные вызовы
+использовали заранее объявленные имена. Этот vocabulary не передаётся в
+library settings.
 
 Request ID выбирает transport rule. `response_kind` связывает его с
 необязательными стадиями parsing и mapping:
@@ -96,17 +99,17 @@ REQUESTS = {
 CatLAV не выводит kind из request ID и не выводит request ID из kind. Поэтому
 совпадающие имена не создают связи, а разные имена не требуют adapter-а.
 
-Текущее приложение использует описательные request IDs; часть из них
-совпадает с kinds только ради удобства:
+Текущее приложение объявляет описательные request IDs в `RequestId`; часть из
+них совпадает с kinds только ради удобства:
 
 | Request ID | `response_kind` | Данные |
 | --- | --- | --- |
 | `catalog` | `catalog` | товары |
 | `groups` | `groups` | таксономия категорий |
 | `currency` | `rate` | курсы поставщика |
-| `extended` | `extended` | сопутствующая информация |
 
-Текущее приложение объявляет `catalog`, `groups`, `extended`, `rate`.
+Текущее приложение отдельно объявляет response kinds `catalog`, `groups`,
+`extended`, `rate`.
 Request ID `currency` специально отличается от kind `rate`: это соглашение
 приложения, а не требование библиотеки.
 
@@ -116,11 +119,12 @@ Request ID `currency` специально отличается от kind `rate`
 статической проверке библиотека экспортирует `RequestRule` `TypedDict`:
 
 ```python
+from application.catalog_config.request_ids import RequestId
 from application.catalog_config.response_kinds import ResponseKind
 from catlav import RequestRule
 
-REQUESTS: dict[str, RequestRule] = {
-    "supplier_price": {
+REQUESTS: dict[RequestId, RequestRule] = {
+    RequestId.catalog: {
         "response_kind": ResponseKind.catalog,
         "source": "http",
         "method": "GET",

@@ -2,14 +2,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from ...request_ids import RequestId
 from ...response_kinds import ResponseKind
 
 if TYPE_CHECKING:
     from catlav import RequestRule
 
 
-REQUESTS: dict[str, RequestRule] = {
-    "catalog": {
+REQUESTS: dict[RequestId, RequestRule] = {
+    RequestId.catalog: {
         "response_kind": ResponseKind.catalog,
         "source": "http",
         "method": "POST",
@@ -25,7 +26,7 @@ REQUESTS: dict[str, RequestRule] = {
         "required_variables": ("erc_email", "erc_pass", "erc_catalog_url"),
         "timeout": 120,
     },
-    "currency": {
+    RequestId.currency: {
         "response_kind": ResponseKind.rate,
         "source": "http",
         "method": "POST",
@@ -41,7 +42,7 @@ REQUESTS: dict[str, RequestRule] = {
         "required_variables": ("erc_email", "erc_pass", "erc_currency_url"),
         "timeout": 120,
     },
-    "groups": {
+    RequestId.groups: {
         "response_kind": ResponseKind.groups,
         "source": "http",
         "method": "POST",

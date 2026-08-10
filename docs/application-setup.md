@@ -19,6 +19,7 @@ application/
 ├── runtime.py
 └── catalog_config/
     ├── schema.py
+    ├── request_ids.py
     ├── response_kinds.py
     ├── settings.py
     └── suppliers/
@@ -49,9 +50,36 @@ from application.catalog_config.settings import catlav_settings
 catlav = CatLAV(catlav_settings)
 ```
 
-Таким образом, импорт schema или response vocabulary не создаёт registry.
+Таким образом, импорт schema, request или response vocabulary не создаёт
+registry.
 Значения `supplier_packages` остаются dotted Python import names, а не путями
 файловой системы.
+
+## Application request IDs
+
+Текущее приложение заранее объявляет имена transport requests:
+
+```python
+# application/catalog_config/request_ids.py
+from enum import StrEnum
+
+
+class RequestId(StrEnum):
+    catalog = "catalog"
+    currency = "currency"
+    groups = "groups"
+
+
+REQUEST_IDS: tuple[RequestId, ...] = tuple(RequestId)
+```
+
+Supplier transport config использует members enum как ключи `REQUESTS` и
+реализует только нужное подмножество. Application contract test проверяет, что
+в зарегистрированных configs нет строковых ключей вне этого vocabulary.
+
+`REQUEST_IDS` не передаётся в `CatLAVSettings`: generic library адресует
+request rule только по ключу и не требует общего набора от других приложений.
+Наличие ID в enum также не означает, что его поддерживает каждый supplier.
 
 ## Application response kinds
 
@@ -77,10 +105,10 @@ Enum принадлежит application и не экспортируется б�
 нужное ему подмножество.
 
 Этот enum объявляет только семантические виды ответов. Имена конкретных
-запросов объявляются независимо как ключи `supplier_config["requests"]` и не
-обязаны входить в enum. Например, request ID `currency` текущего приложения
-имеет `ResponseKind.rate`; несколько request IDs также могут иметь один kind.
-Совпадение `catalog → catalog` не является контрактом библиотеки.
+запросов объявляются независимо в `RequestId` и используются как ключи
+`supplier_config["requests"]`. Например, `RequestId.currency` текущего
+приложения имеет `ResponseKind.rate`; несколько request IDs также могут иметь
+один kind. Совпадение `catalog → catalog` не является контрактом библиотеки.
 
 `SupplierRegistry` при регистрации проверяет:
 
@@ -117,9 +145,10 @@ application.catalog_config.suppliers.muk  → registry["muk"]
 После импорта facade готов:
 
 ```python
+from application.catalog_config.request_ids import RequestId
 from application.runtime import catlav
 
-data = catlav.fetch("erc", "currency", variables=secrets)
+data = catlav.fetch("erc", RequestId.currency, variables=secrets)
 ```
 
 ## Явно перечисленные modules
@@ -192,13 +221,14 @@ Supplier-owned URL preparation functions разрешают этот внутр�
 ```python
 from dotenv import dotenv_values
 
+from application.catalog_config.request_ids import RequestId
 from application.runtime import catlav
 
 
 secrets = dotenv_values("application/.env")
 own_products = catlav.fetch_and_map(
     "erc",
-    "catalog",
+    RequestId.catalog,
     variables=secrets,
 )
 ```

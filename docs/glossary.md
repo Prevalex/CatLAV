@@ -17,8 +17,8 @@
 формат данных. В этом репозитории это каталог `application/`.
 
 Именно application владеет конфигурациями ASB, ERC, MTI, MUK, схемой
-`OwnKey` и vocabulary `ResponseKind`. Каталог временный и не устанавливается
-вместе с библиотекой.
+`OwnKey` и vocabularies `RequestId`/`ResponseKind`. Каталог временный и не
+устанавливается вместе с библиотекой.
 
 ## Supplier
 
@@ -54,11 +54,12 @@ path, метод, формат ответа, шаблоны параметров
 Пример:
 
 ```python
+from application.catalog_config.request_ids import RequestId
 from application.catalog_config.response_kinds import ResponseKind
 
 
 REQUESTS = {
-    "daily_price": {
+    RequestId.catalog: {
         "response_kind": ResponseKind.catalog,
         "source": "http",
         "method": "GET",
@@ -73,14 +74,17 @@ REQUESTS = {
 Ключ request rule внутри `supplier_config["requests"]`, например `"catalog"`
 или `"daily_price"`.
 
-Application свободно выбирает request IDs отдельно для каждого supplier
-config. Это имя конкретного способа получения данных: endpoint, файла,
-варианта параметров или другого transport rule. Request ID не задаёт
-семантику ответа и не обязан входить в `ResponseKind`.
+Это имя конкретного способа получения данных: endpoint, файла, варианта
+параметров или другого transport rule. Текущее application заранее объявляет
+допустимые имена в собственном `RequestId`, а каждый supplier config использует
+нужное подмножество. Generic library продолжает принимать строки и не хранит
+этот vocabulary. Request ID не задаёт семантику ответа и не обязан входить в
+`ResponseKind`.
 
 Если в обсуждении используется неформальное выражение «тип запроса», в
 контрактах CatLAV ему соответствует `request_id` либо сам request rule.
 Отдельного `RequestKind`, связанного с `ResponseKind`, библиотека не вводит.
+Application-owned `RequestId` дисциплинирует имена, но не связывает их с kinds.
 
 ## Response kind
 
@@ -112,7 +116,7 @@ format — «как они закодированы».
 
 | Координата | Что именует | Где объявляется |
 | --- | --- | --- |
-| `request_id` | Конкретный transport rule: откуда и как получить данные | Ключ в `supplier_config["requests"]` |
+| `request_id` | Конкретный transport rule: откуда и как получить данные | Application `RequestId` и ключ в `supplier_config["requests"]` |
 | `response_kind` | Семантический вид decoded результата | Application vocabulary и поле request rule |
 
 Один request rule всегда указывает ровно один `response_kind`. При этом:

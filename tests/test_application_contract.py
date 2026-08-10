@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 import catlav as catlav_library
+from application.catalog_config.request_ids import REQUEST_IDS, RequestId
 from application.catalog_config.response_kinds import RESPONSE_KINDS, ResponseKind
 from application.catalog_config.settings import catlav_settings
 from application.runtime import catlav
@@ -38,6 +39,17 @@ def test_application_declares_its_response_kind_vocabulary() -> None:
     assert catlav.response_kinds == ("catalog", "groups", "extended", "rate")
 
 
+def test_supplier_configs_use_declared_application_request_ids() -> None:
+    configured_ids = {
+        request_id
+        for config in catlav.suppliers.values()
+        for request_id in config["requests"]
+    }
+
+    assert all(isinstance(request_id, RequestId) for request_id in configured_ids)
+    assert configured_ids <= set(REQUEST_IDS)
+
+
 def test_catalog_config_import_does_not_construct_runtime() -> None:
     result = subprocess.run(
         [
@@ -45,6 +57,7 @@ def test_catalog_config_import_does_not_construct_runtime() -> None:
             "-c",
             (
                 "import sys; "
+                "import application.catalog_config.request_ids; "
                 "import application.catalog_config.settings; "
                 "assert 'application.runtime' not in sys.modules; "
                 "assert not any("
@@ -72,17 +85,17 @@ def test_library_does_not_define_application_response_semantics() -> None:
 
 def test_application_requests_declare_semantic_kinds() -> None:
     expected = {
-        "asb": {"catalog": "catalog"},
+        "asb": {RequestId.catalog: "catalog"},
         "erc": {
-            "catalog": "catalog",
-            "currency": "rate",
-            "groups": "groups",
+            RequestId.catalog: "catalog",
+            RequestId.currency: "rate",
+            RequestId.groups: "groups",
         },
-        "mti": {"catalog": "catalog", "groups": "groups"},
+        "mti": {RequestId.catalog: "catalog", RequestId.groups: "groups"},
         "muk": {
-            "catalog": "catalog",
-            "currency": "rate",
-            "groups": "groups",
+            RequestId.catalog: "catalog",
+            RequestId.currency: "rate",
+            RequestId.groups: "groups",
         },
     }
 
@@ -93,20 +106,21 @@ def test_application_requests_declare_semantic_kinds() -> None:
         }
         for supplier in catlav.suppliers
     } == expected
-    assert catlav.resolve_request("mti", ResponseKind.groups) == "groups"
+    assert catlav.resolve_request("mti", ResponseKind.groups) == RequestId.groups
+    assert get_response_kind("catalog", catlav.config("asb")) == ResponseKind.catalog
 
 
 def test_supplier_request_urls_are_application_runtime_variables() -> None:
     expected = {
-        ("asb", "catalog"): "asb_catalog_url",
-        ("erc", "catalog"): "erc_catalog_url",
-        ("erc", "currency"): "erc_currency_url",
-        ("erc", "groups"): "erc_groups_url",
-        ("mti", "catalog"): "mti_catalog_url",
-        ("mti", "groups"): "mti_groups_url",
-        ("muk", "catalog"): "muk_catalog_url",
-        ("muk", "currency"): "muk_currency_url",
-        ("muk", "groups"): "muk_groups_url",
+        ("asb", RequestId.catalog): "asb_catalog_url",
+        ("erc", RequestId.catalog): "erc_catalog_url",
+        ("erc", RequestId.currency): "erc_currency_url",
+        ("erc", RequestId.groups): "erc_groups_url",
+        ("mti", RequestId.catalog): "mti_catalog_url",
+        ("mti", RequestId.groups): "mti_groups_url",
+        ("muk", RequestId.catalog): "muk_catalog_url",
+        ("muk", RequestId.currency): "muk_currency_url",
+        ("muk", RequestId.groups): "muk_groups_url",
     }
 
     for (supplier, request_id), variable_name in expected.items():

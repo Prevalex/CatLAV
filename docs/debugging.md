@@ -13,14 +13,17 @@ parsing и mapping. Полный порядок стадий и таблица �
 Выберите самый ранний API level, на котором проявляется ошибка:
 
 ```python
-raw_data = catlav.fetch("erc", "catalog", variables=secrets)
-parsed = catlav.fetch_and_parse("erc", "catalog", variables=secrets)
-mapped = catlav.fetch_and_map("erc", "catalog", variables=secrets)
+from application.catalog_config.request_ids import RequestId
+
+
+raw_data = catlav.fetch("erc", RequestId.catalog, variables=secrets)
+parsed = catlav.fetch_and_parse("erc", RequestId.catalog, variables=secrets)
+mapped = catlav.fetch_and_map("erc", RequestId.catalog, variables=secrets)
 ```
 
-Во всех трёх вызовах `"catalog"` — request ID текущего supplier config. Он
-случайно совпадает с response kind `catalog`; fetch API всё равно выбирает
-request по ID, а не по kind.
+Во всех трёх вызовах `RequestId.catalog` — request ID текущего supplier
+config. Его строковое значение случайно совпадает с response kind `catalog`;
+fetch API всё равно выбирает request по ID, а не по kind.
 
 - Не работает `fetch` — проверяйте request rule, variables, HTTP/file source,
   status и `response_format`.

@@ -27,8 +27,8 @@ catlav
 - `catlav/` — устанавливаемая библиотека. Она не импортирует `application` и
   не знает поставщиков ASB, ERC, MTI и MUK.
 - `application/` — временное приложение. Оно владеет конфигурациями четырёх
-  поставщиков, response vocabulary, секретами окружения и целевой схемой
-  `OwnKey`.
+  поставщиков, request/response vocabularies, секретами окружения и целевой
+  схемой `OwnKey`.
 - `application/` не входит в пакет, устанавливаемый через `pip`.
 
 Подробные правила зависимости находятся в
@@ -39,11 +39,12 @@ catlav
 ### Получить own-каталог
 
 ```python
+from application.catalog_config.request_ids import RequestId
 from application.runtime import catlav
 
 products = catlav.fetch_and_map(
     "erc",
-    "catalog",
+    RequestId.catalog,
     variables={
         "erc_email": "...",
         "erc_pass": "...",
@@ -109,6 +110,7 @@ pipeline запускается без сети с `source="file"`. Это ос�
 | `catlav/dumping.py` | Диагностическая запись request/raw/decoded и offline replay |
 | `application/runtime.py` | Runtime composition: создание facade из declarative settings |
 | `application/catalog_config/schema.py` | Application-owned own-схема и presentation metadata |
+| `application/catalog_config/request_ids.py` | Application-owned transport request vocabulary |
 | `application/catalog_config/response_kinds.py` | Application-owned semantic response vocabulary |
 | `application/catalog_config/settings.py` | Декларативный выбор config packages без создания facade |
 | `application/catalog_config/suppliers/` | Конфигурации ASB, ERC, MTI и MUK |
@@ -206,8 +208,10 @@ supplier_config = {
   библиотеки.
 - Объявление допустимых response kinds —
   `application/catalog_config/response_kinds.py`; registry проверяет их при регистрации.
-- Имена конкретных запросов — ключи `supplier_config["requests"]`; они не
-  объявляются в response vocabulary и не обязаны совпадать с response kinds.
+- Имена конкретных запросов объявляет текущее application в
+  `application/catalog_config/request_ids.py`; supplier configs используют их
+  как ключи `supplier_config["requests"]`. Они не входят в response vocabulary
+  и не обязаны совпадать с response kinds.
 
 ## Состояние и побочные эффекты
 
@@ -226,7 +230,7 @@ python -m pip install -e .
 python -m application
 python -m application.smoke_test
 python -m pytest
-python -m mypy catlav application\catalog_config\response_kinds.py application\catalog_config\settings.py application\runtime.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports
+python -m mypy catlav application\catalog_config\request_ids.py application\catalog_config\response_kinds.py application\catalog_config\settings.py application\runtime.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports
 ```
 
 Реальные запросы выполняются отдельно и могут быть долгими:
