@@ -22,10 +22,16 @@ application
     ▼
 catlav
     общий загрузчик, decoder, parser, conversion pipeline и registry
+
+catlav_scaffold
+    отдельный authoring CLI; создаёт application-owned заготовки до runtime
 ```
 
 - `catlav/` — устанавливаемая библиотека. Она не импортирует `application` и
   не знает поставщиков ASB, ERC, MTI и MUK.
+- `catlav_scaffold/` — устанавливаемая вместе с библиотекой authoring-утилита.
+  Она не экспортируется из `catlav` и импортирует только явно указанный
+  application module для чтения `OwnKey`.
 - `application/` — временное приложение. Оно владеет конфигурациями четырёх
   поставщиков, request/response vocabularies, секретами окружения и целевой
   схемой `OwnKey`.
@@ -108,6 +114,7 @@ pipeline запускается без сети с `source="file"`. Это ос�
 | `catlav/registry.py` | Регистрация и обнаружение supplier configs |
 | `catlav/schema.py` | `FieldSpec` и `ProductDescriptor` |
 | `catlav/dumping.py` | Диагностическая запись request/raw/decoded и offline replay |
+| `catlav_scaffold/` | Устанавливаемый `catlav-scaffold`: генерация own schema и supplier package; paired catalogs опциональны для mapping inference |
 | `application/runtime.py` | Runtime composition: создание facade из declarative settings |
 | `application/catalog_config/schema.py` | Application-owned own-схема и presentation metadata |
 | `application/catalog_config/request_ids.py` | Application-owned transport request vocabulary |
@@ -122,7 +129,7 @@ pipeline запускается без сети с `source="file"`. Это ос�
 | `SUPPLIER_CONFIG.md` | Самостоятельное англоязычное руководство для авторов own- и supplier-конфигураций |
 | `docs/decisions/` | ADR: мотивы и последствия устойчивых решений |
 | `docs/code-tours/` | Маршруты по runtime-коду основных сценариев |
-| `tools/config_scaffold.py` | Генерация own-модели и supplier scaffold; paired catalogs опциональны для mapping inference |
+| `tools/config_scaffold.py` | Тонкая source-tree compatibility wrapper для `catlav_scaffold.cli` |
 | `proposals/` | Материалы и старые предложения, не участвующие в runtime |
 
 ## Конфигурация поставщика
@@ -190,6 +197,12 @@ supplier_config = {
 - `SupplierRegistry`;
 - `DumpingClient`.
 
+Authoring CLI находится вне runtime API:
+
+- `catlav-scaffold own` — начальная own schema из sample;
+- `catlav-scaffold supplier` — supplier package по готовой own schema;
+- `python -m catlav_scaffold` — эквивалентный module entry point.
+
 Экспортируемый API перечислен в [catlav/__init__.py](catlav/__init__.py).
 
 ## Где находится логика
@@ -230,7 +243,7 @@ python -m pip install -e .
 python -m application
 python -m application.smoke_test
 python -m pytest
-python -m mypy catlav application\catalog_config\request_ids.py application\catalog_config\response_kinds.py application\catalog_config\settings.py application\runtime.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports
+python -m mypy catlav catlav_scaffold application\catalog_config\request_ids.py application\catalog_config\response_kinds.py application\catalog_config\settings.py application\runtime.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports --explicit-package-bases
 ```
 
 Реальные запросы выполняются отдельно и могут быть долгими:

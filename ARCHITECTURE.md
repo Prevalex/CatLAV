@@ -5,6 +5,7 @@
 ```text
 CatLAV/
 ├── catlav/                 # устанавливаемая библиотека
+├── catlav_scaffold/        # устанавливаемый authoring CLI
 ├── application/            # временное приложение и его конфигурации
 │   ├── runtime.py          # создаёт facade из declarative settings
 │   ├── samples/
@@ -21,9 +22,18 @@ CatLAV/
 └── pyproject.toml
 ```
 
-Библиотека не импортирует `application` и не знает имён поставщиков. Приложение
-зависит от `catlav`, владеет целевой схемой `OwnKey`, сетевыми настройками,
-mapping-функциями, response vocabulary и четырьмя конфигурациями поставщиков.
+Runtime-библиотека не импортирует `application` и не знает имён поставщиков.
+Приложение зависит от `catlav`, владеет целевой схемой `OwnKey`, сетевыми
+настройками, mapping-функциями, request/response vocabularies и четырьмя
+конфигурациями поставщиков.
+
+`catlav_scaffold` распространяется в том же distribution, но является
+отдельным authoring package, а не частью runtime API `catlav`. Он может
+динамически импортировать только application module, явно переданный автором
+через `--own-module`, чтобы прочитать `OwnKey` и сгенерировать Python imports.
+Обратной зависимости `catlav → catlav_scaffold` или `catlav → application`
+нет. Решение зафиксировано в
+[ADR-0008](docs/decisions/0008-distributed-scaffold-cli.md).
 
 Причины выбора этой границы и отклонённые варианты зафиксированы в
 [ADR-0001](docs/decisions/0001-library-application-boundary.md).
@@ -94,11 +104,18 @@ products = catlav.fetch_and_map(
 5. `DumpingClient` — необязательная диагностическая обёртка над синхронным
    HTTP-клиентом для записи и последующего воспроизведения ответов.
 
+`catlav-scaffold` — отдельная command-line поверхность для authoring. Она не
+является шестым уровнем runtime API и не экспортируется из `catlav.__init__`.
+
 ## Правила зависимости
 
 - `catlav/` может зависеть только от стандартной библиотеки и зависимостей из
   `pyproject.toml`.
 - `catlav/` никогда не импортирует `application/`.
+- `catlav/` не импортирует `catlav_scaffold/`; установка CLI не меняет runtime
+  imports и зависимости библиотеки.
+- `catlav_scaffold/` импортирует application code только по явному dotted
+  module name. Такой module обязан быть importable и import-safe.
 - `application/` может импортировать публичный API `catlav`.
 - `application/catalog_config/` содержит декларации и не импортирует
   `application/runtime.py`; создание facade принадлежит runtime composition.
@@ -137,4 +154,6 @@ products = catlav.fetch_and_map(
 - [x] Отделить `catalog_config` declarations от application runtime composition.
 - [x] Перевести smoke-проверки на новый публичный API.
 - [x] Добавить packaging-конфигурацию и контрактные тесты.
+- [x] Распространять config scaffold как отдельный authoring package и console
+  command без расширения runtime API.
 - [ ] После стабилизации библиотеки вынести `application/` в отдельный проект.

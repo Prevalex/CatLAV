@@ -14,6 +14,9 @@ dependencies = [
     "xmltodict>=0.13,<2",
 ]
 
+[project.scripts]
+catlav-scaffold = "catlav_scaffold.cli:main"
+
 [project.optional-dependencies]
 xlsx = [
     "openpyxl>=3.1,<4",
@@ -26,7 +29,7 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["catlav*"]
+include = ["catlav", "catlav.*", "catlav_scaffold", "catlav_scaffold.*"]
 exclude = ["application*", "tests*", "tools*", "proposals*"]
 
 [tool.pytest.ini_options]

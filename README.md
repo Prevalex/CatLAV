@@ -5,15 +5,25 @@ CatLAV — устанавливаемая Python-библиотека для dat
 Supplier-specific transport, schema и mapping описываются конфигурацией;
 общий engine не содержит ветвлений по именам поставщиков.
 
-В репозитории пока находятся два намеренно разделённых слоя:
+В репозитории находятся намеренно разделённые runtime и authoring слои:
 
 - `catlav/` — библиотека, устанавливаемая через `pip`;
+- `catlav_scaffold/` — устанавливаемая CLI-утилита для создания начальных
+  application-owned конфигураций;
 - `application/` — временное приложение с own-схемой и конфигурациями ASB,
   ERC, MTI и MUK.
 
-`application/` не входит в устанавливаемый пакет.
+`application/` не входит в устанавливаемый пакет. `catlav_scaffold` также не
+входит в runtime API `catlav` и загружает application module только по явно
+переданному `--own-module`.
 
 ## Установка
+
+Из package index:
+
+```powershell
+python -m pip install catlav
+```
 
 Editable install для разработки:
 
@@ -32,6 +42,18 @@ Dev dependencies:
 ```powershell
 python -m pip install -e ".[dev]"
 ```
+
+Установка также добавляет команду для подготовки конфигураций:
+
+```powershell
+catlav-scaffold --help
+```
+
+Эквивалентный запуск через Python — `python -m catlav_scaffold`. Own schema
+обычно создают один раз командой `catlav-scaffold own`, проверяют вручную,
+объявляют application vocabularies и затем создают supplier packages командой
+`catlav-scaffold supplier`. Полный порядок описан в
+[добавлении поставщика](docs/adding-supplier.md).
 
 Безопасная application entry point только перечисляет зарегистрированных
 поставщиков:
@@ -198,9 +220,9 @@ clients и TLS policy, находится в
 ```powershell
 python -m application.smoke_test
 python -m pytest
-python -m ruff check catlav application tests tools examples --select E9,F
-python -m mypy catlav application\catalog_config\request_ids.py application\catalog_config\response_kinds.py application\catalog_config\settings.py application\runtime.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports
-python -m compileall -q catlav application tests tools examples
+python -m ruff check catlav catlav_scaffold application tests tools examples --select E9,F
+python -m mypy catlav catlav_scaffold application\catalog_config\request_ids.py application\catalog_config\response_kinds.py application\catalog_config\settings.py application\runtime.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports --explicit-package-bases
+python -m compileall -q catlav catlav_scaffold application tests tools examples
 git diff --check
 ```
 

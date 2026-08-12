@@ -19,6 +19,22 @@ application/catalog_config/suppliers/<supplier>/
 
 ## Порядок работы
 
+Команда `catlav-scaffold` устанавливается вместе с distribution `catlav`:
+
+```powershell
+python -m pip install catlav
+catlav-scaffold --help
+```
+
+При разработке из checkout используйте `python -m pip install -e .`.
+`python -m catlav_scaffold` является равнозначным entry point.
+
+До генерации создайте importable application package, включая пустые
+`__init__.py` в `catalog_app/`, `catalog_config/` и позднее в `suppliers/`.
+Scaffold создаёт own schema либо один supplier child package, но намеренно не
+принимает решений о полном application layout, runtime composition и
+vocabularies.
+
 ### 1. Создать или обновить own-модель
 
 Own-модель принадлежит приложению и создаётся один раз независимо от числа
@@ -26,7 +42,7 @@ Own-модель принадлежит приложению и создаётс
 преобразованного в own format:
 
 ```powershell
-python tools\config_scaffold.py own --input path\to\own-catalog.json --out catalog_app\catalog_config\schema.py
+catlav-scaffold own --input path\to\own-catalog.json --out catalog_app\catalog_config\schema.py
 ```
 
 Input может быть JSON list товаров либо object с ключом `prod_list`.
@@ -45,6 +61,17 @@ optional semantics и metadata.
 канонический список mapping targets, но не изменяет его. Поэтому module должен
 быть доступен из текущего Python environment, а его импорт не должен создавать
 runtime или выполнять I/O.
+
+`--own-module` — dotted Python import name, а не путь к файлу. Для показанной
+root layout запускайте CLI из корня проекта:
+
+```powershell
+--own-module catalog_app.catalog_config.schema
+```
+
+Если application package находится под `src/`, сначала установите само
+приложение в активный environment, обычно `python -m pip install -e .`. После
+этого тот же dotted name разрешается стандартным Python import mechanism.
 
 ### 2. Объявить application vocabularies
 
@@ -75,7 +102,7 @@ class ResponseKind(StrEnum):
 RESPONSE_KINDS: tuple[ResponseKind, ...] = tuple(ResponseKind)
 ```
 
-`config_scaffold own` создаёт только own schema: состав vocabularies требует
+`catlav-scaffold own` создаёт только own schema: состав vocabularies требует
 прикладного решения и не выводится из sample. Перед supplier generation в них
 должны существовать members, выбранные через `--request-id` и
 `--response-kind`.
@@ -85,14 +112,14 @@ RESPONSE_KINDS: tuple[ResponseKind, ...] = tuple(ResponseKind)
 Для обычной генерации нужны исходный supplier catalog и готовая own schema:
 
 ```powershell
-python tools\config_scaffold.py supplier `
-    --tag supplier `
+catlav-scaffold supplier `
+    --name supplier `
     --input path\to\source-catalog.json `
     --own-module catalog_app.catalog_config.schema `
     --out catalog_app\catalog_config\suppliers
 ```
 
-Supplier tag нормализуется в lowercase. Генератор создаёт `__init__.py`,
+Supplier name нормализуется в lowercase package name. Генератор создаёт `__init__.py`,
 `schema.py`, `mapping.py` и `transport.py`. Существующие файлы не
 перезаписываются без `--force`.
 
@@ -105,7 +132,7 @@ modules `catalog_app.catalog_config.request_ids` и
 Если vocabularies лежат не рядом с own schema, укажите их явно:
 
 ```powershell
-python tools\config_scaffold.py supplier ... `
+catlav-scaffold supplier ... `
     --request-ids-module my_app.contracts.request_ids `
     --response-kinds-module my_app.contracts.response_kinds
 ```
@@ -128,8 +155,8 @@ own-каталог того же supplier snapshot и товары можно с
 уникальным ключом, передайте пару явно:
 
 ```powershell
-python tools\config_scaffold.py supplier `
-    --tag supplier `
+catlav-scaffold supplier `
+    --name supplier `
     --input path\to\source-catalog.json `
     --own-input path\to\own-catalog.json `
     --join SupplierCode=OwnCode `
@@ -163,7 +190,7 @@ JSON numbers `0`/`1` выводятся как integers. Строковые по
 стать boolean, перечисляются явно:
 
 ```powershell
-python tools\config_scaffold.py supplier ... --bool-fields monitor,stock
+catlav-scaffold supplier ... --bool-fields monitor,stock
 ```
 
 `--response-kind` и `--request-id` задают независимые application-owned enum

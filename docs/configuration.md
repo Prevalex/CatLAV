@@ -141,12 +141,12 @@ application vocabulary при регистрации; runtime engine validation 
 
 ### Generated transport и application vocabularies
 
-Supplier mode в `tools/config_scaffold.py` создаёт конфигурацию в строгом
-application стиле. При обычной структуре достаточно передать own module:
+Команда `catlav-scaffold supplier` создаёт конфигурацию в строгом application
+стиле. При обычной структуре достаточно передать own module:
 
 ```powershell
-python tools\config_scaffold.py supplier `
-    --tag supplier `
+catlav-scaffold supplier `
+    --name supplier `
     --input path\to\source.json `
     --own-module catalog_app.catalog_config.schema `
     --out catalog_app\catalog_config\suppliers

@@ -64,6 +64,12 @@ Names may happen to match, but CatLAV never derives one from the other.
 
 CatLAV requires Python 3.11 or newer.
 
+From a package index:
+
+```powershell
+python -m pip install catlav
+```
+
 From a local CatLAV checkout:
 
 ```powershell
@@ -82,8 +88,10 @@ For CatLAV development and tests:
 python -m pip install -e ".[dev]"
 ```
 
-Editable installation installs only the `catlav` package. Your application,
-its `.env` loader, configurations, and dependencies remain application-owned.
+The distribution installs the runtime `catlav` package and the separate
+`catlav_scaffold` authoring package, exposed as `catlav-scaffold`. Your
+application, its `.env` loader, configurations, and dependencies remain
+application-owned and are not packaged with CatLAV.
 
 ## 3. Recommended application layout
 
@@ -126,14 +134,14 @@ The `catalog_config` name is a recommended default, not a library requirement.
 The `suppliers/` package may contain any number of immediate child packages.
 Each child that participates in discovery must export `supplier_config`.
 
-### Optional scaffolding with `config_scaffold.py`
+### Optional scaffolding with `catlav-scaffold`
 
-The repository includes a development helper that can infer an initial own
-model from a JSON catalog containing a root product list or a top-level
-`prod_list` key:
+The installed CatLAV distribution includes an authoring CLI that can infer an
+initial own model from a JSON catalog containing a root product list or a
+top-level `prod_list` key:
 
 ```powershell
-python tools\config_scaffold.py own `
+catlav-scaffold own `
     --input path\to\own-catalog.json `
     --out catalog_app\catalog_config\schema.py
 ```
@@ -156,19 +164,27 @@ module. The module must therefore be importable from the current Python
 environment and importing it must not construct runtime objects or perform I/O.
 
 Before running the `supplier` command, declare `RequestId` and `ResponseKind`
-as described in section 4. Supplier scaffolding imports those application-owned
-enums; it does not create or edit their modules.
+as described in section 4. Supplier scaffolding writes imports of those
+application-owned enums into the generated package; it does not create or edit
+their modules.
 
 Generate one supplier package from a source catalog and the reviewed own
 module:
 
 ```powershell
-python tools\config_scaffold.py supplier `
-    --tag example_supplier `
+catlav-scaffold supplier `
+    --name example_supplier `
     --input path\to\source-catalog.json `
     --own-module catalog_app.catalog_config.schema `
     --out catalog_app\catalog_config\suppliers
 ```
+
+`python -m catlav_scaffold` is an equivalent entry point. `--own-module` is a
+dotted Python import name, not a filesystem path, because the generated
+`mapping.py` must import that same application-owned `OwnKey`. With a regular
+root package layout, run the command from the application project root. With a
+`src/` layout, install the application into the active environment first,
+usually with `python -m pip install -e .`.
 
 This creates `__init__.py`, `schema.py`, `mapping.py`, and `transport.py`.
 The initial transport is an executable file request whose path is supplied at

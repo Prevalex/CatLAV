@@ -3,13 +3,15 @@ from __future__ import annotations
 import ast
 import importlib
 import json
+import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
 
 from catlav import SupplierRegistry, fetch_and_map_response
-from tools.config_scaffold import (
+from catlav_scaffold.cli import (
     _run_supplier,
     MappingGuess,
     build_arg_parser,
@@ -65,6 +67,53 @@ def write_own_module(
     return f"{module_root}.catalog_config.schema"
 
 
+def test_scaffold_is_exposed_as_a_separate_distributed_cli_package() -> None:
+    project_root = Path(__file__).parents[1]
+    pyproject = tomllib.loads(
+        (project_root / "pyproject.toml").read_text(encoding="utf-8")
+    )
+
+    assert pyproject["project"]["scripts"]["catlav-scaffold"] == (
+        "catlav_scaffold.cli:main"
+    )
+    assert "catlav_scaffold" in pyproject["tool"]["setuptools"]["packages"]["find"][
+        "include"
+    ]
+
+    module_result = subprocess.run(
+        [sys.executable, "-m", "catlav_scaffold", "--help"],
+        cwd=project_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    wrapper_result = subprocess.run(
+        [sys.executable, "tools/config_scaffold.py", "--help"],
+        cwd=project_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    runtime_result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import catlav, sys; assert 'catlav_scaffold' not in sys.modules",
+        ],
+        cwd=project_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert module_result.returncode == 0, module_result.stderr
+    assert module_result.stdout.startswith("usage: catlav-scaffold")
+    assert "{own,supplier}" in module_result.stdout
+    assert wrapper_result.returncode == 0, wrapper_result.stderr
+    assert "{own,supplier}" in wrapper_result.stdout
+    assert runtime_result.returncode == 0, runtime_result.stderr
+
+
 def test_cli_has_separate_own_and_supplier_modes_without_legacy_output() -> None:
     parser = build_arg_parser()
 
@@ -80,7 +129,7 @@ def test_cli_has_separate_own_and_supplier_modes_without_legacy_output() -> None
     supplier = parser.parse_args(
         [
             "supplier",
-            "--tag",
+            "--name",
             "demo",
             "--input",
             "source.json",
@@ -93,6 +142,7 @@ def test_cli_has_separate_own_and_supplier_modes_without_legacy_output() -> None
 
     assert own.command == "own"
     assert supplier.command == "supplier"
+    assert supplier.supplier_name == "demo"
     assert supplier.request_id == "catalog"
     assert supplier.response_kind == "catalog"
     assert supplier.own_input is None
@@ -111,6 +161,21 @@ def test_cli_has_separate_own_and_supplier_modes_without_legacy_output() -> None
                 "own.json",
                 "--output",
                 "own.py",
+            ]
+        )
+
+    with pytest.raises(SystemExit):
+        parser.parse_args(
+            [
+                "supplier",
+                "--tag",
+                "demo",
+                "--input",
+                "source.json",
+                "--own-module",
+                "catalog_app.catalog_config.schema",
+                "--out",
+                "catalog_app/catalog_config/suppliers",
             ]
         )
 
@@ -151,7 +216,7 @@ def test_supplier_cli_generates_enum_backed_config_from_inferred_modules(
     args = build_arg_parser().parse_args(
         [
             "supplier",
-            "--tag",
+            "--name",
             "demo",
             "--input",
             str(source_path),
@@ -250,7 +315,7 @@ def test_supplier_cli_uses_paired_catalogs_only_for_explicit_join_inference(
     args = build_arg_parser().parse_args(
         [
             "supplier",
-            "--tag",
+            "--name",
             "demo",
             "--input",
             str(source_path),

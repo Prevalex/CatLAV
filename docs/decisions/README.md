@@ -19,6 +19,7 @@ ADR фиксируют не полный контракт, а причину у�
 5. [ADR-0005: application-owned response kinds](0005-application-owned-response-kinds.md).
 6. [ADR-0006: application catalog configuration boundary](0006-application-catalog-config-boundary.md).
 7. [ADR-0007: application-owned request IDs](0007-application-owned-request-ids.md).
+8. [ADR-0008: distributed scaffold CLI outside runtime API](0008-distributed-scaffold-cli.md).
 
 Новые ADR добавляются отдельным нумерованным файлом. Принятое решение не
 переписывается задним числом: изменение направления оформляется новым ADR со
