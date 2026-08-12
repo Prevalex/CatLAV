@@ -16,6 +16,7 @@ from tools.config_scaffold import (
     infer_fields,
     infer_mapping_guesses,
     load_catalog,
+    load_own_fields,
     pair_products,
     parse_join,
     render_init,
@@ -24,6 +25,7 @@ from tools.config_scaffold import (
     render_schema,
     render_transport,
     resolve_vocabulary_module,
+    validate_pairing_options,
     validate_vocabulary_member,
     write_supplier_package,
 )
@@ -38,6 +40,29 @@ def write_catalog(path: Path, products: list[dict[str, object]]) -> None:
         json.dumps({"origin": "test", "prod_list": products}),
         encoding="utf-8",
     )
+
+
+def write_own_module(
+    root: Path,
+    module_root: str,
+    members: list[tuple[str, str]],
+) -> str:
+    package = root / module_root
+    catalog_config = package / "catalog_config"
+    catalog_config.mkdir(parents=True)
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    (catalog_config / "__init__.py").write_text("", encoding="utf-8")
+    member_lines = "\n".join(
+        f"    {name} = {value!r}"
+        for name, value in members
+    )
+    (catalog_config / "schema.py").write_text(
+        "from enum import StrEnum\n\n\n"
+        "class OwnKey(StrEnum):\n"
+        f"{member_lines}\n",
+        encoding="utf-8",
+    )
+    return f"{module_root}.catalog_config.schema"
 
 
 def test_cli_has_separate_own_and_supplier_modes_without_legacy_output() -> None:
@@ -59,8 +84,6 @@ def test_cli_has_separate_own_and_supplier_modes_without_legacy_output() -> None
             "demo",
             "--input",
             "source.json",
-            "--own-input",
-            "own.json",
             "--own-module",
             "catalog_app.catalog_config.schema",
             "--out",
@@ -72,6 +95,9 @@ def test_cli_has_separate_own_and_supplier_modes_without_legacy_output() -> None
     assert supplier.command == "supplier"
     assert supplier.request_id == "catalog"
     assert supplier.response_kind == "catalog"
+    assert supplier.own_input is None
+    assert supplier.own_product_list_key is None
+    assert supplier.join is None
     assert supplier.request_ids_module is None
     assert supplier.response_kinds_module is None
     assert not hasattr(own, "output")
@@ -111,12 +137,116 @@ def test_vocabulary_modules_are_inferred_next_to_own_schema() -> None:
 
 def test_supplier_cli_generates_enum_backed_config_from_inferred_modules(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     source_path = tmp_path / "source.json"
-    own_path = tmp_path / "own.json"
-    out_dir = tmp_path / "catalog_app" / "catalog_config" / "suppliers"
+    module_root = "generated_scaffold_app"
+    own_module = write_own_module(
+        tmp_path,
+        module_root,
+        [("OwnCode", "OwnCode"), ("OwnName", "OwnName")],
+    )
+    out_dir = tmp_path / module_root / "catalog_config" / "suppliers"
     write_catalog(source_path, [{"code": "001"}])
-    write_catalog(own_path, [{"OwnCode": "001"}])
+    args = build_arg_parser().parse_args(
+        [
+            "supplier",
+            "--tag",
+            "demo",
+            "--input",
+            str(source_path),
+            "--own-module",
+            own_module,
+            "--out",
+            str(out_dir),
+        ]
+    )
+
+    monkeypatch.syspath_prepend(str(tmp_path))
+    importlib.invalidate_caches()
+    try:
+        _run_supplier(args)
+    finally:
+        for name in tuple(sys.modules):
+            if name == module_root or name.startswith(f"{module_root}."):
+                sys.modules.pop(name, None)
+
+    transport = (out_dir / "demo" / "transport.py").read_text(encoding="utf-8")
+    init = (out_dir / "demo" / "__init__.py").read_text(encoding="utf-8")
+    mapping = (out_dir / "demo" / "mapping.py").read_text(encoding="utf-8")
+    assert f"from {module_root}.catalog_config.request_ids import RequestId" in transport
+    assert (
+        f"from {module_root}.catalog_config.response_kinds import ResponseKind"
+        in transport
+    )
+    assert "RequestId.catalog" in transport
+    assert "ResponseKind.catalog" in transport
+    assert (
+        f"from {module_root}.catalog_config.response_kinds import ResponseKind"
+        in init
+    )
+    assert "ResponseKind.catalog" in init
+    assert "OwnKey.OwnCode" in mapping
+    assert "OwnKey.OwnName" in mapping
+    assert mapping.count("TODO: mapping requires implementation.") == 2
+
+
+def test_load_own_fields_uses_own_key_members_as_the_mapping_contract(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module_root = "generated_own_contract_app"
+    own_module = write_own_module(
+        tmp_path,
+        module_root,
+        [("PartNum", "PartNum"), ("display_name", "Part Name")],
+    )
+    monkeypatch.syspath_prepend(str(tmp_path))
+    importlib.invalidate_caches()
+    try:
+        fields = load_own_fields(own_module)
+    finally:
+        for name in tuple(sys.modules):
+            if name == module_root or name.startswith(f"{module_root}."):
+                sys.modules.pop(name, None)
+
+    assert [(field.enum_name, field.source_key) for field in fields] == [
+        ("PartNum", "PartNum"),
+        ("display_name", "Part Name"),
+    ]
+
+
+def test_supplier_cli_uses_paired_catalogs_only_for_explicit_join_inference(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module_root = "generated_paired_scaffold_app"
+    own_module = write_own_module(
+        tmp_path,
+        module_root,
+        [
+            ("OwnCode", "OwnCode"),
+            ("OwnName", "OwnName"),
+            ("Calculated", "Calculated"),
+        ],
+    )
+    source_path = tmp_path / "source.json"
+    own_path = tmp_path / "own.json"
+    out_dir = tmp_path / module_root / "catalog_config" / "suppliers"
+    write_catalog(
+        source_path,
+        [
+            {"code": "A", "name": "Alpha"},
+            {"code": "B", "name": "Beta"},
+        ],
+    )
+    write_catalog(
+        own_path,
+        [
+            {"OwnCode": "B", "OwnName": "Beta", "Calculated": "B/Beta"},
+            {"OwnCode": "A", "OwnName": "Alpha", "Calculated": "A/Alpha"},
+        ],
+    )
     args = build_arg_parser().parse_args(
         [
             "supplier",
@@ -126,23 +256,55 @@ def test_supplier_cli_generates_enum_backed_config_from_inferred_modules(
             str(source_path),
             "--own-input",
             str(own_path),
+            "--join",
+            "code=OwnCode",
             "--own-module",
-            "catalog_app.catalog_config.schema",
+            own_module,
             "--out",
             str(out_dir),
         ]
     )
 
-    _run_supplier(args)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    importlib.invalidate_caches()
+    try:
+        _run_supplier(args)
+    finally:
+        for name in tuple(sys.modules):
+            if name == module_root or name.startswith(f"{module_root}."):
+                sys.modules.pop(name, None)
 
-    transport = (out_dir / "demo" / "transport.py").read_text(encoding="utf-8")
-    init = (out_dir / "demo" / "__init__.py").read_text(encoding="utf-8")
-    assert f"from {REQUEST_IDS_MODULE} import RequestId" in transport
-    assert f"from {RESPONSE_KINDS_MODULE} import ResponseKind" in transport
-    assert "RequestId.catalog" in transport
-    assert "ResponseKind.catalog" in transport
-    assert f"from {RESPONSE_KINDS_MODULE} import ResponseKind" in init
-    assert "ResponseKind.catalog" in init
+    mapping = (out_dir / "demo" / "mapping.py").read_text(encoding="utf-8")
+    assert "record[SupplierKey.code]" in mapping
+    assert "record[SupplierKey.name]" in mapping
+    assert "_mapping_required('Calculated')" in mapping
+
+
+@pytest.mark.parametrize(
+    ("own_input", "own_product_list_key", "join", "message"),
+    [
+        (Path("own.json"), None, None, "--own-input is only used with --join"),
+        (None, None, "code=PartNum", "--join requires --own-input"),
+        (
+            None,
+            "items",
+            None,
+            "--own-product-list-key requires --join and --own-input",
+        ),
+    ],
+)
+def test_paired_mapping_options_must_be_used_as_one_mode(
+    own_input: Path | None,
+    own_product_list_key: str | None,
+    join: str | None,
+    message: str,
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        validate_pairing_options(
+            own_input=own_input,
+            own_product_list_key=own_product_list_key,
+            join=join,
+        )
 
 
 @pytest.mark.parametrize("value", ["daily-price", "DailyPrice", "class", ""])

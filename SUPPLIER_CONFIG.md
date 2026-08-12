@@ -150,31 +150,31 @@ that identifiers and leading zeroes are not destroyed. Use repeatable
 `--field-type FIELD=TYPE` options for deliberate overrides.
 
 If a reviewed own schema already exists, do not run the `own` command against
-it. Supplier scaffolding only reads the dotted `--own-module` name into its
-generated import and never modifies that module. Its `OwnKey` names must
-already match the fields present in `--own-input`; the remaining own metadata
-may still be refined later.
+it. Supplier scaffolding imports `OwnKey` from the dotted `--own-module` and
+uses its members as the canonical mapping targets. It never modifies that
+module. The module must therefore be importable from the current Python
+environment and importing it must not construct runtime objects or perform I/O.
 
 Before running the `supplier` command, declare `RequestId` and `ResponseKind`
 as described in section 4. Supplier scaffolding imports those application-owned
 enums; it does not create or edit their modules.
 
-Generate one supplier package from a source catalog and a paired own-format
-catalog:
+Generate one supplier package from a source catalog and the reviewed own
+module:
 
 ```powershell
 python tools\config_scaffold.py supplier `
     --tag example_supplier `
     --input path\to\source-catalog.json `
-    --own-input path\to\own-catalog.json `
     --own-module catalog_app.catalog_config.schema `
     --out catalog_app\catalog_config\suppliers
 ```
 
 This creates `__init__.py`, `schema.py`, `mapping.py`, and `transport.py`.
 The initial transport is an executable file request whose path is supplied at
-runtime. It provides a local vertical test before production HTTP details are
-added.
+runtime. It provides a local loading/parsing test before production HTTP
+details are added. Each `OwnKey` member receives an explicit mapping TODO that
+raises `NotImplementedError` until implemented.
 
 By default the tool infers
 `catalog_app.catalog_config.request_ids` and
@@ -191,13 +191,24 @@ modules:
 `--request-id` and `--response-kind` select independent enum member names.
 Their values must be canonical lowercase Python identifiers.
 
-Without a join, every mapping is an explicit implementation TODO. To let the
-tool compare reordered or filtered catalogs, provide unique source and own
-fields:
+Without a join, no transformed own catalog is needed. The generated
+`mapping.py` shows `OwnKey` and `SupplierKey` together so the rules can be
+implemented directly after generation.
+
+#### Optional paired mapping inference
+
+`--own-input`, `--own-product-list-key`, and `--join` are used only for
+optional direct mapping inference. If a transformed own catalog for the same
+supplier snapshot already exists, provide unique source and own join fields:
 
 ```powershell
---join SupplierCode=OwnCode
+--join SupplierCode=OwnCode `
+--own-input path\to\own-catalog.json
 ```
+
+`--join` requires `--own-input`, and `--own-input` without `--join` is rejected.
+If the paired own product list is not stored under `prod_list`, add for example
+`--own-product-list-key products`. That option has no role in normal generation.
 
 Only a single exact source-field match across every joined pair is emitted as
 an inferred mapping. It is still marked:
@@ -210,11 +221,11 @@ All other fields are marked `TODO: mapping requires implementation.` and
 raise `NotImplementedError` until completed. The generator deliberately does
 not attempt to replace supplier-specific business analysis.
 
-If no stable unique join exists, omit `--join` and implement the mappings
-manually. Top-level values next to `prod_list` are retained as catalog header
-metadata during loading, but they are not used to generate product mappings:
-the current mapping contract receives one product record, not the catalog
-header.
+If no stable unique join exists, omit all three paired options and implement
+the mappings manually. Top-level values next to the product list are retained
+as catalog header metadata during loading, but they are not used to generate
+product mappings: the current mapping contract receives one product record,
+not the catalog header.
 
 ## 4. Declare the application's request and response vocabularies
 
