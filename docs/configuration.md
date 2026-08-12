@@ -148,7 +148,6 @@ application стиле. При обычной структуре достато�
 python tools\config_scaffold.py supplier `
     --tag supplier `
     --input path\to\source.json `
-    --own-input path\to\own.json `
     --own-module catalog_app.catalog_config.schema `
     --out catalog_app\catalog_config\suppliers
 ```
@@ -181,6 +180,31 @@ REQUESTS: dict[RequestId, RequestRule] = {
 значения трактуются как имена enum members и должны быть canonical lowercase
 Python identifiers. Соответствующие members необходимо объявить до генерации
 supplier package; scaffold не изменяет vocabulary modules автоматически.
+
+`--own-module` импортируется во время generation. Его `OwnKey` является
+каноническим списком target fields: без дополнительных catalog files scaffold
+создаёт для каждого member явный `TODO` mapping, который поднимает
+`NotImplementedError` до ручной реализации. Сам own module не изменяется и
+должен быть import-safe.
+
+Paired catalogs используются только в необязательном режиме прямого mapping
+inference:
+
+```powershell
+--join SupplierCode=OwnCode `
+--own-input path\to\mapped-own.json `
+--own-product-list-key prod_list
+```
+
+`--join` требует `--own-input`, а `--own-input` без `--join` является ошибкой.
+`--own-product-list-key` задаёт расположение products только внутри paired
+own-input и по умолчанию равен `prod_list`. Без `--join` source и target поля
+показываются в готовых `schema.py`/`mapping.py`, а mapping заполняется вручную.
+
+В paired mode tool связывает строки по явному join, после чего предлагает
+direct mapping только для единственного supplier field, чьи Python values и
+типы точно совпадают с own field во всех парах. Вычисляемые, нормализуемые и
+неоднозначные правила остаются `TODO`.
 
 Для нестандартной layout пути задаются явно:
 

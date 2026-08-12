@@ -41,8 +41,10 @@ optional semantics и metadata.
 и другие identifiers в числа без явного `--field-type FIELD=TYPE`.
 
 Если рабочий `catalog_config/schema.py` уже существует, command `own` повторно
-не запускается. Supplier generation не изменяет этот module; ему нужны только
-его dotted import name и совпадающий own-format sample.
+не запускается. Supplier generation импортирует `OwnKey` из этого module как
+канонический список mapping targets, но не изменяет его. Поэтому module должен
+быть доступен из текущего Python environment, а его импорт не должен создавать
+runtime или выполнять I/O.
 
 ### 2. Объявить application vocabularies
 
@@ -80,14 +82,12 @@ RESPONSE_KINDS: tuple[ResponseKind, ...] = tuple(ResponseKind)
 
 ### 3. Создать supplier package
 
-Для генерации supplier package нужны исходный supplier catalog и его
-преобразованная own-версия:
+Для обычной генерации нужны исходный supplier catalog и готовая own schema:
 
 ```powershell
 python tools\config_scaffold.py supplier `
     --tag supplier `
     --input path\to\source-catalog.json `
-    --own-input path\to\own-catalog.json `
     --own-module catalog_app.catalog_config.schema `
     --out catalog_app\catalog_config\suppliers
 ```
@@ -111,16 +111,21 @@ python tools\config_scaffold.py supplier ... `
 ```
 
 Generated transport содержит исполняемый file request с runtime placeholder
-`{supplier_catalog_file}`. Это позволяет сначала проверить полный pipeline на
-том же сохранённом каталоге, а затем осознанно заменить transport на HTTP или
-другой file source.
+`{supplier_catalog_file}`. Это позволяет проверить loading и parsing на том же
+сохранённом каталоге, а после завершения mapping — полный pipeline. Затем
+transport осознанно заменяется на HTTP или другой file source.
 
-Без `--join` все own mappings получают комментарий
+Без `--join` transformed own catalog не нужен. Для каждого member фактического
+`OwnKey` generated mapping получает комментарий
 `TODO: mapping requires implementation.` и функцию, явно поднимающую
 `NotImplementedError` при преждевременном использовании.
 
-Если товары в source и own catalog можно связать устойчивым уникальным ключом,
-передайте его явно:
+#### Необязательный paired mapping inference
+
+`--own-input`, `--own-product-list-key` и `--join` относятся только к
+необязательному поиску прямых mappings. Если уже существует transformed
+own-каталог того же supplier snapshot и товары можно связать устойчивым
+уникальным ключом, передайте пару явно:
 
 ```powershell
 python tools\config_scaffold.py supplier `
@@ -132,6 +137,11 @@ python tools\config_scaffold.py supplier `
     --out catalog_app\catalog_config\suppliers
 ```
 
+`--join` требует `--own-input`; `--own-input` без `--join` отклоняется. Если
+список own products находится не в стандартном `prod_list`, дополнительно
+укажите, например, `--own-product-list-key products`. Эта опция не относится к
+обычному режиму без paired catalog.
+
 Порядок строк может различаться, а source catalog может содержать товары,
 отфильтрованные из own catalog. Но каждый own product должен найти ровно один
 source product; значения join fields должны быть непустыми и уникальными.
@@ -140,12 +150,14 @@ source product; значения join fields должны быть непуст�
 точно такие же Python values во всех связанных парах. Даже такая строка
 помечается `TODO: inferred mapping; verify against the business rules.`.
 Неоднозначные, вычисляемые и нормализуемые mappings остаются незаполненными.
-Если устойчивого уникального join нет, не подбирайте его искусственно:
-запустите генератор без `--join` и заполните mappings вручную.
+Если устойчивого уникального join нет, не создавайте own-input специально и не
+подбирайте join искусственно: запустите обычный режим и заполните mappings
+вручную по готовым `OwnKey`/`SupplierKey` заготовкам.
 
-Поля верхнего уровня рядом с `prod_list` читаются как header metadata, но не
-участвуют в генерации product descriptor или mapping. Текущий mapping contract
-получает один product record, а не заголовок каталога.
+Поля верхнего уровня source или paired own catalog рядом с product list
+читаются как header metadata, но не участвуют в генерации descriptor или
+mapping. Текущий mapping contract получает один product record, а не заголовок
+каталога.
 
 JSON numbers `0`/`1` выводятся как integers. Строковые поля, которые должны
 стать boolean, перечисляются явно:
@@ -157,9 +169,9 @@ python tools\config_scaffold.py supplier ... --bool-fields monitor,stock
 `--response-kind` и `--request-id` задают независимые application-owned enum
 members generated request. По умолчанию для обоих используется `catalog`.
 Значения должны быть canonical lowercase Python identifiers, например
-`daily_price`, но не `daily-price`. Scaffold не импортирует application во
-время генерации, поэтому наличие members в соответствующих enums проверяется
-при импорте generated config и application contract tests.
+`daily_price`, но не `daily-price`. Scaffold импортирует только `--own-module`
+для чтения `OwnKey`; наличие request/response members проверяется при импорте
+generated config и application contract tests.
 Generated config не предполагает наличие `groups`: category request и parser
 добавляются только при наличии соответствующего источника и контракта.
 

@@ -85,6 +85,10 @@ request rule только по ключу и не требует общего н
 При стандартной layout путь выводится из соседнего own module автоматически;
 для нестандартной структуры передаётся `--request-ids-module`.
 
+Сам `--own-module` импортируется scaffold-ом для чтения `OwnKey`. Поэтому
+application config modules должны сохранять общий инвариант import safety: не
+создавать facade, не загружать credentials и не выполнять supplier I/O.
+
 ## Application response kinds
 
 Приложение один раз объявляет свой semantic vocabulary:

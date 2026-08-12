@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import keyword
 import re
+import sys
 from collections import OrderedDict
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -194,6 +197,74 @@ def validate_vocabulary_member(value: str, label: str) -> str:
             f"{label} {value!r} must be a valid lowercase Python identifier"
         )
     return normalized
+
+
+def load_own_fields(own_module: str) -> list[FieldInfo]:
+    """Import an application own module and return its canonical OwnKey fields."""
+    own_module = validate_module_name(own_module)
+    working_directory = str(Path.cwd())
+    added_working_directory = working_directory not in sys.path
+    if added_working_directory:
+        sys.path.insert(0, working_directory)
+    try:
+        try:
+            module = importlib.import_module(own_module)
+        except ImportError as exc:
+            raise ValueError(
+                f"Cannot import own module {own_module!r}: {exc}"
+            ) from exc
+    finally:
+        if added_working_directory:
+            sys.path.remove(working_directory)
+
+    own_key = getattr(module, "OwnKey", None)
+    if (
+        not isinstance(own_key, type)
+        or not issubclass(own_key, str)
+        or not issubclass(own_key, Enum)
+    ):
+        raise ValueError(
+            f"Own module {own_module!r} must export a StrEnum-compatible OwnKey"
+        )
+
+    members = list(own_key)
+    if not members:
+        raise ValueError(f"OwnKey from {own_module!r} must declare at least one field")
+    if len(own_key.__members__) != len(members):
+        raise ValueError(f"OwnKey from {own_module!r} must not contain aliases")
+
+    fields: list[FieldInfo] = []
+    for member in members:
+        value = member.value
+        if not isinstance(value, str) or not value:
+            raise ValueError(
+                f"OwnKey.{member.name} from {own_module!r} must have a non-empty "
+                "string value"
+            )
+        fields.append(
+            FieldInfo(
+                source_key=value,
+                enum_name=member.name,
+                type_ref="Any",
+                optional=False,
+            )
+        )
+    return fields
+
+
+def validate_pairing_options(
+    *,
+    own_input: Path | None,
+    own_product_list_key: str | None,
+    join: str | None,
+) -> None:
+    """Require paired-catalog options to be used together with ``--join``."""
+    if join is not None and own_input is None:
+        raise ValueError("--join requires --own-input")
+    if join is None and own_input is not None:
+        raise ValueError("--own-input is only used with --join")
+    if own_product_list_key is not None and own_input is None:
+        raise ValueError("--own-product-list-key requires --join and --own-input")
 
 
 def is_bool_literal(value: str) -> bool:
@@ -798,27 +869,32 @@ def build_arg_parser() -> argparse.ArgumentParser:
     supplier_parser.add_argument("--tag", required=True, help="Supplier package name.")
     supplier_parser.add_argument(
         "--own-input",
-        required=True,
         type=Path,
-        help="Paired JSON catalog in the application own format.",
+        help=(
+            "Paired JSON catalog in the application own format. Optional and "
+            "used only with --join to infer direct mappings."
+        ),
     )
     supplier_parser.add_argument(
         "--own-product-list-key",
-        default=DEFAULT_PRODUCT_LIST_KEY,
-        help=f"Own-catalog product key. Default: {DEFAULT_PRODUCT_LIST_KEY}.",
+        help=(
+            "Product-list key inside --own-input. Used only with --join; "
+            f"default in that mode: {DEFAULT_PRODUCT_LIST_KEY}."
+        ),
     )
     supplier_parser.add_argument(
         "--join",
         help=(
-            "Optional row join in SOURCE_FIELD=OWN_FIELD form. Without it, "
-            "all generated mappings are explicit TODOs."
+            "Optional paired mapping inference in SOURCE_FIELD=OWN_FIELD form. "
+            "Requires --own-input; without it, mappings are OwnKey-based TODOs."
         ),
     )
     supplier_parser.add_argument(
         "--own-module",
         required=True,
         help=(
-            "Dotted Python module that exports OwnKey; for example "
+            "Importable dotted Python module exporting OwnKey; its members "
+            "define generated mapping targets. For example "
             "catalog_app.catalog_config.schema."
         ),
     )
@@ -875,6 +951,11 @@ def _run_own(args: argparse.Namespace) -> None:
 
 
 def _run_supplier(args: argparse.Namespace) -> None:
+    validate_pairing_options(
+        own_input=args.own_input,
+        own_product_list_key=args.own_product_list_key,
+        join=args.join,
+    )
     request_ids_module = resolve_vocabulary_module(
         args.own_module,
         args.request_ids_module,
@@ -886,15 +967,19 @@ def _run_supplier(args: argparse.Namespace) -> None:
         "response_kinds",
     )
     source_sample = load_catalog(args.input, args.product_list_key)
-    own_sample = load_catalog(args.own_input, args.own_product_list_key)
     source_fields = infer_fields(
         source_sample.products,
         parse_bool_fields(args.bool_fields),
         parse_type_overrides(args.field_type),
     )
-    own_fields = infer_fields(own_sample.products)
+    own_fields = load_own_fields(args.own_module)
 
     if args.join:
+        assert args.own_input is not None
+        own_sample = load_catalog(
+            args.own_input,
+            args.own_product_list_key or DEFAULT_PRODUCT_LIST_KEY,
+        )
         pairs = pair_products(
             source_sample.products,
             own_sample.products,

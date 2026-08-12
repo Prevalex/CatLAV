@@ -122,7 +122,7 @@ pipeline запускается без сети с `source="file"`. Это ос�
 | `SUPPLIER_CONFIG.md` | Самостоятельное англоязычное руководство для авторов own- и supplier-конфигураций |
 | `docs/decisions/` | ADR: мотивы и последствия устойчивых решений |
 | `docs/code-tours/` | Маршруты по runtime-коду основных сценариев |
-| `tools/config_scaffold.py` | Генерация own-модели и supplier scaffold из парных JSON-каталогов |
+| `tools/config_scaffold.py` | Генерация own-модели и supplier scaffold; paired catalogs опциональны для mapping inference |
 | `proposals/` | Материалы и старые предложения, не участвующие в runtime |
 
 ## Конфигурация поставщика
