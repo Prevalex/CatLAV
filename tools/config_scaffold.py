@@ -163,6 +163,39 @@ def validate_module_name(value: str) -> str:
     return value
 
 
+def resolve_vocabulary_module(
+    own_module: str,
+    explicit_module: str | None,
+    module_name: str,
+) -> str:
+    """Return an explicit vocabulary module or infer its own-package sibling."""
+    own_module = validate_module_name(own_module)
+    if explicit_module is not None:
+        return validate_module_name(explicit_module)
+
+    package_name, separator, _ = own_module.rpartition(".")
+    if not separator:
+        raise ValueError(
+            f"Cannot infer {module_name!r} next to top-level own module "
+            f"{own_module!r}; pass its module explicitly."
+        )
+    return f"{package_name}.{module_name}"
+
+
+def validate_vocabulary_member(value: str, label: str) -> str:
+    """Validate a canonical lowercase name emitted as a StrEnum member access."""
+    normalized = value.strip().lower()
+    if value != normalized or not normalized:
+        raise ValueError(
+            f"{label} {value!r} must use non-empty canonical lowercase"
+        )
+    if not normalized.isidentifier() or keyword.iskeyword(normalized):
+        raise ValueError(
+            f"{label} {value!r} must be a valid lowercase Python identifier"
+        )
+    return normalized
+
+
 def is_bool_literal(value: str) -> bool:
     return value.upper() in BOOL_TRUE_VALUES | BOOL_FALSE_VALUES
 
@@ -545,17 +578,16 @@ def render_mapping(
 def render_transport(
     tag: str,
     *,
+    request_ids_module: str,
+    response_kinds_module: str,
     response_kind: str = "catalog",
-    request_id: str = "catalog_file",
+    request_id: str = "catalog",
 ) -> str:
     tag = normalize_tag(tag)
-    normalized_kind = response_kind.strip().lower()
-    if response_kind != normalized_kind or not normalized_kind:
-        raise ValueError(
-            f"Response kind {response_kind!r} must use non-empty canonical lowercase"
-        )
-    if not request_id.strip():
-        raise ValueError("Request ID must not be empty")
+    request_ids_module = validate_module_name(request_ids_module)
+    response_kinds_module = validate_module_name(response_kinds_module)
+    response_kind = validate_vocabulary_member(response_kind, "Response kind")
+    request_id = validate_vocabulary_member(request_id, "Request ID")
     file_variable = f"{tag}_catalog_file"
     return "\n".join(
         [
@@ -563,13 +595,16 @@ def render_transport(
             "",
             "from typing import TYPE_CHECKING",
             "",
+            f"from {request_ids_module} import RequestId",
+            f"from {response_kinds_module} import ResponseKind",
+            "",
             "if TYPE_CHECKING:",
             "    from catlav import RequestRule",
             "",
             "",
-            "REQUESTS: dict[str, RequestRule] = {",
-            f"    {request_id!r}: {{",
-            f"        \"response_kind\": {response_kind!r},",
+            "REQUESTS: dict[RequestId, RequestRule] = {",
+            f"    RequestId.{request_id}: {{",
+            f"        \"response_kind\": ResponseKind.{response_kind},",
             '        "source": "file",',
             f'        "path": "{{{file_variable}}}",',
             '        "response_format": "json",',
@@ -590,17 +625,17 @@ def product_jsonpath(sample: CatalogSample) -> str:
 def render_init(
     tag: str,
     *,
+    response_kinds_module: str,
     response_kind: str = "catalog",
     parser_path: str = f'$["{DEFAULT_PRODUCT_LIST_KEY}"][*]',
 ) -> str:
     normalize_tag(tag)
-    normalized_kind = response_kind.strip().lower()
-    if response_kind != normalized_kind or not normalized_kind:
-        raise ValueError(
-            f"Response kind {response_kind!r} must use non-empty canonical lowercase"
-        )
+    response_kinds_module = validate_module_name(response_kinds_module)
+    response_kind = validate_vocabulary_member(response_kind, "Response kind")
     lines = [
         "from __future__ import annotations",
+        "",
+        f"from {response_kinds_module} import ResponseKind",
         "",
         "from .mapping import supplier_to_own",
         "from .schema import (",
@@ -615,13 +650,13 @@ def render_init(
         "supplier_config = {",
         '    "name": SUPPLIER_NAME,',
         '    "parsers": {',
-        f"        {response_kind!r}: {{",
+        f"        ResponseKind.{response_kind}: {{",
         '            "kind": "items",',
         f'            "path": {parser_path!r},',
         "        },",
         "    },",
         '    "mappings": {',
-        f"        {response_kind!r}: {{",
+        f"        ResponseKind.{response_kind}: {{",
         '            "source_descriptor": supplier_descriptor,',
         '            "mapping": supplier_to_own,',
         "        },",
@@ -788,14 +823,28 @@ def build_arg_parser() -> argparse.ArgumentParser:
         ),
     )
     supplier_parser.add_argument(
+        "--request-ids-module",
+        help=(
+            "Dotted module exporting RequestId. By default, infer request_ids "
+            "next to --own-module."
+        ),
+    )
+    supplier_parser.add_argument(
+        "--response-kinds-module",
+        help=(
+            "Dotted module exporting ResponseKind. By default, infer "
+            "response_kinds next to --own-module."
+        ),
+    )
+    supplier_parser.add_argument(
         "--response-kind",
         default="catalog",
-        help="Application-owned response kind for the generated request.",
+        help="ResponseKind member for the generated request. Default: catalog.",
     )
     supplier_parser.add_argument(
         "--request-id",
-        default="catalog_file",
-        help="Application-owned request ID for the generated file request.",
+        default="catalog",
+        help="RequestId member for the generated file request. Default: catalog.",
     )
     supplier_parser.add_argument(
         "--out",
@@ -826,6 +875,16 @@ def _run_own(args: argparse.Namespace) -> None:
 
 
 def _run_supplier(args: argparse.Namespace) -> None:
+    request_ids_module = resolve_vocabulary_module(
+        args.own_module,
+        args.request_ids_module,
+        "request_ids",
+    )
+    response_kinds_module = resolve_vocabulary_module(
+        args.own_module,
+        args.response_kinds_module,
+        "response_kinds",
+    )
     source_sample = load_catalog(args.input, args.product_list_key)
     own_sample = load_catalog(args.own_input, args.own_product_list_key)
     source_fields = infer_fields(
@@ -858,11 +917,14 @@ def _run_supplier(args: argparse.Namespace) -> None:
         ),
         transport_code=render_transport(
             args.tag,
+            request_ids_module=request_ids_module,
+            response_kinds_module=response_kinds_module,
             response_kind=args.response_kind,
             request_id=args.request_id,
         ),
         init_code=render_init(
             args.tag,
+            response_kinds_module=response_kinds_module,
             response_kind=args.response_kind,
             parser_path=product_jsonpath(source_sample),
         ),

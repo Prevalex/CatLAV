@@ -81,6 +81,10 @@ Supplier transport config использует members enum как ключи `R
 request rule только по ключу и не требует общего набора от других приложений.
 Наличие ID в enum также не означает, что его поддерживает каждый supplier.
 
+`config_scaffold supplier` использует этот module при генерации transport.
+При стандартной layout путь выводится из соседнего own module автоматически;
+для нестандартной структуры передаётся `--request-ids-module`.
+
 ## Application response kinds
 
 Приложение один раз объявляет свой semantic vocabulary:
@@ -119,6 +123,9 @@ Enum принадлежит application и не экспортируется б�
 Undeclared, пустой или неканонический kind приводит к `SupplierConfigError`
 при startup, до сетевого запроса. Зарегистрированные config mappings после
 этого считаются неизменяемыми.
+
+`config_scaffold supplier` аналогично импортирует `ResponseKind` из module
+рядом с own schema либо из явно переданного `--response-kinds-module`.
 
 Регистрация синхронно происходит в `CatLAV(catlav_settings)`. Конструктор создаёт
 in-memory `SupplierRegistry` и обрабатывает только явно перечисленные sources.

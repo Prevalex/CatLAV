@@ -139,6 +139,60 @@ REQUESTS: dict[RequestId, RequestRule] = {
 application vocabulary при регистрации; runtime engine validation остаётся
 защитой для config mappings, переданных напрямую.
 
+### Generated transport и application vocabularies
+
+Supplier mode в `tools/config_scaffold.py` создаёт конфигурацию в строгом
+application стиле. При обычной структуре достаточно передать own module:
+
+```powershell
+python tools\config_scaffold.py supplier `
+    --tag supplier `
+    --input path\to\source.json `
+    --own-input path\to\own.json `
+    --own-module catalog_app.catalog_config.schema `
+    --out catalog_app\catalog_config\suppliers
+```
+
+Из `catalog_app.catalog_config.schema` автоматически выводятся соседние
+modules:
+
+```text
+catalog_app.catalog_config.request_ids     → RequestId
+catalog_app.catalog_config.response_kinds  → ResponseKind
+```
+
+Generated transport использует enum members, а не повторяет строки:
+
+```python
+from catalog_app.catalog_config.request_ids import RequestId
+from catalog_app.catalog_config.response_kinds import ResponseKind
+
+
+REQUESTS: dict[RequestId, RequestRule] = {
+    RequestId.catalog: {
+        "response_kind": ResponseKind.catalog,
+        "source": "file",
+        ...
+    },
+}
+```
+
+По умолчанию `--request-id` и `--response-kind` равны `catalog`. Указанные
+значения трактуются как имена enum members и должны быть canonical lowercase
+Python identifiers. Соответствующие members необходимо объявить до генерации
+supplier package; scaffold не изменяет vocabulary modules автоматически.
+
+Для нестандартной layout пути задаются явно:
+
+```powershell
+--request-ids-module my_app.contracts.request_ids `
+--response-kinds-module my_app.contracts.response_kinds
+```
+
+Это требование относится к рекомендуемому application scaffold. Low-level
+library contract остаётся совместимым с обычными строковыми ключами, поэтому
+динамические или сторонние configs не обязаны импортировать эти enums.
+
 ### Поля request rule
 
 | Поле | Когда требуется | Назначение |

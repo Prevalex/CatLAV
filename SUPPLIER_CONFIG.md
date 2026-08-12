@@ -155,6 +155,10 @@ generated import and never modifies that module. Its `OwnKey` names must
 already match the fields present in `--own-input`; the remaining own metadata
 may still be refined later.
 
+Before running the `supplier` command, declare `RequestId` and `ResponseKind`
+as described in section 4. Supplier scaffolding imports those application-owned
+enums; it does not create or edit their modules.
+
 Generate one supplier package from a source catalog and a paired own-format
 catalog:
 
@@ -171,6 +175,21 @@ This creates `__init__.py`, `schema.py`, `mapping.py`, and `transport.py`.
 The initial transport is an executable file request whose path is supplied at
 runtime. It provides a local vertical test before production HTTP details are
 added.
+
+By default the tool infers
+`catalog_app.catalog_config.request_ids` and
+`catalog_app.catalog_config.response_kinds` next to the supplied own module.
+The generated request uses `RequestId.catalog` and `ResponseKind.catalog`.
+Both members must already exist. For a nonstandard layout, pass explicit
+modules:
+
+```powershell
+--request-ids-module my_app.contracts.request_ids `
+--response-kinds-module my_app.contracts.response_kinds
+```
+
+`--request-id` and `--response-kind` select independent enum member names.
+Their values must be canonical lowercase Python identifiers.
 
 Without a join, every mapping is an explicit implementation TODO. To let the
 tool compare reordered or filtered catalogs, provide unique source and own
@@ -197,7 +216,7 @@ metadata during loading, but they are not used to generate product mappings:
 the current mapping contract receives one product record, not the catalog
 header.
 
-## 4. Declare the application's response vocabulary
+## 4. Declare the application's request and response vocabularies
 
 Create `catalog_app/catalog_config/response_kinds.py`:
 
@@ -225,7 +244,7 @@ Rules:
 
 `catalog`, `groups`, and `availability` are examples, not library keywords.
 
-The application can also make its repeated request IDs explicit. Create
+Supplier scaffolding also requires an explicit request vocabulary. Create
 `catalog_app/catalog_config/request_ids.py`:
 
 ```python
@@ -233,6 +252,7 @@ from enum import StrEnum
 
 
 class RequestId(StrEnum):
+    catalog = "catalog"
     daily_price = "daily_price"
     category_tree = "category_tree"
 
@@ -242,7 +262,9 @@ REQUEST_IDS: tuple[RequestId, ...] = tuple(RequestId)
 
 CatLAV does not require or store this vocabulary. It is an application-owned
 discipline: supplier configs use enum members and application contract tests
-verify that every configured request key belongs to `REQUEST_IDS`.
+verify that every configured request key belongs to `REQUEST_IDS`. The
+scaffold default `--request-id catalog` therefore resolves to the declared
+`RequestId.catalog` member.
 
 ## 5. Define the own catalog
 

@@ -44,7 +44,41 @@ optional semantics и metadata.
 не запускается. Supplier generation не изменяет этот module; ему нужны только
 его dotted import name и совпадающий own-format sample.
 
-### 2. Создать supplier package
+### 2. Объявить application vocabularies
+
+До генерации первого supplier package создайте рядом с own schema два
+application-owned vocabulary modules:
+
+```python
+# catalog_app/catalog_config/request_ids.py
+from enum import StrEnum
+
+
+class RequestId(StrEnum):
+    catalog = "catalog"
+
+
+REQUEST_IDS: tuple[RequestId, ...] = tuple(RequestId)
+```
+
+```python
+# catalog_app/catalog_config/response_kinds.py
+from enum import StrEnum
+
+
+class ResponseKind(StrEnum):
+    catalog = "catalog"
+
+
+RESPONSE_KINDS: tuple[ResponseKind, ...] = tuple(ResponseKind)
+```
+
+`config_scaffold own` создаёт только own schema: состав vocabularies требует
+прикладного решения и не выводится из sample. Перед supplier generation в них
+должны существовать members, выбранные через `--request-id` и
+`--response-kind`.
+
+### 3. Создать supplier package
 
 Для генерации supplier package нужны исходный supplier catalog и его
 преобразованная own-версия:
@@ -61,6 +95,20 @@ python tools\config_scaffold.py supplier `
 Supplier tag нормализуется в lowercase. Генератор создаёт `__init__.py`,
 `schema.py`, `mapping.py` и `transport.py`. Существующие файлы не
 перезаписываются без `--force`.
+
+По `--own-module catalog_app.catalog_config.schema` scaffold выводит соседние
+modules `catalog_app.catalog_config.request_ids` и
+`catalog_app.catalog_config.response_kinds`. Поэтому generated `transport.py`
+сразу использует `RequestId.catalog` и `ResponseKind.catalog`, а generated
+`__init__.py` адресует parser и mapping через `ResponseKind.catalog`.
+
+Если vocabularies лежат не рядом с own schema, укажите их явно:
+
+```powershell
+python tools\config_scaffold.py supplier ... `
+    --request-ids-module my_app.contracts.request_ids `
+    --response-kinds-module my_app.contracts.response_kinds
+```
 
 Generated transport содержит исполняемый file request с runtime placeholder
 `{supplier_catalog_file}`. Это позволяет сначала проверить полный pipeline на
@@ -106,12 +154,16 @@ JSON numbers `0`/`1` выводятся как integers. Строковые по
 python tools\config_scaffold.py supplier ... --bool-fields monitor,stock
 ```
 
-`--response-kind` и `--request-id` задают независимые application-owned имена
-generated request. По умолчанию используются `catalog` и `catalog_file`.
+`--response-kind` и `--request-id` задают независимые application-owned enum
+members generated request. По умолчанию для обоих используется `catalog`.
+Значения должны быть canonical lowercase Python identifiers, например
+`daily_price`, но не `daily-price`. Scaffold не импортирует application во
+время генерации, поэтому наличие members в соответствующих enums проверяется
+при импорте generated config и application contract tests.
 Generated config не предполагает наличие `groups`: category request и parser
 добавляются только при наличии соответствующего источника и контракта.
 
-### 3. Проверить supplier schema
+### 4. Проверить supplier schema
 
 ```python
 SUPPLIER_NAME = "supplier"
@@ -146,7 +198,7 @@ supplier_descriptor = ProductDescriptor(SUPPLIER_FIELDS)
 
 Используйте явное `SUPPLIER_NAME`, а не историческое неоднозначное имя `TAG`.
 
-### 4. Завершить mapping
+### 5. Завершить mapping
 
 ```python
 supplier_to_own = {
@@ -158,7 +210,7 @@ supplier_to_own = {
 Простые правила остаются в mapping dictionary. Нетривиальные business rules
 оформляются именованными функциями в `mapping.py` или `helpers.py`.
 
-### 5. Описать production transport
+### 6. Описать production transport
 
 ```python
 from application.catalog_config.request_ids import RequestId
@@ -183,7 +235,7 @@ REQUESTS = {
 находится в [configuration.md](configuration.md). Не переносите credentials,
 `.env`, TLS или retry policy в supplier package.
 
-### 6. Проверить собранный supplier config
+### 7. Проверить собранный supplier config
 
 ```python
 from application.catalog_config.response_kinds import ResponseKind
@@ -229,7 +281,7 @@ source, сначала добавьте его в application request vocabulary
 совпасть с kind, отличаться от него либо разделять один kind с другими request
 IDs.
 
-### 7. Зарегистрировать
+### 8. Зарегистрировать
 
 Ручная правка registry не нужна, если package является непосредственным child
 пакета из `CatLAVSettings.supplier_packages` и экспортирует
@@ -238,7 +290,7 @@ IDs.
 Для standalone config используйте `supplier_modules`. Полный lifecycle
 регистрации описан в [application-setup.md](application-setup.md).
 
-### 8. Добавить samples и tests
+### 9. Добавить samples и tests
 
 Добавьте минимальные сокращённые ответы в `application/samples/` и тесты,
 которые отдельно фиксируют:

@@ -10,6 +10,7 @@ import pytest
 
 from catlav import SupplierRegistry, fetch_and_map_response
 from tools.config_scaffold import (
+    _run_supplier,
     MappingGuess,
     build_arg_parser,
     infer_fields,
@@ -22,8 +23,14 @@ from tools.config_scaffold import (
     render_own,
     render_schema,
     render_transport,
+    resolve_vocabulary_module,
+    validate_vocabulary_member,
     write_supplier_package,
 )
+
+
+REQUEST_IDS_MODULE = "catalog_app.catalog_config.request_ids"
+RESPONSE_KINDS_MODULE = "catalog_app.catalog_config.response_kinds"
 
 
 def write_catalog(path: Path, products: list[dict[str, object]]) -> None:
@@ -63,6 +70,10 @@ def test_cli_has_separate_own_and_supplier_modes_without_legacy_output() -> None
 
     assert own.command == "own"
     assert supplier.command == "supplier"
+    assert supplier.request_id == "catalog"
+    assert supplier.response_kind == "catalog"
+    assert supplier.request_ids_module is None
+    assert supplier.response_kinds_module is None
     assert not hasattr(own, "output")
     assert not hasattr(supplier, "output")
 
@@ -76,6 +87,68 @@ def test_cli_has_separate_own_and_supplier_modes_without_legacy_output() -> None
                 "own.py",
             ]
         )
+
+
+def test_vocabulary_modules_are_inferred_next_to_own_schema() -> None:
+    own_module = "catalog_app.catalog_config.schema"
+
+    assert resolve_vocabulary_module(
+        own_module,
+        None,
+        "request_ids",
+    ) == REQUEST_IDS_MODULE
+    assert resolve_vocabulary_module(
+        own_module,
+        None,
+        "response_kinds",
+    ) == RESPONSE_KINDS_MODULE
+    assert resolve_vocabulary_module(
+        own_module,
+        "custom.request_vocabulary",
+        "request_ids",
+    ) == "custom.request_vocabulary"
+
+
+def test_supplier_cli_generates_enum_backed_config_from_inferred_modules(
+    tmp_path: Path,
+) -> None:
+    source_path = tmp_path / "source.json"
+    own_path = tmp_path / "own.json"
+    out_dir = tmp_path / "catalog_app" / "catalog_config" / "suppliers"
+    write_catalog(source_path, [{"code": "001"}])
+    write_catalog(own_path, [{"OwnCode": "001"}])
+    args = build_arg_parser().parse_args(
+        [
+            "supplier",
+            "--tag",
+            "demo",
+            "--input",
+            str(source_path),
+            "--own-input",
+            str(own_path),
+            "--own-module",
+            "catalog_app.catalog_config.schema",
+            "--out",
+            str(out_dir),
+        ]
+    )
+
+    _run_supplier(args)
+
+    transport = (out_dir / "demo" / "transport.py").read_text(encoding="utf-8")
+    init = (out_dir / "demo" / "__init__.py").read_text(encoding="utf-8")
+    assert f"from {REQUEST_IDS_MODULE} import RequestId" in transport
+    assert f"from {RESPONSE_KINDS_MODULE} import ResponseKind" in transport
+    assert "RequestId.catalog" in transport
+    assert "ResponseKind.catalog" in transport
+    assert f"from {RESPONSE_KINDS_MODULE} import ResponseKind" in init
+    assert "ResponseKind.catalog" in init
+
+
+@pytest.mark.parametrize("value", ["daily-price", "DailyPrice", "class", ""])
+def test_vocabulary_members_must_be_canonical_python_identifiers(value: str) -> None:
+    with pytest.raises(ValueError):
+        validate_vocabulary_member(value, "Request ID")
 
 
 def test_load_catalog_keeps_header_separate_from_products(tmp_path: Path) -> None:
@@ -226,8 +299,15 @@ def test_generated_supplier_package_matches_current_minimal_contract(tmp_path: P
             guesses,
             "catalog_app.catalog_config.schema",
         ),
-        transport_code=render_transport("Demo Supplier"),
-        init_code=render_init("Demo Supplier"),
+        transport_code=render_transport(
+            "Demo Supplier",
+            request_ids_module=REQUEST_IDS_MODULE,
+            response_kinds_module=RESPONSE_KINDS_MODULE,
+        ),
+        init_code=render_init(
+            "Demo Supplier",
+            response_kinds_module=RESPONSE_KINDS_MODULE,
+        ),
     )
 
     assert sorted(path.name for path in supplier_dir.iterdir()) == [
@@ -244,7 +324,13 @@ def test_generated_supplier_package_matches_current_minimal_contract(tmp_path: P
     assert '"source": "file"' in transport
     assert "'{demo_supplier_catalog_file}'" not in transport
     assert '"{demo_supplier_catalog_file}"' in transport
-    assert '"response_kind": \'catalog\'' in transport
+    assert f"from {REQUEST_IDS_MODULE} import RequestId" in transport
+    assert f"from {RESPONSE_KINDS_MODULE} import ResponseKind" in transport
+    assert "REQUESTS: dict[RequestId, RequestRule]" in transport
+    assert "RequestId.catalog" in transport
+    assert '"response_kind": ResponseKind.catalog' in transport
+    assert f"from {RESPONSE_KINDS_MODULE} import ResponseKind" in init
+    assert "ResponseKind.catalog" in init
     assert '"kind": "items"' in init
     assert '"mapping": supplier_to_own' in init
     assert "groups" not in init
@@ -290,6 +376,18 @@ def test_generated_files_run_as_an_offline_catalog_pipeline(
     (app / "__init__.py").write_text("", encoding="utf-8")
     (catalog_config / "__init__.py").write_text("", encoding="utf-8")
     (suppliers / "__init__.py").write_text("", encoding="utf-8")
+    (catalog_config / "request_ids.py").write_text(
+        "from enum import StrEnum\n\n"
+        "class RequestId(StrEnum):\n"
+        '    catalog = "catalog"\n',
+        encoding="utf-8",
+    )
+    (catalog_config / "response_kinds.py").write_text(
+        "from enum import StrEnum\n\n"
+        "class ResponseKind(StrEnum):\n"
+        '    catalog = "catalog"\n',
+        encoding="utf-8",
+    )
 
     source_path = tmp_path / "source.json"
     source_products: list[dict[str, object]] = [
@@ -320,8 +418,21 @@ def test_generated_files_run_as_an_offline_catalog_pipeline(
             guesses,
             "generated_catalog_app.catalog_config.schema",
         ),
-        transport_code=render_transport("demo"),
-        init_code=render_init("demo"),
+        transport_code=render_transport(
+            "demo",
+            request_ids_module=(
+                "generated_catalog_app.catalog_config.request_ids"
+            ),
+            response_kinds_module=(
+                "generated_catalog_app.catalog_config.response_kinds"
+            ),
+        ),
+        init_code=render_init(
+            "demo",
+            response_kinds_module=(
+                "generated_catalog_app.catalog_config.response_kinds"
+            ),
+        ),
     )
 
     monkeypatch.syspath_prepend(str(tmp_path))
@@ -330,11 +441,14 @@ def test_generated_files_run_as_an_offline_catalog_pipeline(
         module = importlib.import_module(
             "generated_catalog_app.catalog_config.suppliers.demo"
         )
+        request_ids = importlib.import_module(
+            "generated_catalog_app.catalog_config.request_ids"
+        )
         config = module.supplier_config
         SupplierRegistry(response_kinds=("catalog",)).register(config)
 
         products = fetch_and_map_response(
-            "catalog_file",
+            request_ids.RequestId.catalog,
             config,
             variables={"demo_catalog_file": source_path},
         )
