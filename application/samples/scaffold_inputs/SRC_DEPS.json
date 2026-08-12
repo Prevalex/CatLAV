@@ -1,0 +1,1005 @@
+{
+"prod_list": [
+		{
+			"product_id": 49014,
+			"category_id": 24,
+			"product_ean": "290026",
+			"manufacturer_code": "",
+			"product_price": 0,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 290,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Коаксіальний кабель Kingsignal KSR400 PE (RG-8)",
+			"name_ru": "Коаксиальный кабель Kingsignal KSR400 PE (RG-8)",
+			"product_unit": 4,
+			"manufacturer": {
+				"name": "Kingsignal"
+			},
+			"tax": 0,
+			"hasAttributes": false
+		},
+		{
+			"product_id": 49002,
+			"category_id": 1768,
+			"product_ean": "288604",
+			"manufacturer_code": "",
+			"product_price": 38.75,
+			"retail_price": "43.06",
+			"special_price": 1,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 106,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Оцинкований гвинт-шуруп 10×200 мм у зборі без куточка",
+			"name_ru": "Оцинкованный винт-шуруп 10×200 мм в сборе без уголка",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Україна"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 49000,
+			"category_id": 1768,
+			"product_ean": "284313",
+			"manufacturer_code": "",
+			"product_price": 8.61,
+			"retail_price": "9.69",
+			"special_price": 1,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 106,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Гайка монтажна ART 613 М8 цинк plastic fixation",
+			"name_ru": "Гайка монтажная ART 613 М8 цинк plastic fixation",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Україна"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 48999,
+			"category_id": 1766,
+			"product_ean": "48999",
+			"manufacturer_code": "",
+			"product_price": 6164,
+			"retail_price": "0.00",
+			"special_price": 1,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 270,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Сонячна панель JA Solar JAM72D40-605/MB (605W | Bifacial | Silver Frame)",
+			"name_ru": "Солнечная панель JA Solar JAM72D40-605/MB (605W | Bifacial | Silver Frame)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "JA Solar Technology"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 48992,
+			"category_id": 1768,
+			"product_ean": "289835",
+			"manufacturer_code": "",
+			"product_price": 1121.07,
+			"retail_price": "1245.39",
+			"special_price": 1,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 233,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Профіль алюмінієвий для монтажу ФЕМ Light-D L=3.1 м",
+			"name_ru": "Профиль алюминиевый для монтажа ФЄМ Light-D L=3.1 м",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "KRIPTER"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 49015,
+			"category_id": 385,
+			"product_ean": "289677",
+			"manufacturer_code": "",
+			"product_price": 3654.38,
+			"retail_price": "4385.25",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 125,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Бездротовий маршрутизатор MikroTik A42G-HbeP",
+			"name_ru": "Беспроводной маршрутизатор MikroTik A42G-HbeP",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "MikroTik (Мікротик)"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 49003,
+			"category_id": 1769,
+			"product_ean": "288221",
+			"manufacturer_code": "",
+			"product_price": 376.74,
+			"retail_price": "418.72",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 260,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Розетка-реле контролю напруги TOMZN TOSVA-16 (до 3,68 кВт)",
+			"name_ru": "Розетка-реле контроля напряжения TOMZN TOSVA-16 (до 3,68 кВт)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Tomzn"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 48995,
+			"category_id": 1766,
+			"product_ean": "289906",
+			"manufacturer_code": "",
+			"product_price": 5740.98,
+			"retail_price": "6378.75",
+			"special_price": 1,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 270,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Сонячна панель JA Solar JAM72D42-645/LB (645W | bifacial | silver frame)",
+			"name_ru": "Солнечная панель JA Solar JAM72D42-645/LB (645W | bifacial | silver frame)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "JA Solar Technology"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 49004,
+			"category_id": 1458,
+			"product_ean": "288625",
+			"manufacturer_code": "",
+			"product_price": 1650.66,
+			"retail_price": "2145.80",
+			"special_price": 1,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 252,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Безперебійний блок живлення BestEn UPS-1210-01-BOX (P) [13.8/14.4V, Charge 2A]",
+			"name_ru": "Бесперебойный блок питания BestEn UPS-1210-01-BOX (P) [13.8/14.4V, Charge 2A]",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "BestEn"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 48931,
+			"category_id": 254,
+			"product_ean": "287788",
+			"manufacturer_code": "",
+			"product_price": 1861.1,
+			"retail_price": "2419.21",
+			"special_price": 1,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 16,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Абонентський термінал Foxgate ONU XG2901R",
+			"name_ru": "Абонентский терминал Foxgate ONU XG2901R",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "FoxGate"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 47047,
+			"category_id": 41,
+			"product_ean": "47047",
+			"manufacturer_code": "",
+			"product_price": 5.38,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Оптичні адаптери Cor-X типу SC/UPС",
+			"name_ru": "Оптические адаптеры Cor-X типа SC/UPС",
+			"product_unit": 1,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 3879,
+			"category_id": 347,
+			"product_ean": "009853",
+			"manufacturer_code": "Защитный кожух PH-01W",
+			"product_price": 4.31,
+			"retail_price": "5.38",
+			"special_price": 0,
+			"product_weight": "0.0050",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Захисний кожух Cor-X PH-01W",
+			"name_ru": "Защитный кожух Cor-X PH-01W",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 4258,
+			"category_id": 309,
+			"product_ean": "4258",
+			"manufacturer_code": "Анкерний зажим Н3 (д)",
+			"product_price": 19.38,
+			"retail_price": "17.39",
+			"special_price": 0,
+			"product_weight": "0.1020",
+			"product_manufacturer_id": 101,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Натяжний анкерний затискач Клин Н3(д)",
+			"name_ru": "Натяжной анкерный зажим Клин Н3(д)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Клин"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 802,
+			"category_id": 59,
+			"product_ean": "051267",
+			"manufacturer_code": "FOR-02",
+			"product_price": 17.22,
+			"retail_price": "22.60",
+			"special_price": 0,
+			"product_weight": "0.0540",
+			"product_manufacturer_id": 13,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Оптична розетка Crosver FOR-02",
+			"name_ru": "Оптическая розетка Crosver FOR-02",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Crosver"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 1223,
+			"category_id": 309,
+			"product_ean": "168610",
+			"manufacturer_code": "",
+			"product_price": 26.37,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 101,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Натяжна анкерний затискач Клин Н3",
+			"name_ru": "Натяжной анкерный зажим Клин Н3",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Клин"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 3896,
+			"category_id": 309,
+			"product_ean": "3896",
+			"manufacturer_code": "Анкерний зажим Н15",
+			"product_price": 17.76,
+			"retail_price": "15.54",
+			"special_price": 0,
+			"product_weight": "0.0410",
+			"product_manufacturer_id": 101,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Натяжна анкерний затискач Клин Н15",
+			"name_ru": "Натяжной анкерный зажим Клин Н15",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Клин"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 39934,
+			"category_id": 254,
+			"product_ean": "39934",
+			"manufacturer_code": "",
+			"product_price": 694.28,
+			"retail_price": "679.57",
+			"special_price": 0,
+			"product_weight": "0.2000",
+			"product_manufacturer_id": 16,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Абонентський термінал FoxGate ONU G2001R",
+			"name_ru": "Абонентский терминал FoxGate ONU G2001R",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "FoxGate"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 313,
+			"category_id": 40,
+			"product_ean": "313",
+			"manufacturer_code": "",
+			"product_price": 48.44,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "SC патчкорди",
+			"name_ru": "SC патчкорды",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 620,
+			"category_id": 40,
+			"product_ean": "620",
+			"manufacturer_code": "",
+			"product_price": 76.96,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "FC патчкорди зі зменшеними втратами на вигинах (Flex)",
+			"name_ru": "FC патчкорды с уменьшенными потерями на изгибах (Flex)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 256,
+			"category_id": 364,
+			"product_ean": "167643",
+			"manufacturer_code": "",
+			"product_price": 34.98,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 12,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Абонентські відгалужувачі DATIX",
+			"name_ru": "Абонентские ответвители DATIX",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "DATIX"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 8561,
+			"category_id": 41,
+			"product_ean": "8561",
+			"manufacturer_code": "",
+			"product_price": 5.38,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Оптичні адаптери Cor-X типу SC/APC",
+			"name_ru": "Оптические адаптеры Cor-X типа SC/APC",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 987,
+			"category_id": 347,
+			"product_ean": "053552",
+			"manufacturer_code": "Fast connector SC/UPC-FTTH-02",
+			"product_price": 21.53,
+			"retail_price": "27.99",
+			"special_price": 0,
+			"product_weight": "0.0050",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Cor-X Fast connector SC/UPC-FTTH-02",
+			"name_ru": "Cor-X Fast connector SC/UPC-FTTH-02",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 897,
+			"category_id": 309,
+			"product_ean": "168284",
+			"manufacturer_code": "",
+			"product_price": 18.3,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 13,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Натяжний зажим Crosver ASF",
+			"name_ru": "Натяжной зажим Crosver ASF",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Crosver"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 524,
+			"category_id": 291,
+			"product_ean": "167911",
+			"manufacturer_code": "",
+			"product_price": 25.83,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "SC пігтейли",
+			"name_ru": "SC пигтейлы",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 48703,
+			"category_id": 309,
+			"product_ean": "276613",
+			"manufacturer_code": "",
+			"product_price": 15.07,
+			"retail_price": "19.38",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 101,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Натяжний анкерний затискач Клин Н3(д) RED",
+			"name_ru": "Натяжной анкерный зажим Клин Н3(д) RED",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Клин"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 621,
+			"category_id": 40,
+			"product_ean": "621",
+			"manufacturer_code": "",
+			"product_price": 76.96,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "SC патчкорди зі зменшеними втратами на вигинах (Flex)",
+			"name_ru": "SC патчкорды с уменьшенными потерями на изгибах (Flex)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 48841,
+			"category_id": 254,
+			"product_ean": "286819",
+			"manufacturer_code": "",
+			"product_price": 511.29,
+			"retail_price": "664.68",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 16,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Абонентський термінал FoxGate ONU X201G",
+			"name_ru": "Абонентский терминал FoxGate ONU X201G",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "FoxGate"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 48740,
+			"category_id": 309,
+			"product_ean": "283748",
+			"manufacturer_code": "",
+			"product_price": 12.92,
+			"retail_price": "16.68",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 101,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Натяжний анкерний затискач Н-14",
+			"name_ru": "Натяжной анкерный зажим Н-14",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Клин"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 192,
+			"category_id": 321,
+			"product_ean": "167579",
+			"manufacturer_code": "",
+			"product_price": 5.38,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Термозбіжні гільзи і трубки",
+			"name_ru": "Термоусаживаемые гильзы и трубки",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 7060,
+			"category_id": 43,
+			"product_ean": "157986",
+			"manufacturer_code": "",
+			"product_price": 11.84,
+			"retail_price": "15.61",
+			"special_price": 0,
+			"product_weight": "0.0110",
+			"product_manufacturer_id": 15,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Роз'єм Trilink BNCM-D (під клемну колодку)",
+			"name_ru": "Разъем Trilink BNCM-D (под клеммную колодку)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Trilink"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 255,
+			"category_id": 364,
+			"product_ean": "167642",
+			"manufacturer_code": "",
+			"product_price": 41.98,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 12,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Абонентські дільники DATIX",
+			"name_ru": "Абонентские делители DATIX",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "DATIX"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 185,
+			"category_id": 40,
+			"product_ean": "185",
+			"manufacturer_code": "",
+			"product_price": 39.29,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "LC патчкорди",
+			"name_ru": "LC патчкорды",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 1236,
+			"category_id": 1557,
+			"product_ean": "1236",
+			"manufacturer_code": "",
+			"product_price": 160.92,
+			"retail_price": "52.54",
+			"special_price": 0,
+			"product_weight": "0.0300",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "FTTH patchcord SC/UPC-SC/UPC-xxx Flex",
+			"name_ru": "FTTH patchcord SC/UPC-SC/UPC-xxx Flex",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 8563,
+			"category_id": 41,
+			"product_ean": "8563",
+			"manufacturer_code": "",
+			"product_price": 18.84,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Оптичні адаптери  Cor-X типу LC/UPC Duplex",
+			"name_ru": "Оптические адаптеры Cor-X типа LC/UPC Duplex",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 44378,
+			"category_id": 309,
+			"product_ean": "164630",
+			"manufacturer_code": "Зажим натяжной DAC 6",
+			"product_price": 18.84,
+			"retail_price": "24.76",
+			"special_price": 0,
+			"product_weight": "0.0330",
+			"product_manufacturer_id": 13,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Зажим натяжний Crosver DAC 6",
+			"name_ru": "Зажим натяжной Crosver DAC 6",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Crosver"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 35096,
+			"category_id": 309,
+			"product_ean": "35096",
+			"manufacturer_code": "Анкерний зажим Н26",
+			"product_price": 41.98,
+			"retail_price": "37.74",
+			"special_price": 0,
+			"product_weight": "0.1530",
+			"product_manufacturer_id": 101,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Натяжна анкерний затискач Клин Н26",
+			"name_ru": "Натяжной анкерный зажим Клин Н26",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Клин"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 354,
+			"category_id": 228,
+			"product_ean": "354",
+			"manufacturer_code": "",
+			"product_price": 108.72,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0270",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Зварні оптичні дільники FBT 1×2 без конекторів (гільза)",
+			"name_ru": "Сварные оптические делители FBT 1×2 без коннекторов (гильза)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 4444,
+			"category_id": 309,
+			"product_ean": "4444",
+			"manufacturer_code": "Анкерний зажим Н28",
+			"product_price": 41.98,
+			"retail_price": "37.74",
+			"special_price": 0,
+			"product_weight": "0.1400",
+			"product_manufacturer_id": 101,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Натяжна анкерний затискач Клин Н28",
+			"name_ru": "Натяжной анкерный зажим Клин Н28",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Клин"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 9406,
+			"category_id": 228,
+			"product_ean": "053643",
+			"manufacturer_code": "Coupler PLC-1x4-0-0.9mm cord -1,5m",
+			"product_price": 104.41,
+			"retail_price": "135.63",
+			"special_price": 0,
+			"product_weight": "0.0500",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Оптичні дільники PLC 1×4 без конекторів (міні-корпус)",
+			"name_ru": "Оптические делители PLC 1×4 без коннекторов (мини-корпус)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 29494,
+			"category_id": 312,
+			"product_ean": "162435",
+			"manufacturer_code": "Кронштейн КП-3",
+			"product_price": 27.99,
+			"retail_price": "36.60",
+			"special_price": 0,
+			"product_weight": "0.0300",
+			"product_manufacturer_id": 101,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Кронштейн КП-3",
+			"name_ru": "Кронштейн КП-3",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Клин"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 9428,
+			"category_id": 228,
+			"product_ean": "9428",
+			"manufacturer_code": "",
+			"product_price": 248.65,
+			"retail_price": "0.00",
+			"special_price": 1,
+			"product_weight": "0.0760",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Оптичні дільники PLC 1×8 UPC (міні-корпус)",
+			"name_ru": "Оптические делители PLC 1×8 UPC (мини-корпус)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 631,
+			"category_id": 307,
+			"product_ean": "631",
+			"manufacturer_code": "",
+			"product_price": 33.37,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Роз'єм Cor-X RJ-45 8P8C",
+			"name_ru": "Разъем Cor-X RJ-45 8P8C",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 44848,
+			"category_id": 307,
+			"product_ean": "44848",
+			"manufacturer_code": "",
+			"product_price": 69.97,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0000",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Патчкорд Cor-X UTP категорії 5e (CCA) 2M",
+			"name_ru": "Патчкорд Cor-X UTP категории 5e (CCA) 2M",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 47515,
+			"category_id": 347,
+			"product_ean": "267660",
+			"manufacturer_code": "",
+			"product_price": 23.14,
+			"retail_price": "30.14",
+			"special_price": 0,
+			"product_weight": "0.0050",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Cor-X Fast connector SC/APC-FTTH-01",
+			"name_ru": "Cor-X Fast connector SC/APC-FTTH-01",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 9437,
+			"category_id": 228,
+			"product_ean": "9437",
+			"manufacturer_code": "",
+			"product_price": 160.92,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0420",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Зварні оптичні дільники FBT 1×2 SC/UPC (гільза)",
+			"name_ru": "Сварные оптические делители FBT 1×2 SC/UPC (гильза)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 47734,
+			"category_id": 312,
+			"product_ean": "275315",
+			"manufacturer_code": "",
+			"product_price": 25.3,
+			"retail_price": "32.83",
+			"special_price": 0,
+			"product_weight": "0.1120",
+			"product_manufacturer_id": 106,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Гак КОц-8с",
+			"name_ru": "Крюк КОц-8с",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Україна"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 4445,
+			"category_id": 309,
+			"product_ean": "4445",
+			"manufacturer_code": "Анкерний зажим Н24",
+			"product_price": 41.44,
+			"retail_price": "37.74",
+			"special_price": 0,
+			"product_weight": "0.1400",
+			"product_manufacturer_id": 101,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Натяжний анкерний затискач Клин Н24",
+			"name_ru": "Натяжной анкерный зажим Клин Н24",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Клин"
+			},
+			"hasAttributes": true
+		},
+		{
+			"product_id": 48217,
+			"category_id": 1768,
+			"product_ean": "282494",
+			"manufacturer_code": "",
+			"product_price": 43.06,
+			"retail_price": "47.90",
+			"special_price": 1,
+			"product_weight": "0.0950",
+			"product_manufacturer_id": 106,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "міжмодульний притискач крайній T-UNI 30 мм (L=50) у зборі",
+			"name_ru": "Межмодульный прижим  T-UNI 30 мм (L=50) в сборе",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Україна"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 4003,
+			"category_id": 228,
+			"product_ean": "157875",
+			"manufacturer_code": "Coupler PLC-1x8 -3-SC/UPC",
+			"product_price": 198.06,
+			"retail_price": "257.26",
+			"special_price": 0,
+			"product_weight": "0.1180",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Оптичні корпусні дільники (DIN/LGX) Coupler PLC-1×8-3-SC/UPC",
+			"name_ru": "Оптические корпусные делители (DIN/LGX) Coupler PLC-1×8-3-SC/UPC",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": false
+		},
+		{
+			"product_id": 9425,
+			"category_id": 228,
+			"product_ean": "9425",
+			"manufacturer_code": "",
+			"product_price": 192.68,
+			"retail_price": "0.00",
+			"special_price": 0,
+			"product_weight": "0.0600",
+			"product_manufacturer_id": 34,
+			"product_quantity": "В наявності",
+			"unlimited": 0,
+			"name_ua": "Оптичні дільники PLC 1×4 UPC (міні-корпус)",
+			"name_ru": "Оптические делители PLC 1×4 UPC (мини-корпус)",
+			"product_unit": 3,
+			"manufacturer": {
+				"name": "Cor-X"
+			},
+			"hasAttributes": true
+		}
+	]
+}
