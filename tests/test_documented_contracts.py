@@ -5,7 +5,6 @@ import inspect
 import pytest
 
 import catlav
-from application.catalog_config.schema import OwnKey
 from catlav import CatLAV, CatLAVSettings, DumpingClient, ProductDescriptor, SupplierRegistry
 from catlav import converters
 from catlav.schema import is_valid_typ
@@ -59,7 +58,3 @@ def test_exported_runtime_api_has_a_docstring(name: str) -> None:
 )
 def test_public_building_blocks_have_contract_docstrings(member: object) -> None:
     assert inspect.getdoc(member)
-
-
-def test_application_own_schema_has_a_contract_docstring() -> None:
-    assert inspect.getdoc(OwnKey)

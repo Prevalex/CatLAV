@@ -13,17 +13,14 @@ parsing и mapping. Полный порядок стадий и таблица �
 Выберите самый ранний API level, на котором проявляется ошибка:
 
 ```python
-from application.catalog_config.request_ids import RequestId
-
-
-raw_data = catlav.fetch("erc", RequestId.catalog, variables=secrets)
-parsed = catlav.fetch_and_parse("erc", RequestId.catalog, variables=secrets)
-mapped = catlav.fetch_and_map("erc", RequestId.catalog, variables=secrets)
+raw_data = catlav.fetch("demo", "daily_catalog", variables=secrets)
+parsed = catlav.fetch_and_parse("demo", "daily_catalog", variables=secrets)
+mapped = catlav.fetch_and_map("demo", "daily_catalog", variables=secrets)
 ```
 
-Во всех трёх вызовах `RequestId.catalog` — request ID текущего supplier
-config. Его строковое значение случайно совпадает с response kind `catalog`;
-fetch API всё равно выбирает request по ID, а не по kind.
+Во всех трёх вызовах `daily_catalog` — request ID supplier config. Request
+rule может объявлять для него response kind `catalog`; fetch API всё равно
+выбирает request по ID, а не по kind.
 
 - Не работает `fetch` — проверяйте request rule, variables, HTTP/file source,
   status и `response_format`.
@@ -168,7 +165,6 @@ response kind. Разные имена подчёркивают, что replay �
 Быстрые локальные проверки:
 
 ```powershell
-python -m application.smoke_test
 python -m pytest
 ```
 
@@ -179,12 +175,12 @@ client или offline replay.
 Статические проверки проекта:
 
 ```powershell
-python -m ruff check catlav catlav_scaffold application tests tools examples --select E9,F
-python -m mypy catlav catlav_scaffold application\catalog_config\response_kinds.py application\catalog_config\settings.py application\runtime.py examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports --explicit-package-bases
-python -m compileall -q catlav catlav_scaffold application tests tools examples
+python -m ruff check catlav catlav_scaffold tests tools examples --select E9,F
+python -m mypy catlav catlav_scaffold examples tests\test_file_sources.py tests\test_dumping_client.py tests\test_examples.py tests\test_documented_contracts.py --ignore-missing-imports --explicit-package-bases
+python -m compileall -q catlav catlav_scaffold tests tools examples
 git diff --check
 ```
 
-Реальный web smoke и credentials описаны в
-[application-setup.md](application-setup.md). Он не является обычной unit
+Application-specific offline smoke, web smoke и credentials policy находятся
+в репозитории приложения. Реальный web smoke не является обычной unit
 проверкой и запускается только осознанно.

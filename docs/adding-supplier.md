@@ -6,7 +6,7 @@
 ## Обычная структура
 
 ```text
-application/catalog_config/suppliers/<supplier>/
+my_application/catalog_config/suppliers/<supplier>/
 ├── __init__.py    # собирает и экспортирует supplier_config
 ├── transport.py   # источники, request rules и credential placeholders
 ├── schema.py      # supplier keys, FieldSpec и descriptor
@@ -14,8 +14,8 @@ application/catalog_config/suppliers/<supplier>/
 └── helpers.py     # необязательные supplier-specific функции
 ```
 
-Общая целевая схема временного приложения находится в
-`application/catalog_config/schema.py`.
+Общая целевая схема принадлежит приложению; при этой layout она находится в
+`my_application/catalog_config/schema.py`.
 
 ## Порядок работы
 
@@ -331,7 +331,7 @@ IDs.
 
 ### 9. Добавить samples и tests
 
-Добавьте минимальные сокращённые ответы в `application/samples/` и тесты,
+Добавьте минимальные сокращённые ответы в application-owned `samples/` и тесты,
 которые отдельно фиксируют:
 
 1. подготовленный method, URL/path, params/body и headers;
@@ -349,7 +349,8 @@ Real web smoke запускается отдельно; см.
 
 - `catlav/` не знает имени нового поставщика.
 - Supplier-specific правила остаются в config package приложения.
-- Request keys текущего application объявлены в `RequestId`.
+- Request keys приложения объявлены в его `RequestId` либо другом собственном
+  vocabulary.
 - Каждый request явно объявляет `response_kind`.
 - Request ID и response kind именуются приложением независимо; совпадение
   строк не является связью.

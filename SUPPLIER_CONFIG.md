@@ -8,8 +8,9 @@ This guide is for a person whose task is to:
 4. register those supplier configurations;
 5. fetch, parse, and map supplier data through the public API.
 
-The examples are intentionally generic. They do not depend on the temporary
-`application/` package included in the CatLAV repository.
+The examples are intentionally generic. Concrete supplier configurations and
+the application-owned catalog model live in an application repository such as
+[CatApp](https://github.com/Prevalex/CatApp), not in CatLAV.
 
 ## 1. The mental model
 

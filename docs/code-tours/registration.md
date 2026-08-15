@@ -1,85 +1,48 @@
-# Code tour: регистрация supplier configs
+# Code tour: settings → registry → facade
 
-## Точка входа
+## 1. Application settings
 
-Временное приложение объявляет settings в
-[`application/catalog_config/settings.py`](../../application/catalog_config/settings.py):
+Приложение создаёт `CatLAVSettings` с собственным response vocabulary и
+dotted import sources. Это обычные данные; I/O на этом шаге нет.
 
-```python
-catlav_settings = CatLAVSettings(
-    response_kinds=RESPONSE_KINDS,
-    supplier_packages=("application.catalog_config.suppliers",),
-)
-```
+## 2. Создание facade
 
-Единственный facade создаётся в
-[`application/runtime.py`](../../application/runtime.py):
+[`CatLAV.__init__`](../../catlav/application.py) принимает settings и вызывает
+`settings.create_registry()`. Альтернативно приложение может передать уже
+созданный `SupplierRegistry`.
 
-```python
-catlav = CatLAV(catlav_settings)
-```
+Facade хранит registry и делегирует ему config lookup. Supplier-specific
+branches в facade отсутствуют.
 
-Создание facade выполняет import-based регистрацию, но не обращается к
-supplier endpoints.
+## 3. Создание registry
 
-## 1. Settings
+`CatLAVSettings.create_registry()` создаёт
+[`SupplierRegistry`](../../catlav/registry.py) с application-owned
+`response_kinds`, затем последовательно регистрирует `supplier_packages` и
+`supplier_modules`.
 
-`CatLAVSettings` в
-[`catlav/application.py`](../../catlav/application.py) хранит:
+`register_module()` импортирует точный module и читает `supplier_config`.
+`register_package()` импортирует непосредственные child packages. Оба пути
+приходят в `register()`.
 
-- application-owned vocabulary `response_kinds`;
-- parent packages для discovery непосредственных child packages;
-- точные module names для явной регистрации.
+## 4. Startup validation
 
-`create_registry()` обрабатывает packages, затем modules, в указанном
-приложением порядке.
+`SupplierRegistry.register()` нормализует supplier name, запрещает дубликат и
+проверяет:
 
-## 2. Registry
+- `requests[*].response_kind`;
+- keys секции `parsers`;
+- keys секции `mappings`.
 
-`create_registry()` передаёт vocabulary в `SupplierRegistry`, затем
-обрабатывает packages и modules.
+Каждый kind должен входить в vocabulary registry. Поэтому config typo
+обнаруживается до supplier I/O.
 
-`SupplierRegistry` в
-[`catlav/registry.py`](../../catlav/registry.py) является `Mapping`, поэтому
-application code читает configs как обычный словарь, но меняет registry только
-через register methods.
+## 5. Runtime lookup
 
-`register_package()`:
+`CatLAV.config(name)` получает validated config из registry. Методы `fetch`,
+`parse` и `map` затем делегируют общему engine; request ID и response kind
+остаются независимыми application-owned именами.
 
-1. импортирует только явно названный package;
-2. перечисляет непосредственные child modules;
-3. игнорирует не-package children;
-4. импортирует child packages;
-5. регистрирует только те, где есть `supplier_config`.
-
-Discovery не рекурсивный и не сканирует весь filesystem.
-
-`register_module()` требует прямой export `supplier_config`.
-`register()` проверяет mapping и непустое имя, нормализует имя в lowercase,
-запрещает duplicate и проверяет все request/parser/mapping kinds по
-application vocabulary.
-
-Vocabulary относится только к response kinds. Request IDs остаются
-application-owned ключами конкретных transport rules и не обязаны совпадать с
-kind, указанным внутри правила.
-
-## 3. Facade lookup
-
-`CatLAV.config()` делегирует `SupplierRegistry.__getitem__()`. Неизвестное имя
-даёт `SupplierNotFoundError` с перечислением доступных suppliers.
-
-Остальные facade methods каждый раз получают config из registry и вызывают
-engine. Registry не кэширует responses и не хранит credentials.
-
-## Где остановиться при ошибке
-
-- `SupplierConfigError` при startup — неверный dotted name, module без export,
-  не-package, package без config children либо undeclared response kind.
-- `DuplicateSupplierError` — два sources объявили одно normalized name.
-- `SupplierNotFoundError` при вызове — supplier не зарегистрирован либо имя
-  выбрано приложением неверно.
-
-Контракт registration проверяется в
+Generic contracts закреплены в
 [`tests/test_application_contract.py`](../../tests/test_application_contract.py).
-Практическая настройка описана в
-[`docs/application-setup.md`](../application-setup.md).
+Конкретное приложение должно иметь собственные registration tests.

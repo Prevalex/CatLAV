@@ -9,21 +9,20 @@
 диагностический клиент. Не содержит конфигураций конкретных поставщиков и не
 читает `.env`.
 
-Не путать с временным `application`, который использует библиотеку.
+Рабочие приложения устанавливают library как dependency.
 
 ## Application
 
 Код, который выбирает supplier configs, получает секреты и определяет целевой
-формат данных. В этом репозитории это каталог `application/`.
-
-Именно application владеет конфигурациями ASB, ERC, MTI, MUK, схемой
-`OwnKey` и vocabularies `RequestId`/`ResponseKind`. Каталог временный и не
-устанавливается вместе с библиотекой.
+формат данных. Он находится вне репозитория CatLAV. Рабочий пример — отдельный
+репозиторий [CatApp](https://github.com/Prevalex/CatApp), который владеет
+конкретными supplier configs, `OwnKey` и vocabularies
+`RequestId`/`ResponseKind`.
 
 ## Supplier
 
-Внешний источник товарных данных. В текущем application зарегистрированы
-`asb`, `erc`, `mti`, `muk`.
+Внешний источник товарных данных. Конкретный набор supplier names выбирает
+приложение; library не содержит их списка.
 
 Supplier name — нормализованное имя конфигурации, например `"mti"`. Оно
 используется `SupplierRegistry` и фасадом `CatLAV`, но общий engine не содержит
@@ -43,7 +42,8 @@ Mapping, полностью описывающий интеграцию с од�
 - `mappings` — как привести и отобразить parsed records для конкретного
   `response_kind`.
 
-Собирается в `application/catalog_config/suppliers/<supplier>/__init__.py`.
+Обычно собирается в application-owned
+`catalog_config/suppliers/<supplier>/__init__.py`.
 
 ## Request rule
 
@@ -54,13 +54,9 @@ path, метод, формат ответа, шаблоны параметров
 Пример:
 
 ```python
-from application.catalog_config.request_ids import RequestId
-from application.catalog_config.response_kinds import ResponseKind
-
-
 REQUESTS = {
-    RequestId.catalog: {
-        "response_kind": ResponseKind.catalog,
+    "daily_catalog": {
+        "response_kind": "catalog",
         "source": "http",
         "method": "GET",
         "url": "https://supplier.example/catalog",
@@ -75,11 +71,10 @@ REQUESTS = {
 или `"daily_price"`.
 
 Это имя конкретного способа получения данных: endpoint, файла, варианта
-параметров или другого transport rule. Текущее application заранее объявляет
-допустимые имена в собственном `RequestId`, а каждый supplier config использует
-нужное подмножество. Generic library продолжает принимать строки и не хранит
-этот vocabulary. Request ID не задаёт семантику ответа и не обязан входить в
-`ResponseKind`.
+параметров или другого transport rule. Application может объявить допустимые
+имена в собственном `RequestId`, а каждый supplier config использует нужное
+подмножество. Generic library принимает строки и не хранит этот vocabulary.
+Request ID не задаёт семантику ответа и не обязан входить в `ResponseKind`.
 
 Если в обсуждении используется неформальное выражение «тип запроса», в
 контрактах CatLAV ему соответствует `request_id` либо сам request rule.
@@ -91,13 +86,6 @@ Application-owned `RequestId` дисциплинирует имена, но не
 Обязательное семантическое назначение ответа. Количество и имена kinds
 определяет application в собственном `StrEnum` и передаёт через
 `CatLAVSettings.response_kinds`.
-
-Текущее приложение объявляет:
-
-- `catalog` — товары;
-- `groups` — таксономия категорий;
-- `rate` — курсы валют;
-- `extended` — сопутствующие данные.
 
 Kind сам по себе не выбирает алгоритм engine. Для любого declared kind
 supplier config может определить parser и mapping. Если parser отсутствует,
@@ -255,17 +243,16 @@ converter.
   преобразованному record.
 
 Mapping rule применяется только после parser schema для того же
-`response_kind`. Конкретные field mappings находятся в
-`application/catalog_config/suppliers/<supplier>/mapping.py`, а не в общем engine.
+`response_kind`. Конкретные field mappings находятся в supplier config package
+приложения, а не в общем engine.
 
 ## Own product
 
 Словарь товара в едином формате application. Ключи результата преобразуются в
 обычные строки, например `"PartNum"`, `"NetPrice"`, `"GroupID"`.
 
-Состав own-схемы определён `OwnKey` в
-`application/catalog_config/schema.py`. Он принадлежит application, а не
-универсальному контракту библиотеки.
+Состав own-схемы, например application-owned `OwnKey`, принадлежит приложению,
+а не универсальному контракту библиотеки.
 
 ## Own catalog
 

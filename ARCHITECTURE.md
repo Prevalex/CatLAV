@@ -1,159 +1,90 @@
-# Разделение CatLAV на библиотеку и приложение
+# Граница CatLAV и приложений
 
-## Целевая граница
+## Текущее состояние
+
+CatLAV и рабочее приложение физически разделены:
 
 ```text
-CatLAV/
-├── catlav/                 # устанавливаемая библиотека
-├── catlav_scaffold/        # устанавливаемый authoring CLI
-├── application/            # временное приложение и его конфигурации
-│   ├── runtime.py          # создаёт facade из declarative settings
-│   ├── samples/
-│   └── catalog_config/
-│       ├── schema.py
-│       ├── response_kinds.py
-│       ├── settings.py
-│       └── suppliers/
-│           ├── asb/
-│           ├── erc/
-│           ├── mti/
-│           └── muk/
-├── tests/
-└── pyproject.toml
+CatLAV repository                 CatApp repository
+├── catlav/         ◀──────────── application/
+├── catlav_scaffold/   imports public API and owns configs
+├── examples/
+└── tests/
 ```
 
-Runtime-библиотека не импортирует `application` и не знает имён поставщиков.
-Приложение зависит от `catlav`, владеет целевой схемой `OwnKey`, сетевыми
-настройками, mapping-функциями, request/response vocabularies и четырьмя
-конфигурациями поставщиков.
-
-`catlav_scaffold` распространяется в том же distribution, но является
-отдельным authoring package, а не частью runtime API `catlav`. Он может
-динамически импортировать только application module, явно переданный автором
-через `--own-module`, чтобы прочитать `OwnKey` и сгенерировать Python imports.
-Обратной зависимости `catlav → catlav_scaffold` или `catlav → application`
-нет. Решение зафиксировано в
-[ADR-0008](docs/decisions/0008-distributed-scaffold-cli.md).
-
-Причины выбора этой границы и отклонённые варианты зафиксированы в
-[ADR-0001](docs/decisions/0001-library-application-boundary.md).
-
-## Декларативная настройка
-
-Приложение указывает Python-пакеты, внутри которых лежат конфигурационные
-подпакеты поставщиков:
-
-```python
-from application.catalog_config.response_kinds import ResponseKind
-from catlav import CatLAVSettings
-
-catlav_settings = CatLAVSettings(
-    response_kinds=tuple(ResponseKind),
-    supplier_packages=("application.catalog_config.suppliers",),
-)
-```
-
-Runtime composition остаётся в application code:
-
-```python
-from catlav import CatLAV
-
-from application.catalog_config.settings import catlav_settings
-
-
-catlav = CatLAV(catlav_settings)
-```
-
-`supplier_packages` содержит dotted Python import names, а не абсолютные или
-относительные пути файловой системы; значение выше соответствует
-`import application.catalog_config.suppliers`.
-
-Регистрация синхронно выполняется внутри `CatLAV(catlav_settings)`: для каждого явно
-указанного `supplier_packages` импортируются его непосредственные подпакеты и
-их `supplier_config` помещаются в in-memory registry под нормализованным
-`supplier_config["name"]`. `supplier_modules` вместо discovery импортирует
-только перечисленные точные пути модулей. Полный порядок запуска и примеры
-описаны в [настройке приложения](docs/application-setup.md).
-
-После настройки приложение обращается к поставщику по имени:
-
-```python
-products = catlav.fetch_and_map(
-    "erc",
-    "catalog",
-    variables={
-        "erc_email": "...",
-        "erc_pass": "...",
-        "erc_catalog_url": "...",
-    },
-)
-```
-
-## Публичные уровни API
-
-1. `CatLAV` — создаваемый приложением фасад над engine и registry. Он принимает
-   имя поставщика, находит его config и делегирует операции `fetch`, `parse` и
-   `map` общему движку.
-2. `SupplierRegistry` — in-memory mapping `supplier name → supplier_config`.
-   Он наполняется явно или через import-based discovery, нормализует имена и
-   запрещает повторную регистрацию одного поставщика.
-3. Функции `fetch_*`, `parse_*`, `map_records` — низкоуровневый API движка
-   для прямой работы с конфигурационным mapping.
-4. `FieldSpec`, `ProductDescriptor` и `catlav.converters` — строительные блоки
-   конфигураций.
-5. `DumpingClient` — необязательная диагностическая обёртка над синхронным
-   HTTP-клиентом для записи и последующего воспроизведения ответов.
-
-`catlav-scaffold` — отдельная command-line поверхность для authoring. Она не
-является шестым уровнем runtime API и не экспортируется из `catlav.__init__`.
+CatLAV распространяет reusable runtime package и authoring CLI. CatApp
+владеет own schema, конкретными supplier configs, request/response
+vocabularies, credentials loading и runtime policy. Решение о физическом
+разделении зафиксировано в [ADR-0009](docs/decisions/0009-separate-catapp-repository.md).
 
 ## Правила зависимости
 
-- `catlav/` может зависеть только от стандартной библиотеки и зависимостей из
+- `catlav/` зависит только от стандартной библиотеки и dependencies из
   `pyproject.toml`.
-- `catlav/` никогда не импортирует `application/`.
-- `catlav/` не импортирует `catlav_scaffold/`; установка CLI не меняет runtime
-  imports и зависимости библиотеки.
-- `catlav_scaffold/` импортирует application code только по явному dotted
-  module name. Такой module обязан быть importable и import-safe.
-- `application/` может импортировать публичный API `catlav`.
-- `application/catalog_config/` содержит декларации и не импортирует
-  `application/runtime.py`; создание facade принадлежит runtime composition.
-- Секреты передаются приложением через `variables`; библиотека не читает `.env`.
-- Новый поставщик добавляется как новый подпакет конфигураций, без ветвления в
-  движке.
-- Источник данных и его формат независимы: `source` выбирает HTTP или файл,
-  `response_format` выбирает JSON/XML/text/bytes/CSV/XLSX decoder.
-- Идентификатор запроса принадлежит приложению; семантику результата задаёт
-  отдельный application-owned `response_kind`.
-- Эти имена образуют независимые пространства: request IDs являются ключами
-  конкретных transport rules, response kinds — ключами семантических parser и
-  mapping stages. Совпадение имён допустимо, но не создаёт неявной связи.
-- Допустимые kinds объявляются в
-  `application/catalog_config/response_kinds.py`, передаются
-  через `CatLAVSettings` и проверяются registry при startup.
-- Parser-схемы находятся в `supplier_config["parsers"]` и адресуются по
-  `response_kind`, а не по transport request ID.
-- Mapping-схемы находятся в `supplier_config["mappings"]` и также адресуются
-  по `response_kind`.
-- `response_kind` не выбирает алгоритм engine: доступная глубина обработки
-  определяется наличием parser и mapping для этого kind.
-- Диагностическая запись HTTP не встроена в конфигурации поставщиков:
-  приложение явно передаёт `DumpingClient` через аргумент `client`.
+- `catlav/` не импортирует CatApp и не знает его package names.
+- `catlav/` не импортирует `catlav_scaffold/`.
+- `catlav_scaffold/` может динамически импортировать только явно переданный
+  application module во время authoring.
+- Приложение импортирует публичный API установленного package `catlav`.
+- Секреты передаются приложением через `variables`; библиотека не читает
+  `.env` и не выбирает TLS, retry, persistence или scheduling policy.
+- Supplier-specific правила остаются application-owned config modules; новый
+  supplier не требует branch в `catlav/engine.py`.
 
-Связанные решения о request semantics, decoders и replay перечислены в
-[индексе ADR](docs/decisions/README.md).
+## Runtime composition
 
-## Этапы миграции
+Приложение объявляет допустимые response kinds и import sources:
 
-- [x] Создать устанавливаемый пакет `catlav`.
-- [x] Перенести общий движок, схемы, конвертеры и утилиты.
-- [x] Перенести четыре прикладные конфигурации в `application`.
-- [x] Добавить декларативную регистрацию конфигурационных пакетов.
-- [x] Передать application владение response kind vocabulary.
-- [x] Отделить `catalog_config` declarations от application runtime composition.
-- [x] Перевести smoke-проверки на новый публичный API.
-- [x] Добавить packaging-конфигурацию и контрактные тесты.
-- [x] Распространять config scaffold как отдельный authoring package и console
-  command без расширения runtime API.
-- [ ] После стабилизации библиотеки вынести `application/` в отдельный проект.
+```python
+from catlav import CatLAV, CatLAVSettings
+
+
+settings = CatLAVSettings(
+    response_kinds=("catalog", "groups"),
+    supplier_modules=("my_app.suppliers.demo",),
+)
+catlav = CatLAV(settings)
+```
+
+`CatLAV(settings)` синхронно создаёт in-memory registry, импортирует только
+указанные modules/packages и проверяет request/parser/mapping kinds до I/O.
+Импорт config module обязан быть безопасным: без credentials loading, facade
+construction и supplier requests.
+
+`supplier_modules` содержит точные dotted module names. `supplier_packages`
+содержит parent packages, непосредственные child packages которых нужно
+обнаружить. Это import names, не filesystem paths.
+
+## Public API levels
+
+1. `CatLAV` — facade по supplier name.
+2. `SupplierRegistry` — in-memory config registry.
+3. `fetch_*`, `parse_*`, `map_records` — engine functions для прямой работы с
+   config mapping.
+4. `FieldSpec`, `ProductDescriptor` и converters — building blocks configs.
+5. `DumpingClient` — явная диагностическая HTTP wrapper.
+
+`catlav-scaffold` — отдельная authoring surface и не экспортируется из
+`catlav.__init__`.
+
+## Семантические инварианты
+
+- Application-defined request ID адресует один transport rule.
+- Обязательный `response_kind` этого rule адресует application-declared
+  semantic parser/mapping sections.
+- Request IDs и response kinds независимы даже при совпадении строк.
+- Registry проверяет response kinds при startup; общий engine не содержит их
+  фиксированного списка.
+- Доступная глубина обработки определяется наличием parser/mapping section.
+- Source (`http`/`file`) и response format независимы.
+- Diagnostic recording подключается явным `client`, а не supplier config.
+
+## История миграции
+
+- [x] Создан устанавливаемый package `catlav`.
+- [x] Общий engine отделён от supplier configs и own schema.
+- [x] Добавлена declarative import-based registration.
+- [x] Request/response vocabularies переданы application.
+- [x] Scaffold распространён как отдельный authoring package.
+- [x] `application/` и application-specific tests перенесены в CatApp.
+- [x] CatLAV tests и docs не требуют checkout CatApp.

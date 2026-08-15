@@ -39,10 +39,7 @@ flowchart TB
 Обычная точка входа:
 
 ```python
-from application.catalog_config.request_ids import RequestId
-
-
-products = catlav.fetch_and_map("erc", RequestId.catalog, variables=secrets)
+products = catlav.fetch_and_map("demo", "daily_catalog", variables=secrets)
 ```
 
 `CatLAV` получает config из `SupplierRegistry` и передаёт его вместе с
@@ -67,7 +64,7 @@ supplier config по vocabulary из `CatLAVSettings.response_kinds`.
 
 - `catlav/application.py`;
 - `catlav/registry.py`;
-- `application/runtime.py` и `application/catalog_config/settings.py`.
+- runtime composition и catalog settings конкретного приложения.
 
 ### 2. Выбирается request rule и response kind
 
@@ -290,20 +287,20 @@ decoded response
 - `fields`;
 - `two_level_dict`.
 
-Текущие groups configs не имеют mapping, поэтому pipeline заканчивается на
-parsed group rows.
+Если application config не задаёт mapping для taxonomy kind, pipeline
+заканчивается на parsed group rows.
 
-## Rate и extended
+## Transport-only response kind
 
-Сейчас application configs не задают для этих kinds parser или mapping:
+Application config может не задавать для отдельного kind parser или mapping:
 
 ```python
 data = catlav.fetch(
-    "erc",
-    RequestId.currency,
+    "demo",
+    "currency",
     variables=secrets,
 )
-validate_response(data, catlav.config("erc"))
+validate_response(data, catlav.config("demo"))
 ```
 
 Путь:
@@ -316,11 +313,10 @@ request preparation
 ```
 
 Интерпретация структуры результата остаётся ответственностью application.
-Request ID `currency` здесь объявляет application kind `rate`. Если supplier
-config добавит `parsers[ResponseKind.rate]` или
-`parsers[ResponseKind.extended]`, generic parsing API начнёт работать без
-изменения engine. При наличии соответствующего `mappings[response_kind]`
-доступен и полный mapping pipeline.
+Request ID `currency` здесь может объявлять kind `rate`. Если supplier config
+добавит `parsers["rate"]`, generic parsing API начнёт работать без изменения
+engine. При наличии соответствующего `mappings[response_kind]` доступен и
+полный mapping pipeline.
 
 ## DumpingClient
 
@@ -402,7 +398,7 @@ decoded dump
 | Этап | Исключение | Начать проверку |
 | --- | --- | --- |
 | Supplier registration | `SupplierConfigError` | `response_kinds.py`, request/parser/mapping keys |
-| Supplier lookup | `SupplierNotFoundError` | `application/runtime.py`, catalog settings, registry contents |
+| Supplier lookup | `SupplierNotFoundError` | runtime composition, catalog settings, registry contents |
 | Request config и variables | `SupplierRequestError` | `transport.py`, `required_variables`, placeholders |
 | HTTP/file I/O | `SupplierRequestError` | URL/path, timeout, credentials, network, encoding |
 | JSON/XML/CSV/XLSX decoding | `SupplierRequestError` | Raw body или `.dmp`, `response_format` |

@@ -11,8 +11,7 @@
 1. [Карта проекта](../PROJECT_MAP.md) — границы, компоненты и точки входа.
 2. [Глоссарий](glossary.md) — точные значения терминов.
 3. [Поток данных](data-flow.md) — путь от request rule до результата.
-4. [Архитектура](../ARCHITECTURE.md) — зависимость library/application и
-   ограничения текущей миграции.
+4. [Архитектура](../ARCHITECTURE.md) — граница CatLAV и внешних приложений.
 5. [Архитектурные решения](decisions/README.md) — почему выбраны действующие
    границы и pipeline.
 
@@ -26,9 +25,9 @@
 | Описать HTTP- или file-запрос | [Конфигурация](configuration.md) |
 | Различить request ID и response kind | [Глоссарий](glossary.md#request-id-и-response-kind) |
 | Настроить parser и mapping | [Конфигурация](configuration.md) |
-| Объявить application response kinds | [Настройка приложения](application-setup.md) |
-| Зарегистрировать config packages в приложении | [Настройка приложения](application-setup.md) |
-| Передать credentials и запустить web smoke | [Настройка приложения](application-setup.md) |
+| Объявить application response kinds | [Composition приложения](application-setup.md) |
+| Зарегистрировать config packages в приложении | [Composition приложения](application-setup.md) |
+| Передать credentials | [Composition приложения](application-setup.md) |
 | Добавить нового поставщика | [Добавление поставщика](adding-supplier.md) |
 | Сохранить ответ и воспроизвести его без сети | [Отладка и replay](debugging.md) |
 | Понять исключение или выбрать первую проверку | [Отладка и replay](debugging.md) |
@@ -49,3 +48,5 @@
 - наличие docstring и исполнимость examples закреплены
   [`tests/test_documented_contracts.py`](../tests/test_documented_contracts.py)
   и [`tests/test_examples.py`](../tests/test_examples.py).
+- application-specific configs, smoke tests и business rules проверяются в
+  отдельном репозитории [CatApp](https://github.com/Prevalex/CatApp).

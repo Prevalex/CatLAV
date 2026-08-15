@@ -30,7 +30,7 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["catlav", "catlav.*", "catlav_scaffold", "catlav_scaffold.*"]
-exclude = ["application*", "tests*", "tools*", "proposals*"]
+exclude = ["tests*", "tools*", "proposals*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
