@@ -17,11 +17,19 @@ CatLAV распространяет reusable runtime package и authoring CLI. C
 vocabularies, credentials loading и runtime policy. Решение о физическом
 разделении зафиксировано в [ADR-0009](docs/decisions/0009-separate-catapp-repository.md).
 
+Для интеграции ReCat в этом checkout также есть package
+`catlav_recat_config/`. Это поставляемый снимок CatApp `application/` под
+отдельным import root. Он нужен ReCat как стабильная supplier-config
+dependency, но не меняет generic boundary: `catlav/` не импортирует
+`catlav_recat_config/`, а общий engine по-прежнему не знает supplier names.
+
 ## Правила зависимости
 
 - `catlav/` зависит только от стандартной библиотеки и dependencies из
   `pyproject.toml`.
 - `catlav/` не импортирует CatApp и не знает его package names.
+- `catlav/` не импортирует `catlav_recat_config/`; ReCat или другое
+  приложение импортирует этот config package явно.
 - `catlav/` не импортирует `catlav_scaffold/`.
 - `catlav_scaffold/` может динамически импортировать только явно переданный
   application module во время authoring.

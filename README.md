@@ -9,11 +9,16 @@ supplier schema и mapping задаются конфигурацией; общи
 
 - `catlav/` — runtime library;
 - `catlav_scaffold/` — CLI для создания application-owned конфигураций;
+- `catlav_recat_config/` — packaged copy of the ReCat supplier configuration,
+  copied from CatApp for ReCat integration;
 - `examples/` — самодостаточные offline examples;
 - `tests/` — только library contracts.
 
 Рабочее приложение и конфигурации ASB/ERC/MTI/MUK/DEPS находятся в отдельном
-репозитории [CatApp](https://github.com/Prevalex/CatApp).
+репозитории [CatApp](https://github.com/Prevalex/CatApp). CatApp остается
+местом отладки и модификации application config; `catlav_recat_config` является
+снимком этой конфигурации, который можно импортировать из ReCat без зависимости
+от отдельного checkout CatApp.
 
 ## Установка
 

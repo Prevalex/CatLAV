@@ -29,8 +29,18 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["catlav", "catlav.*", "catlav_scaffold", "catlav_scaffold.*"]
+include = [
+    "catlav",
+    "catlav.*",
+    "catlav_scaffold",
+    "catlav_scaffold.*",
+    "catlav_recat_config",
+    "catlav_recat_config.*",
+]
 exclude = ["tests*", "tools*", "proposals*"]
+
+[tool.setuptools.package-data]
+catlav_recat_config = ["samples/*.json", "samples/scaffold_inputs/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
