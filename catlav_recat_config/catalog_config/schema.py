@@ -8,8 +8,9 @@ metadata; CatLAV itself does not prescribe this schema.
 from __future__ import annotations
 
 from enum import StrEnum
+from types import NoneType
 
-from catlav.converters import to_any, to_bool, to_float, to_int, to_str
+from catlav.converters import to_any, to_bool, to_float, to_int_none, to_str
 from catlav.schema import FieldSpec, ProductDescriptor
 
 
@@ -92,7 +93,13 @@ OWN_FIELDS = {
     OwnKey.RrpPrice: FieldSpec(OwnKey.RrpPrice, float, to_float, xl_cell_type_float, "Float"),
     OwnKey.RrpIsUAH: FieldSpec(OwnKey.RrpIsUAH, bool, to_bool, xl_cell_type_gen, "Y/N"),
     OwnKey.RrpCtrl: FieldSpec(OwnKey.RrpCtrl, bool, to_bool, xl_cell_type_gen, "Y/N"),
-    OwnKey.WarrTerm: FieldSpec(OwnKey.WarrTerm, int, to_int, xl_cell_type_int, "Float"),
+    OwnKey.WarrTerm: FieldSpec(
+        OwnKey.WarrTerm,
+        (int, NoneType),
+        to_int_none,
+        xl_cell_type_int,
+        "Warranty term; null means unknown or not applicable",
+    ),
     OwnKey.WarrUnit: FieldSpec(OwnKey.WarrUnit, str, to_str, xl_cell_type_text, "Y/M/D"),
     OwnKey.NoMinOrd: FieldSpec(OwnKey.NoMinOrd, bool, to_bool, xl_cell_type_gen, "Y/N"),
     OwnKey.DistName: FieldSpec(OwnKey.DistName, str, to_str, xl_cell_type_text, "Text"),
