@@ -1,7 +1,7 @@
 @Echo Off
 if not "%~1"=="*" Goto :help
 
-set $catPath=%.WRK%\CodeWorks\Pycharm\Wrk\PyCat\.PyCat.Cat
+set $catPath=%.WRK%\CodeWorks\Repos\Wrk\PyCat\.PyCat.Cat
 for %%f in (%$catPath%\SRC_*.json) do call :Gen "%%~nf" "%%~f"
 Goto :EOF
 
