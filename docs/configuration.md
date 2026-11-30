@@ -471,6 +471,11 @@ header оборачиваются в `SupplierRequestError` с supplier/request 
 
 ## Parser и mapping
 
+В CatLAV 0.2 все field mappings имеют контракт `(record, context)`.
+Подготовленные справочники передаются отдельным `context=`; автоматической
+загрузки ресурсов нет. Правила владения контекстом и миграция старых функций
+описаны в [каноническом mapping contract](../SUPPLIER_CONFIG.md#mapping-context).
+
 Parser и mapping адресуются по `response_kind`, но существуют независимо от
 request IDs:
 

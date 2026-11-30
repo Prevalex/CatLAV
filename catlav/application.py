@@ -134,6 +134,8 @@ class CatLAV:
         self,
         supplier: str,
         request_id: str,
+        *,
+        context: Mapping[str, Any] | None = None,
         **kwargs: Any,
     ) -> list[dict[str, Any]]:
         """Fetch, parse, and map a request through its configured response kind.
@@ -141,10 +143,13 @@ class CatLAV:
         ``kwargs`` are forwarded to :func:`catlav.fetch_and_map_response`.
         The method returns new target dictionaries, performs synchronous I/O,
         and propagates registry/request/parse or mapping-callable errors.
+        ``context`` supplies prepared mapping resources separately from transport
+        ``variables``; the facade does not load resources automatically.
         """
         return fetch_and_map_response(
             request_id,
             self.config(supplier),  # type: ignore[arg-type]
+            context=context,
             **kwargs,
         )
 
@@ -190,17 +195,23 @@ class CatLAV:
         supplier: str,
         data: Any,
         response_kind: str,
+        *,
+        context: Mapping[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         """Parse and map decoded data through the configured response pipeline.
 
         Returns newly allocated target dictionaries without I/O or input
         mutation. Registry, parse, conversion, and mapping-callable errors are
         propagated unchanged.
+
+        ``context`` supplies prepared resources to ``mapping(record, context)``;
+        omission creates an empty context for this operation.
         """
         return parse_and_map_response(
             data,
             response_kind,
             self.config(supplier),  # type: ignore[arg-type]
+            context=context,
         )
 
 __all__ = ["CatLAV", "CatLAVSettings"]

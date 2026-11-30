@@ -21,7 +21,8 @@ from catlav import (
 )
 
 SAMPLE_DIR = Path(__file__).with_name("samples")
-supplier_configs = catlav.suppliers
+# Registry exposes read-only mappings; the low-level smoke APIs accept dictionaries.
+supplier_configs = {name: dict(config) for name, config in catlav.suppliers.items()}
 
 TEST_CASES = [
     ("erc", RequestId.catalog),

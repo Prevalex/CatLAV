@@ -20,10 +20,20 @@ application-owned config
 → application-owned result
 ```
 
-В этом репозитории находятся только библиотека, authoring CLI, generic
-examples и library tests. Рабочее приложение с ASB, ERC, MTI, MUK, WIP DEPS,
+Mapping API 0.2 принимает подготовленные справочники через `context=`.
+Для каждого вызова создаётся `MappingContext`, который передаётся field rules
+как второй аргумент. Контекст и transport variables независимы; автоматическая
+загрузка ресурсов пока не выполняется. Канонический контракт:
+[Mapping context](SUPPLIER_CONFIG.md#mapping-context).
+
+Основной код репозитория — библиотека, authoring CLI, generic examples и
+их tests. Рабочее приложение с ASB, ERC, MTI, MUK, WIP DEPS,
 own-схемой и credentials policy вынесено в отдельный репозиторий
 [CatApp](https://github.com/Prevalex/CatApp).
+
+Поставляемая копия application configs находится в `catlav_recat_config/` и
+проверяется на совместимость с текущим mapping API. Она остаётся отдельным
+config package; подробнее о границе — в [ARCHITECTURE.md](ARCHITECTURE.md).
 
 Зависимость направлена только `CatApp/application → catlav`. `catlav/` не
 импортирует CatApp, не знает конкретных поставщиков, не читает `.env` и не
@@ -38,6 +48,7 @@ own-схемой и credentials policy вынесено в отдельный р
 | `catlav/application.py` | Generic facade `CatLAV` и `CatLAVSettings` |
 | `catlav/registry.py` | Import-based registration и config validation |
 | `catlav/schema.py` | `FieldSpec` и `ProductDescriptor` |
+| `catlav/context.py` | Контекст справочников для одной mapping-операции |
 | `catlav/dumping.py` | Диагностическая запись и offline replay |
 | `catlav_scaffold/` | Устанавливаемый authoring CLI `catlav-scaffold` |
 | `examples/` | Самодостаточные offline application examples |

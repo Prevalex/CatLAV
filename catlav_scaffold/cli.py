@@ -621,6 +621,7 @@ def render_mapping(
         "    raise NotImplementedError(f\"Mapping for {field_name!r} must be implemented\")",
         "",
         "",
+        "# context contains reference data prepared by the caller; mapping performs no I/O.",
         "supplier_to_own = {",
     ]
     for guess in guesses:
@@ -631,7 +632,7 @@ def render_mapping(
                 [
                     f"    # {MAPPING_REVIEW_COMMENT}",
                     f"    OwnKey.{own_enum}: (",
-                    f"        lambda record: record[SupplierKey.{source_enum}]",
+                    f"        lambda record, context: record[SupplierKey.{source_enum}]",
                     "    ),",
                 ]
             )
@@ -640,7 +641,7 @@ def render_mapping(
                 [
                     f"    # {MAPPING_REQUIRED_COMMENT}",
                     f"    OwnKey.{own_enum}: (",
-                    f'        lambda record: _mapping_required({guess.own_key!r})',
+                    f'        lambda record, context: _mapping_required({guess.own_key!r})',
                     "    ),",
                 ]
             )

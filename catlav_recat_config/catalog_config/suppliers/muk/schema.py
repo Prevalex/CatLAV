@@ -66,7 +66,7 @@ class SupplierKey(StrEnum):
     EAN = "EAN"
 
 
-SUPPLIER_FIELDS = {
+SUPPLIER_FIELDS: dict[StrEnum, FieldSpec] = {
     SupplierKey.NAME: FieldSpec(SupplierKey.NAME, str, to_str, xl_cell_type_gen, "", False),
     SupplierKey.FULL_NAME: FieldSpec(SupplierKey.FULL_NAME, (str, NoneType), to_str_none, xl_cell_type_gen, "", False),
     SupplierKey.PART_NUMBER: FieldSpec(SupplierKey.PART_NUMBER, str, to_str, xl_cell_type_gen, "", False),

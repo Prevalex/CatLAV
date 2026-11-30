@@ -20,6 +20,7 @@ from typing import Any, Callable, Literal, Mapping, Protocol, TypedDict, cast
 import jsonpath
 import xmltodict
 
+from .context import MappingContext, MappingFunction
 from .kinds import normalize_response_kind
 from .utils import apply_cvt_dict_to_dicts, map_dic_to_dic
 
@@ -279,12 +280,13 @@ class MappingRule(TypedDict):
     """Type-checking shape of one parsed-record mapping stage.
 
     ``source_descriptor`` supplies source-field converters and ``mapping``
-    maps target keys to callables. Runtime validation occurs when
+    maps target keys to callables receiving ``(record, context)``.
+    Runtime validation occurs when
     :func:`parse_and_map_response` selects the rule by ``response_kind``.
     """
 
     source_descriptor: Any
-    mapping: Mapping[Any, Callable[[Mapping[str, Any]], Any]]
+    mapping: Mapping[Any, MappingFunction]
 
 
 def _require_request_variables(
@@ -780,6 +782,8 @@ def fetch_and_parse_response(
 def fetch_and_map_response(
     request_id: str,
     supplier_config: dict[str, Any],
+    *,
+    context: Mapping[str, Any] | None = None,
     **fetch_kwargs: Any,
 ) -> list[dict[str, Any]]:
     """
@@ -787,7 +791,9 @@ def fetch_and_map_response(
 
     The request rule selects `response_kind`; the matching entries in
     ``parsers`` and ``mappings`` select the processing stages. Keyword
-    arguments are forwarded to :func:`fetch_response`.
+    arguments other than ``context`` are forwarded to :func:`fetch_response`.
+    ``context`` supplies already loaded resources to two-argument field mappings;
+    it is never sent to the HTTP client.
 
     Returns:
         Newly allocated target dictionaries with string keys.
@@ -804,7 +810,9 @@ def fetch_and_map_response(
     """
     response_kind = get_response_kind(request_id, supplier_config)
     data = fetch_response(request_id, supplier_config, **fetch_kwargs)
-    return parse_and_map_response(data, response_kind, supplier_config)
+    # Справочники нужны обработке товаров; credentials и параметры HTTP
+    # по-прежнему проходят отдельно через fetch_kwargs / variables.
+    return parse_and_map_response(data, response_kind, supplier_config, context=context)
 
 
 def _first_match(data: Any, path: str, default: Any = None) -> Any:
@@ -1039,7 +1047,9 @@ def _stringify_keys(dic: Mapping[Any, Any]) -> dict[str, Any]:
 def map_records(
     records: list[dict[str, Any]],
     source_descriptor: Any,
-    mapping: Mapping[Any, Callable[[Mapping[str, Any]], Any]],
+    mapping: Mapping[Any, MappingFunction],
+    *,
+    context: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """
     Convert parsed record dictionaries using a descriptor and field mapping.
@@ -1048,28 +1058,35 @@ def map_records(
         records: Parsed supplier records.
         source_descriptor: ProductDescriptor-like object that provides source
             field type conversion functions through `dict_view()`.
-        mapping: Target keys mapped to callables that compute values from one
-            typed supplier record.
+        mapping: Target keys mapped to callables receiving ``(record, context)``.
+            The record has already passed source-field conversion.
+        context: Application resources, already loaded and normalized. Names are
+            copied into a read-only MappingContext for this call. Resource objects
+            are shared and must be treated as read-only. Omission creates a fresh
+            empty context. No resources are loaded here.
 
     Returns:
         New mapped dictionaries with plain string keys. Input records are
         copied before type conversion.
 
     Raises:
-        TypeError: If records or configured converters do not satisfy the
-            conversion helper contract.
+        TypeError: If context is not a mapping, or records/configured converters
+            do not satisfy the conversion helper contract.
         Exception: Source converters and target mapping callables propagate
             their own exceptions unchanged.
 
     The input dictionaries are not mutated. Only their shallow copies are
     type-converted before mapping.
     """
+    # Один контекст обслуживает все поля и товары этой обработки. Новый вызов
+    # получает новый контейнер, поэтому состав справочников не «протекает» между загрузками.
+    mapping_context = MappingContext(context)
     typed_records = [record.copy() for record in records]
     type_map = source_descriptor.dict_view(key="key", value="fun")
     apply_cvt_dict_to_dicts(typed_records, type_map)
 
     return [
-        _stringify_keys(map_dic_to_dic(record, mapping))
+        _stringify_keys(map_dic_to_dic(record, mapping, context=mapping_context))
         for record in typed_records
     ]
 
@@ -1119,6 +1136,8 @@ def parse_and_map_response(
     data: Any,
     response_kind: str,
     supplier_config: dict[str, Any],
+    *,
+    context: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Parse decoded data and apply the mapping configured for its kind.
 
@@ -1126,6 +1145,8 @@ def parse_and_map_response(
         data: Already decoded supplier response.
         response_kind: Semantic key selecting both parser and mapping rules.
         supplier_config: Config containing ``parsers`` and ``mappings``.
+        context: Prepared resources for two-argument mappings. Forwarded to
+            :func:`map_records`; never loaded or saved by this function.
 
     Returns:
         Newly allocated target dictionaries with string keys.
@@ -1153,4 +1174,5 @@ def parse_and_map_response(
         records,
         mapping_rule["source_descriptor"],
         mapping_rule["mapping"],
+        context=context,
     )

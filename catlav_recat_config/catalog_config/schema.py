@@ -74,7 +74,7 @@ class OwnKey(StrEnum):
     GroupNam = "GroupNam"
 
 
-OWN_FIELDS = {
+OWN_FIELDS: dict[StrEnum, FieldSpec] = {
     OwnKey.SrcIndex: FieldSpec(OwnKey.SrcIndex, str, to_str, xl_cell_type_text, "Text"),
     OwnKey.Avail: FieldSpec(OwnKey.Avail, str, to_str, xl_cell_type_text, "Y/N"),
     OwnKey.UahPrice: FieldSpec(OwnKey.UahPrice, float, to_float, xl_cell_type_float, "Float"),

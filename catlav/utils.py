@@ -8,6 +8,8 @@ import urllib.parse
 from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
+from .context import MappingContext, MappingFunction
+
 
 SHORT_UID_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
@@ -58,11 +60,14 @@ def match_dict_by_key_value(list_of_dicts: list[dict[str, Any]], key_name: str, 
 
 def map_dic_to_dic(
     dic_in: Mapping[str, Any],
-    map_tbl: Mapping[Any, Callable[[Mapping[str, Any]], Any]],
+    map_tbl: Mapping[Any, MappingFunction],
     order: Iterable[Any] | None = None,
+    *,
+    context: MappingContext,
 ) -> dict[Any, Any]:
+    """Evaluate target fields with one typed record and its operation's context."""
     keys = order if order is not None else map_tbl.keys()
-    return {key: map_tbl[key](dic_in) for key in keys}
+    return {key: map_tbl[key](dic_in, context) for key in keys}
 
 
 def apply_cvt_dict_to_dicts(

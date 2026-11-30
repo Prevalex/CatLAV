@@ -29,6 +29,12 @@ rule может объявлять для него response kind `catalog`; fetc
 - Parsing работает, mapping нет — проверяйте descriptor, типы source fields и
   mapping functions.
 
+В CatLAV 0.2 field mapping получает `(record, context)`. `TypeError` о числе
+аргументов обычно означает старое одноаргументное правило. При `KeyError` на
+имени справочника проверьте переданный `context=`: ресурсы не загружаются и не
+сохраняются между вызовами автоматически. При отсутствии ID внутри справочника
+проверяйте его нормализацию и данные товара.
+
 Для supplier error в transport-only ответе используйте
 `validate_response()` явно.
 

@@ -21,6 +21,7 @@ ADR фиксируют не полный контракт, а причину у�
 7. [ADR-0007: application-owned request IDs](0007-application-owned-request-ids.md).
 8. [ADR-0008: distributed scaffold CLI outside runtime API](0008-distributed-scaffold-cli.md).
 9. [ADR-0009: отдельный репозиторий CatApp](0009-separate-catapp-repository.md).
+10. [ADR-0010: явный контекст для field mapping](0010-mapping-context.md).
 
 Новые ADR добавляются отдельным нумерованным файлом. Принятое решение не
 переписывается задним числом: изменение направления оформляется новым ADR со

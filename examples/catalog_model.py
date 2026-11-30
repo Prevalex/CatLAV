@@ -44,10 +44,10 @@ SOURCE_DESCRIPTOR = ProductDescriptor(
 )
 
 SOURCE_TO_OWN = {
-    OwnKey.part_number: lambda record: record[SourceKey.sku],
-    OwnKey.name: lambda record: record[SourceKey.product_name],
-    OwnKey.price: lambda record: record[SourceKey.price],
-    OwnKey.stock: lambda record: record[SourceKey.stock],
+    OwnKey.part_number: lambda record, context: record[SourceKey.sku],
+    OwnKey.name: lambda record, context: record[SourceKey.product_name],
+    OwnKey.price: lambda record, context: record[SourceKey.price],
+    OwnKey.stock: lambda record, context: record[SourceKey.stock],
 }
 
 SAMPLE_RESPONSE = {

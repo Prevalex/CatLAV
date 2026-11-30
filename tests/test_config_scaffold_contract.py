@@ -505,6 +505,7 @@ def test_generated_mapping_marks_guesses_and_missing_rules_in_english() -> None:
     assert "TODO: inferred mapping; verify against the business rules." in code
     assert "TODO: mapping requires implementation." in code
     assert "record[SupplierKey.code]" in code
+    assert "lambda record, context:" in code
     assert '_mapping_required(\'Calculated\')' in code
 
 

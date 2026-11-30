@@ -9,10 +9,12 @@ class RequestId(StrEnum):
     catalog = "catalog"
     currency = "currency"
     groups = "groups"
+    open_connection = "open_connection"
+    close_connection = "close_connection"
+    vendors = "vendors"
 
 
 REQUEST_IDS: tuple[RequestId, ...] = tuple(RequestId)
 
 
 __all__ = ["REQUEST_IDS", "RequestId"]
-

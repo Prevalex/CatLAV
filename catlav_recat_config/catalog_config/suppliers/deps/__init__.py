@@ -14,10 +14,28 @@ from .transport import REQUESTS
 
 supplier_config = {
     "name": SUPPLIER_NAME,
+    "error": {
+        "status_path": "$.status",
+        "ok_value": "ok",
+        "message_path": "$.report",
+    },
     "parsers": {
         ResponseKind.catalog: {
             "kind": "items",
-            "path": '$["prod_list"][*]',
+            "path": "$.result.products[*]",
+        },
+        ResponseKind.groups: {
+            "kind": "groups",
+            # Descend through every level; existence includes roots with parent_id=0.
+            "path": "$.result..[?(@.parent_id)]",
+            "transform": {
+                "kind": "fields",
+                "fields": ["parent_id", "id", "name"],
+            },
+        },
+        ResponseKind.vendors: {
+            "kind": "items",
+            "path": "$.result[*]",
         },
     },
     "mappings": {
@@ -37,4 +55,3 @@ __all__ = [
     "supplier_descriptor",
     "supplier_to_own",
 ]
-

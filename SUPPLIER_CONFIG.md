@@ -481,24 +481,28 @@ from .schema import SupplierKey
 
 
 supplier_to_own = {
-    OwnKey.part_number: lambda record: record[SupplierKey.sku],
-    OwnKey.name: lambda record: record[SupplierKey.title],
-    OwnKey.vendor: lambda record: record[SupplierKey.brand],
-    OwnKey.price: lambda record: record[SupplierKey.net_price],
-    OwnKey.stock: lambda record: record[SupplierKey.quantity],
+    OwnKey.part_number: lambda record, context: record[SupplierKey.sku],
+    OwnKey.name: lambda record, context: record[SupplierKey.title],
+    OwnKey.vendor: lambda record, context: record[SupplierKey.brand],
+    OwnKey.price: lambda record, context: record[SupplierKey.net_price],
+    OwnKey.stock: lambda record, context: record[SupplierKey.quantity],
 }
 ```
 
-Each value is called with one shallow copy of a supplier record after
-source-field conversion. It computes one output value.
+Each value is called as `mapping(record, context)`. The record is a shallow
+copy after source-field conversion; context contains prepared reference data.
+Each function computes one output value. Functions that need no references
+still accept the second argument.
 
 Use named functions for business rules that deserve explanation or testing:
 
 ```python
 from typing import Any, Mapping
 
+from catlav import MappingContext
 
-def available_stock(record: Mapping[str, Any]) -> int:
+
+def available_stock(record: Mapping[str, Any], context: MappingContext) -> int:
     physical = int(record[SupplierKey.quantity])
     reserved = int(record.get("reserved", 0))
     return max(physical - reserved, 0)
@@ -511,6 +515,49 @@ Important mapping behavior:
 - original decoded and parsed dictionaries are not modified;
 - target keys become plain strings in the returned records;
 - converter and mapping exceptions propagate to the caller.
+
+### Mapping context
+
+**Breaking change in CatLAV 0.2:** all target field mapping functions receive
+two arguments. Replace `lambda record: ...` with `lambda record, context: ...`.
+There is no fallback to the old arity. Source-field converters in `FieldSpec`
+and `prepare_variables` keep their existing signatures.
+
+An existing one-record business helper can keep its own signature: bind it as
+`lambda record, context: existing_helper(record)`. Only the callable stored in
+the field mapping must accept both arguments.
+
+The caller passes reference data with the keyword-only `context=` argument:
+
+```python
+resources = {"vendors": {"ACME": "Acme Incorporated"}}
+products = parse_and_map_response(
+    data, ResponseKind.catalog, supplier_config, context=resources,
+)
+```
+
+A field rule can use it directly:
+
+```python
+OwnKey.vendor: lambda record, context: context["vendors"][record[SupplierKey.brand]]
+```
+
+`context=` is supported by `map_records`, `parse_and_map_response`,
+`fetch_and_map_response`, `CatLAV.parse_and_map`, and `CatLAV.fetch_and_map`.
+It accepts a mapping, including a public `MappingContext` instance, or `None`.
+It is separate from transport `variables=` and is never sent to the HTTP client.
+
+Every mapping operation creates a new `MappingContext`. All target field rules
+and records in that operation share it. Its resource-name dictionary is copied
+and read-only; later operations do not inherit it. Omission creates an empty
+context. Missing resource names raise `KeyError`; wrong mapping arity raises
+`TypeError`. Ordinary mapping exceptions propagate without retry or fallback.
+
+Resource objects themselves are **shared**, not deeply copied or frozen. Treat
+their contents as read-only, including dictionaries and taxonomy objects.
+Application code owns names, formats and preparation of resources. CatLAV does
+not load them automatically, cache them globally, or define category/vendor
+vocabularies. Dependency-driven loading is outside this release's scope.
 
 ## 8. Declare transport requests
 
@@ -1187,7 +1234,7 @@ Use these when you already manage configuration selection:
 - `fetch_and_map_response(request_id, supplier_config, ...)`;
 - `parse_response(data, response_kind, supplier_config)`;
 - `parse_and_map_response(data, response_kind, supplier_config)`;
-- `map_records(records, source_descriptor, mapping)`;
+- `map_records(records, source_descriptor, mapping, *, context=None)`;
 - `validate_response(data, supplier_config)`.
 
 Runtime fetch options include:

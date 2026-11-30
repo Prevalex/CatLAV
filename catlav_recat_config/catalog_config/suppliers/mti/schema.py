@@ -58,7 +58,7 @@ class SupplierKey(StrEnum):
     volume = "volume"
 
 
-SUPPLIER_FIELDS = {
+SUPPLIER_FIELDS: dict[StrEnum, FieldSpec] = {
     SupplierKey.esd_return_type: FieldSpec(
         SupplierKey.esd_return_type, Any, None, xl_cell_type_gen, "", False
     ),

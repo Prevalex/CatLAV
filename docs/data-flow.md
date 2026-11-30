@@ -235,8 +235,15 @@ converters.
 
 ### 9. Формируется mapped record
 
+Вызывающий код передаёт ранее подготовленные справочники через `context=`.
+`map_records()` создаёт отдельный `MappingContext` и передаёт его вместе с
+типизированным record каждой field mapping function. Состав ресурсов защищён
+от изменения; сами объекты ресурсов используются только для чтения. Контекст
+не хранится в supplier config, не загружается автоматически и не уходит в HTTP.
+Подробный контракт: [Mapping context](../SUPPLIER_CONFIG.md#mapping-context).
+
 `supplier_config["mappings"][response_kind]["mapping"]` вычисляет каждое
-target field по преобразованному supplier record. Enum-like keys результата
+target field по преобразованному supplier record и контексту. Enum-like keys результата
 превращаются в обычные строки.
 
 Концептуальный пример:

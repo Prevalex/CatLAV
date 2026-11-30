@@ -13,7 +13,6 @@ from catlav.converters import (
     to_str,
 )
 
-
 SUPPLIER_NAME = "deps"
 
 
@@ -37,10 +36,10 @@ class SupplierKey(StrEnum):
     hasAttributes = 'hasAttributes'
 
 
-SUPPLIER_FIELDS = {
+SUPPLIER_FIELDS: dict[StrEnum, FieldSpec] = {
     SupplierKey.product_id: FieldSpec(
         SupplierKey.product_id,
-        int,  # TODO: inferred type; verify against the data contract.
+        int,  # OK
         to_int,
         "integer",
         "",
@@ -48,7 +47,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.category_id: FieldSpec(
         SupplierKey.category_id,
-        int,  # TODO: inferred type; verify against the data contract.
+        int,  # OK
         to_int,
         "integer",
         "",
@@ -56,7 +55,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.product_ean: FieldSpec(
         SupplierKey.product_ean,
-        str,  # TODO: inferred type; verify against the data contract.
+        str,  # OK.
         to_str,
         "text",
         "",
@@ -64,7 +63,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.manufacturer_code: FieldSpec(
         SupplierKey.manufacturer_code,
-        str,  # TODO: inferred type; verify against the data contract.
+        str,  # OK.
         to_str,
         "text",
         "",
@@ -72,7 +71,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.product_price: FieldSpec(
         SupplierKey.product_price,
-        float,  # TODO: inferred type; verify against the data contract.
+        float,  # OK
         to_float,
         "number",
         "",
@@ -80,15 +79,15 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.retail_price: FieldSpec(
         SupplierKey.retail_price,
-        str,  # TODO: inferred type; verify against the data contract.
-        to_str,
-        "text",
+        float,  # OK, BUT Server returns str, like "1.23".
+        to_float,
+        "float",
         "",
         False,
     ),
     SupplierKey.special_price: FieldSpec(
         SupplierKey.special_price,
-        int,  # TODO: inferred type; verify against the data contract.
+        int,  # OK, BUT Server usually Returns 1
         to_int,
         "integer",
         "",
@@ -96,15 +95,15 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.product_weight: FieldSpec(
         SupplierKey.product_weight,
-        str,  # TODO: inferred type; verify against the data contract.
-        to_str,
-        "text",
+        float,  # BUT:Servers returns str, like "1.2345"
+        to_float,
+        "float",
         "",
         False,
     ),
     SupplierKey.product_manufacturer_id: FieldSpec(
         SupplierKey.product_manufacturer_id,
-        int,  # TODO: inferred type; verify against the data contract.
+        int,  # OK
         to_int,
         "integer",
         "",
@@ -112,7 +111,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.product_quantity: FieldSpec(
         SupplierKey.product_quantity,
-        str,  # TODO: inferred type; verify against the data contract.
+        str,  # OK
         to_str,
         "text",
         "",
@@ -120,7 +119,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.unlimited: FieldSpec(
         SupplierKey.unlimited,
-        int,  # TODO: inferred type; verify against the data contract.
+        int,  # OK, BUT Seams to be BOOLean.
         to_int,
         "integer",
         "",
@@ -128,7 +127,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.name_ua: FieldSpec(
         SupplierKey.name_ua,
-        str,  # TODO: inferred type; verify against the data contract.
+        str,  # OK
         to_str,
         "text",
         "",
@@ -136,7 +135,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.name_ru: FieldSpec(
         SupplierKey.name_ru,
-        str,  # TODO: inferred type; verify against the data contract.
+        str,  # OK
         to_str,
         "text",
         "",
@@ -144,7 +143,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.product_unit: FieldSpec(
         SupplierKey.product_unit,
-        int,  # TODO: inferred type; verify against the data contract.
+        int,  # OK (Seams to be index in list of unit types)
         to_int,
         "integer",
         "",
@@ -152,7 +151,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.manufacturer: FieldSpec(
         SupplierKey.manufacturer,
-        Any,  # TODO: inferred type; verify against the data contract.
+        Any,  # ACTUALLY IS A DICTIONARY, like: {"name": "Kingsignal" }
         None,
         "general",
         "",
@@ -160,7 +159,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.tax: FieldSpec(
         SupplierKey.tax,
-        (int, NoneType),  # TODO: inferred type; verify against the data contract.
+        (int, NoneType),  # OK, Optional, seen: 0
         to_int_none,
         "integer",
         "",
@@ -168,7 +167,7 @@ SUPPLIER_FIELDS = {
     ),
     SupplierKey.hasAttributes: FieldSpec(
         SupplierKey.hasAttributes,
-        bool,  # TODO: inferred type; verify against the data contract.
+        bool,  # OK
         to_bool,
         "boolean",
         "",
@@ -184,4 +183,3 @@ __all__ = [
     "SupplierKey",
     "supplier_descriptor",
 ]
-

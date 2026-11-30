@@ -177,8 +177,8 @@ def test_csv_dict_runs_through_catalog_conversion(tmp_path: Path) -> None:
             "catalog": {
                 "source_descriptor": descriptor,
                 "mapping": {
-                    "PartNum": lambda row: row[SourceKey.code],
-                    "PartName": lambda row: row[SourceKey.name],
+                    "PartNum": lambda row, context: row[SourceKey.code],
+                    "PartName": lambda row, context: row[SourceKey.name],
                 },
             },
         },
@@ -335,8 +335,8 @@ def test_extended_kind_can_run_configured_parse_and_mapping_stages(
             "extended": {
                 "source_descriptor": descriptor,
                 "mapping": {
-                    "PartNum": lambda row: row[ContentKey.sku],
-                    "Weight": lambda row: row[ContentKey.weight],
+                    "PartNum": lambda row, context: row[ContentKey.sku],
+                    "Weight": lambda row, context: row[ContentKey.weight],
                 },
             },
         },

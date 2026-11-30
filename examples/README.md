@@ -17,6 +17,9 @@ python -m examples.dumping_replay
   подаёт `.decoded.json` в тот же parser/mapping как file source.
 
 Общая application-owned sample schema находится в `catalog_model.py`.
+Field mappings в ней имеют контракт `(record, context)`; `context=` отделён
+от transport variables. Правила контекста:
+[Mapping context](../SUPPLIER_CONFIG.md#mapping-context).
 Там же example объявляет собственный `ResponseKind`; библиотека не
 предоставляет фиксированный enum.
 Request IDs в примерах также принадлежат example application и именуются

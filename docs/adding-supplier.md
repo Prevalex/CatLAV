@@ -241,8 +241,8 @@ supplier_descriptor = ProductDescriptor(SUPPLIER_FIELDS)
 
 ```python
 supplier_to_own = {
-    OwnKey.PartNum: lambda record: record[SupplierKey.code],
-    OwnKey.PartName: lambda record: record[SupplierKey.name],
+    OwnKey.PartNum: lambda record, context: record[SupplierKey.code],
+    OwnKey.PartName: lambda record, context: record[SupplierKey.name],
 }
 ```
 

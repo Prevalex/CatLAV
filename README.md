@@ -12,7 +12,7 @@ supplier schema и mapping задаются конфигурацией; общи
 - `catlav_recat_config/` — packaged copy of the ReCat supplier configuration,
   copied from CatApp for ReCat integration;
 - `examples/` — самодостаточные offline examples;
-- `tests/` — только library contracts.
+- `tests/` — library contracts, examples и совместимость поставляемой конфигурации.
 
 Рабочее приложение и конфигурации ASB/ERC/MTI/MUK/DEPS находятся в отдельном
 репозитории [CatApp](https://github.com/Prevalex/CatApp). CatApp остается
@@ -21,6 +21,10 @@ supplier schema и mapping задаются конфигурацией; общи
 от отдельного checkout CatApp.
 
 ## Установка
+
+В версии **0.2** field mappings используют `(record, context)` вместо одного
+аргумента. Уже подготовленные справочники передаются через `context=`; загрузки
+по зависимостям пока нет. См. [контракт и миграцию](SUPPLIER_CONFIG.md#mapping-context).
 
 ```powershell
 python -m pip install catlav

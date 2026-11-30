@@ -41,6 +41,12 @@ dependency, но не меняет generic boundary: `catlav/` не импорт
 
 ## Runtime composition
 
+Field mapping API 0.2 принимает `(record, context)`. CatLAV обеспечивает
+отдельный `MappingContext` на вызов; приложение владеет именами, форматом и
+подготовкой ресурсов. Это добавляет общий механизм передачи справочников без
+зависимости engine от supplier names, own schema или taxonorm. Решение:
+[ADR-0010](docs/decisions/0010-mapping-context.md).
+
 Приложение объявляет допустимые response kinds и import sources:
 
 ```python

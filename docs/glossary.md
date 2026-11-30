@@ -246,6 +246,14 @@ Mapping rule применяется только после parser schema для
 `response_kind`. Конкретные field mappings находятся в supplier config package
 приложения, а не в общем engine.
 
+## Mapping context
+
+`MappingContext` — справочники, явно переданные для одной обработки через
+`context=`. Field mappings получают `(record, context)`. Контекст отделён от
+transport variables и не предполагает автоматической загрузки ресурсов.
+Владение данными и ограничения:
+[канонический контракт](../SUPPLIER_CONFIG.md#mapping-context).
+
 ## Own product
 
 Словарь товара в едином формате application. Ключи результата преобразуются в

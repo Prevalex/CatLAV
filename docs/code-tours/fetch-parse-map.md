@@ -72,11 +72,16 @@ kind уже проверена `SupplierRegistry` по application vocabulary.
 
 `map_records()`:
 
-1. делает shallow copy каждой входной записи;
-2. получает converters из `ProductDescriptor.dict_view()`;
-3. типизирует supplier fields в копиях;
-4. вызывает target mapping functions;
-5. приводит target enum keys к строкам.
+1. создаёт отдельный `MappingContext` из переданного `context=`;
+2. делает shallow copy каждой входной записи;
+3. получает converters из `ProductDescriptor.dict_view()`;
+4. типизирует supplier fields в копиях;
+5. вызывает target mapping functions с `(record, context)`;
+6. приводит target enum keys к строкам.
+
+Справочники передаются вызывающим кодом и не смешиваются с HTTP variables.
+Один контекст используется для всех полей и записей текущего вызова. Его
+формат и ограничения описаны в [mapping contract](../../SUPPLIER_CONFIG.md#mapping-context).
 
 Инвариант: исходные supplier records не изменяются.
 

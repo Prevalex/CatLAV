@@ -5,6 +5,11 @@
 самому приложению. Рабочий пример находится в отдельном репозитории
 [CatApp](https://github.com/Prevalex/CatApp).
 
+Для CatLAV 0.2 приложение переводит field mappings на `(record, context)` и
+передаёт уже подготовленные ресурсы через `context=`. Transport variables
+и credentials остаются отдельными. Формат контекста и миграция:
+[Mapping context](../SUPPLIER_CONFIG.md#mapping-context).
+
 ## Разделить declarations и runtime
 
 Рекомендуемая структура:

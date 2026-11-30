@@ -77,7 +77,7 @@ class SupplierKey(StrEnum):
     isMarked = "isMarked"
 
 
-SUPPLIER_FIELDS = {
+SUPPLIER_FIELDS: dict[StrEnum, FieldSpec] = {
     SupplierKey.vendorId: FieldSpec(SupplierKey.vendorId, str, to_str, xl_cell_type_gen, "", False),
     SupplierKey.vendor: FieldSpec(SupplierKey.vendor, str, to_str, xl_cell_type_gen, "", False),
     SupplierKey.categoryId: FieldSpec(SupplierKey.categoryId, int, to_int, xl_cell_type_int, "", False),

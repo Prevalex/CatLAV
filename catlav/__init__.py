@@ -1,6 +1,7 @@
 """Public API for the CatLAV supplier-catalog library."""
 
 from .application import CatLAV, CatLAVSettings
+from .context import MappingContext
 from .dumping import DumpingClient
 from .engine import (
     MappingRule,
@@ -33,6 +34,7 @@ __all__ = [
     "DumpingClient",
     "FieldSpec",
     "MappingRule",
+    "MappingContext",
     "ProductDescriptor",
     "RequestContext",
     "RequestRule",
