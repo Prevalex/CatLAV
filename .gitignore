@@ -15,5 +15,6 @@ dist/
 .coverage
 htmlcov/
 .venv/
+.env
 venv/
 dumps/
